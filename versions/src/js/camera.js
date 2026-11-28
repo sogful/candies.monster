@@ -13,15 +13,23 @@ export function startcamera(viewport, onview, blocked) {
     let moved = false;
     let ignoreclickuntil = 0;
     let hinttimer = 0;
+    let viewportbounds;
+    let worldwidth;
+    let worldheight;
 
-    const minimum = () => Math.max(viewport.clientWidth / canvas.offsetWidth,
-        viewport.clientHeight / canvas.offsetHeight);
+    function measure() {
+        viewportbounds = viewport.getBoundingClientRect();
+        worldwidth = canvas.offsetWidth;
+        worldheight = canvas.offsetHeight;
+    }
+    measure();
+
+    const minimum = () => Math.max(viewportbounds.width / worldwidth, viewportbounds.height / worldheight);
     const fit = (value, span, size) => span >= size ? size / 2 : clamp(value, span / 2, size - span / 2);
 
     function paint() {
         frame = 0;
-        const width = viewport.clientWidth;
-        const height = viewport.clientHeight;
+        const {width, height} = viewportbounds;
         canvas.style.transform = "translate3d(" + (width / 2 - x * scale) + "px,"
             + (height / 2 - y * scale) + "px,0) scale(" + scale + ")";
         const changed = moved;
@@ -31,8 +39,8 @@ export function startcamera(viewport, onview, blocked) {
 
     function move(nextx, nexty, nextscale, user = false) {
         scale = clamp(nextscale, minimum(), limit);
-        x = fit(nextx, viewport.clientWidth / scale, canvas.offsetWidth);
-        y = fit(nexty, viewport.clientHeight / scale, canvas.offsetHeight);
+        x = fit(nextx, viewportbounds.width / scale, worldwidth);
+        y = fit(nexty, viewportbounds.height / scale, worldheight);
         moved ||= user;
         if (!frame) frame = requestAnimationFrame(paint);
     }
@@ -48,15 +56,14 @@ export function startcamera(viewport, onview, blocked) {
     }
 
     function relative(clientx, clienty) {
-        const bounds = viewport.getBoundingClientRect();
-        return [clientx - bounds.left - viewport.clientWidth / 2,
-            clienty - bounds.top - viewport.clientHeight / 2];
+        const {left, top, width, height} = viewportbounds;
+        return [clientx - left - width / 2, clienty - top - height / 2];
     }
 
     viewport.addEventListener("wheel", event => {
         if (blocked()) return;
         event.preventDefault();
-        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportbounds.height : 1;
         const dx = event.deltaX * unit;
         const dy = event.deltaY * unit;
         if (event.ctrlKey || event.metaKey) {
@@ -128,8 +135,8 @@ export function startcamera(viewport, onview, blocked) {
         if (blocked() || event.altKey || event.ctrlKey || event.metaKey) return;
         const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
         const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
-        if (dx || dy) move(x + dx * viewport.clientWidth * 0.35 / scale,
-            y + dy * viewport.clientHeight * 0.35 / scale, scale, true);
+        if (dx || dy) move(x + dx * viewportbounds.width * 0.35 / scale,
+            y + dy * viewportbounds.height * 0.35 / scale, scale, true);
         else if (["+", "=", "-", "0"].includes(event.key)) {
             zoom(event.key === "0" ? 1 : scale * (event.key === "-" ? 0.8 : 1.25));
         } else return;
@@ -137,8 +144,14 @@ export function startcamera(viewport, onview, blocked) {
     });
 
     return {
-        focus: (left, top) => move(left, top, 1),
-        reflow: (dx = 0, dy = 0) => move(x + dx, y + dy, scale),
+        focus(left, top) {
+            measure();
+            move(left, top, 1);
+        },
+        reflow(dx = 0, dy = 0) {
+            measure();
+            move(x + dx, y + dy, scale);
+        },
         get scale() {return scale}
     };
 }

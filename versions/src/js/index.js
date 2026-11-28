@@ -1,4 +1,4 @@
-import {parsegamescsv, hasdownload, resolveiconpath, resolveiconsrcset} from "./catalogue/load.js";
+import {parsegamescsv, hasdownload, resolveiconpath} from "./catalogue/load.js";
 import {loadcataloguedata} from "./catalogue/data.js";
 import {isdownloadbuttonvisible, loadversions, versionsfor} from "./catalogue/versions.js";
 import {gameplatformicons, platformbadges} from "./catalogue/platforms.js";
@@ -138,7 +138,7 @@ function mountplatform(platform) {
         platform.circle.classList.toggle("orbitcircle", platform.games.some(game => game.circle !== "primary"));
         platform.nodes = platform.games.map((game, index) => {
             const icon = document.createElement("div");
-            icon.className = "gameicon clickable";
+            icon.className = "gameicon clickable iconpending";
             const key = game.verkey ?? game.package;
             icon.classList.toggle("unavailable", !game.available);
             icon.classList.toggle("unknown", game.unknown);
@@ -149,11 +149,17 @@ function mountplatform(platform) {
             image.decoding = "async";
             image.fetchPriority = index === 0 ? "high" : "low";
             image.draggable = false;
+            image.setAttribute("data-no-spinner", "");
             image.alt = Array.isArray(game.name) ? game.name[0] : game.name;
+            image.addEventListener("load", () => icon.classList.remove("iconpending"), {once: true});
             image.addEventListener("error", () => {
+                if (image.dataset.source === "unknown/default") {
+                    icon.classList.remove("iconpending");
+                    return;
+                }
                 image.dataset.source = "unknown/default";
-                updateicon(image, image.getBoundingClientRect().width);
-            }, {once: true});
+                updateicon(image, parseFloat(icon.style.width));
+            });
             const source = (Array.isArray(game.icon) ? game.icon[0] : game.icon) || "unknown/default";
             image.dataset.source = source;
             icon.appendChild(image);
@@ -182,7 +188,7 @@ function mountplatform(platform) {
         platform.circle.classList.remove("rendering");
     }
     layoutplatform(platform);
-    camera.reflow();
+    schedulelayout();
     if (platform.inview || platform === activeplatform) {
         platform.nodes.filter(node => !node.hidden)
             .forEach(node => updateicon(node.querySelector("img"), parseFloat(node.style.width)));
@@ -191,6 +197,7 @@ function mountplatform(platform) {
 
 function fetchplatform(platform) {
     if (platform.promise) return platform.promise;
+    if (platform.nodes) return Promise.resolve();
     if (platform.games || platform.text != null) {
         try {
             if (platform.inview || platform === activeplatform) mountplatform(platform);
@@ -229,7 +236,6 @@ function updateicon(image, size) {
     const pixels = size * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
     const source = resolveiconpath(image.dataset.source, pixels);
     if (image.getAttribute("src") === source) return;
-    image.srcset = resolveiconsrcset(image.dataset.source, pixels);
     image.src = source;
 }
 
@@ -277,23 +283,24 @@ function blocked() {
         || document.documentElement.classList.contains("routepending");
 }
 
-function panelbounds(platform) {
-    const {screen, element} = platform;
+function measurepanel(platform) {
+    const {screen, element, circle} = platform;
     const left = screen.offsetLeft;
     const top = element.offsetTop;
-    return {left, top, right: left + screen.offsetWidth, bottom: top + screen.offsetHeight};
+    return {left, top, right: left + screen.offsetWidth, bottom: top + screen.offsetHeight,
+        circleleft: circle.offsetLeft, circletop: circle.offsetTop};
 }
 
-function panelcenter(platform) {
-    const {left, right, top, bottom} = panelbounds(platform);
+function panelcenter({left, right, top, bottom}) {
     return {x: (left + right) / 2, y: (top + bottom) / 2};
 }
 
 function activateplatform(platform, focus = false) {
     activeplatform = platform;
     if (focus) {
-        const center = panelcenter(platform);
-        positions.set(platform, center);
+        const bounds = measurepanel(platform);
+        const center = panelcenter(bounds);
+        positions.set(platform, bounds);
         camera.focus(center.x, center.y);
     }
     void fetchplatform(platform);
@@ -304,25 +311,25 @@ function projectlabel(label, view, left, top, width, size) {
     const y = (top - view.y) * view.scale + view.height / 2;
     const span = width * view.scale;
     const font = size * view.scale;
-    label.hidden = x + span < 0 || x > view.width || y + font * 1.3 < 0 || y > view.height;
-    if (label.hidden) return;
-    label.style.left = x + "px";
-    label.style.top = y + "px";
-    label.style.width = span + "px";
-    label.style.fontSize = font + "px";
+    const hidden = x + span < 0 || x > view.width || y + font * 1.3 < 0 || y > view.height;
+    if (label.hidden !== hidden) label.hidden = hidden;
+    if (hidden) return;
+    label.style.transform = "translate(" + x + "px," + y + "px)";
+    if (label.style.width !== span + "px") label.style.width = span + "px";
+    if (label.style.fontSize !== font + "px") label.style.fontSize = font + "px";
 }
 
-function positionlabels({platform, near, bounds, circleleft, circletop}, view) {
-    const {left, top, right} = bounds;
+function positionlabels({platform, near, bounds}, view) {
+    const {left, top, right, circleleft, circletop} = bounds;
     if (near) projectlabel(platform.heading, view, left, top + heading.top, right - left, heading.size);
-    else platform.heading.hidden = true;
+    else if (!platform.heading.hidden) platform.heading.hidden = true;
     for (const [key, label] of platform.orbitlabels || []) {
         const position = platform.labelpositions?.get(key);
         if (near && position && platform.visiblecircles.has(key)) {
             const x = left + circleleft + position.left;
             const y = top + circletop + position.top;
             projectlabel(label, view, x, y, position.width, 16 * position.scale);
-        } else label.hidden = true;
+        } else if (!label.hidden) label.hidden = true;
     }
 }
 
@@ -335,14 +342,11 @@ function updateview(view, user) {
     const width = view.width / (2 * view.scale);
     const height = view.height / (2 * view.scale);
     const visible = platforms.map(platform => {
-        const bounds = panelbounds(platform);
+        const bounds = positions.get(platform) || measurepanel(platform);
         const {left, right, top, bottom} = bounds;
         const near = right > view.x - width && left < view.x + width
             && bottom > view.y - height && top < view.y + height;
-        const haslabels = near && platform.labelpositions?.size;
         return {platform, bounds, near,
-            circleleft: haslabels ? platform.circle.offsetLeft : 0,
-            circletop: haslabels ? platform.circle.offsetTop : 0,
             centered: view.x >= left && view.x < right && view.y >= top && view.y < bottom};
     });
     visible.forEach(slot => positionlabels(slot, view));
@@ -361,7 +365,7 @@ function updateview(view, user) {
                     if (!node.hidden) updateicon(node.querySelector("img"), parseFloat(node.style.width));
                 }
             }
-        }, 100);
+        }, 200);
     }
     if (!user || blocked()) return;
     const centered = visible.find(slot => slot.centered)?.platform;
@@ -424,10 +428,11 @@ function schedulelayout() {
     if (resizeframe) return;
     resizeframe = requestAnimationFrame(() => {
         resizeframe = 0;
-        const previous = positions.get(activeplatform);
+        const previousbounds = positions.get(activeplatform);
+        const previous = previousbounds && panelcenter(previousbounds);
         platforms.forEach(layoutplatform);
-        positions = new Map(platforms.map(platform => [platform, panelcenter(platform)]));
-        const next = positions.get(activeplatform);
+        positions = new Map(platforms.map(platform => [platform, measurepanel(platform)]));
+        const next = panelcenter(positions.get(activeplatform));
         camera.reflow(previous ? next.x - previous.x : 0, previous ? next.y - previous.y : 0);
     });
 }

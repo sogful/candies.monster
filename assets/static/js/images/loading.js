@@ -69,6 +69,7 @@ function show(image, parent, relative) {
 }
 
 function watch(image) {
+    if (image.hasAttribute("data-no-spinner")) return;
     if (!image.isConnected || image.complete || !gameimage(image)) {
         finish(image);
         return;

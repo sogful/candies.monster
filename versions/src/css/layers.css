@@ -27,7 +27,7 @@
     content: ""; position: absolute;
     inset: calc(0px - var(--blend)) 0;
     z-index: -1; pointer-events: none;
-    background: var(--layerart) center / auto 100% repeat-x var(--layercolor);
+    background: var(--layerart) center / 100% 100% no-repeat var(--layercolor);
     -webkit-mask-image: linear-gradient(transparent, #000 calc(2 * var(--blend)));
     mask-image: linear-gradient(transparent, #000 calc(2 * var(--blend)));
 }
@@ -46,10 +46,6 @@
     --layerart: url("/assets/images/bgs/exp.webp");
 }
 
-.archivelayer[data-layer="fangames"]::before {
-    background-repeat: repeat; background-size: auto;
-}
-
 .gamepanels {
     display: grid; grid-template-columns: repeat(3,100vw);
 }
@@ -65,8 +61,10 @@
 .archivelabels {
     position: absolute; inset: 0;
     overflow: hidden; pointer-events: none;
+    contain: strict;
 }
 .archivelabels [hidden] {display: none}
+.archivelabels > * {left: 0; top: 0}
 
 .platformheading {
     position: absolute;
@@ -112,7 +110,15 @@
 .gameopen .archivegesture, .searchopen .archivegesture, .archivegesture[hidden] {display: none}
 .gameopen .archiveviewport, .searchopen .archiveviewport {pointer-events: none}
 
-.gameicon > .imageloadingspinner, .versionicon > .imageloadingspinner,
+.gameicon.iconpending::before {
+    content: ""; position: absolute;
+    inset: 12.5%; pointer-events: none;
+    background: center / contain no-repeat url("/assets/images/candies/favicon.png");
+}
+
+.gamecircle .iconpending img {opacity: 0}
+
+.versionicon > .imageloadingspinner,
 .packageicons .imageloadingspinner {width: 75%}
 .packageicons img {display: block}
 
