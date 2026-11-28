@@ -81,17 +81,24 @@ export const orbits = [
     ["zeptoapp", "zeptoapp"], ["androidtv", "android tv"], ["primary", ""],
     ["other", "other"], ["amazon", "amazon"], ["tiertwo", "tiertwo"], ["teraleak", "testflight"]
 ];
+const primaryorbit = ["primary", ""];
+const puddingorbit = ["pudding", "Pudding Monsters", 120];
+const miscorbit = ["misc", "misc"];
+export const fangameorbits = [primaryorbit, puddingorbit, miscorbit];
+const widefangameorbits = [puddingorbit, primaryorbit, miscorbit];
 const labelheight = 20;
 const labelwidth = 72;
 
-function packlayout(games, groups, width, height) {
+function packlayout(games, groups, width, height, orbitorder) {
     const primary = groups.get("primary");
     if (primary.length === games.length) return packcircle(games, width, height, 1.12);
 
     const horizontal = width >= height * 1.17;
+    const order = horizontal && orbitorder === fangameorbits ? widefangameorbits : orbitorder;
     const span = horizontal ? width : height;
     const gap = Math.min(14, span * 0.025);
-    const clusters = orbits.map(([key, label]) => ({key, items: groups.get(key), factor: label ? 0.72 : 1}))
+    const clusters = order.map(([key, label, headingwidth = labelwidth]) =>
+        ({key, headingwidth, items: groups.get(key), factor: label ? 0.72 : 1}))
         .filter(cluster => cluster.items.length);
     const weight = cluster => Math.hypot(...cluster.items.map(({game}) => iconsize(game) * cluster.factor));
     const total = clusters.reduce((sum, cluster) => sum + weight(cluster), 0);
@@ -102,7 +109,7 @@ function packlayout(games, groups, width, height) {
     let start = 0;
 
     for (const cluster of clusters) {
-        const {key, items, factor} = cluster;
+        const {key, headingwidth, items, factor} = cluster;
         const satellite = key !== "primary";
         const labelspace = satellite ? labelheight : 0;
         const extent = available * weight(cluster) / total;
@@ -111,7 +118,7 @@ function packlayout(games, groups, width, height) {
         const packed = packcircle(items.map(({game}) => game), boxwidth, boxheight, factor);
         const bounds = orbitbounds(packed.positions);
         const iconwidth = bounds.right - bounds.left;
-        const clusterwidth = Math.max(iconwidth, satellite ? labelwidth : 0);
+        const clusterwidth = Math.max(iconwidth, satellite ? headingwidth : 0);
         const clusterheight = bounds.bottom - bounds.top + labelspace;
         const left = horizontal ? start : (width - clusterwidth) / 2;
         const top = horizontal ? (height - clusterheight) / 2 : start;
@@ -121,7 +128,7 @@ function packlayout(games, groups, width, height) {
             const icon = packed.positions[position];
             positions[index] = {left: icon.left + shiftleft, top: icon.top + shifttop, size: icon.size};
         });
-        if (satellite) labels.push({key, left: left + (clusterwidth - labelwidth) / 2, top, width: labelwidth, height: labelheight});
+        if (satellite) labels.push({key, left: left + (clusterwidth - headingwidth) / 2, top, width: headingwidth, height: labelheight});
         start += (horizontal ? clusterwidth : clusterheight) + gap;
     }
 
@@ -138,12 +145,12 @@ function packlayout(games, groups, width, height) {
     };
 }
 
-export function packorbits(games, width, height) {
+export function packorbits(games, width, height, orbitorder = orbits) {
     const minimum = 18;
     width = Math.max(minimum, width);
-    const groups = new Map(orbits.map(([key]) => [key, []]));
+    const groups = new Map(orbitorder.map(([key]) => [key, []]));
     games.forEach((game, index) => (groups.get(game.circle) || groups.get("primary")).push({game, index}));
-    const packed = packlayout(games, groups, width, height);
+    const packed = packlayout(games, groups, width, height, orbitorder);
     if (packed.positions.every(position => position.size >= minimum)) {
         packed.positions = packed.positions.map((position, index) => {
             if (games[index].available !== false) return position;
@@ -156,12 +163,12 @@ export function packorbits(games, width, height) {
     const positions = new Array(games.length);
     const labels = [];
     let top = 0;
-    for (const [key, label] of orbits) {
+    for (const [key, label, headingwidth = labelwidth] of orbitorder) {
         const items = groups.get(key);
         if (!items.length) continue;
         if (top) top += 14;
         if (label) {
-            labels.push({key, left: Math.max(0, (width - labelwidth) / 2), top, width: Math.min(width, labelwidth), scale: 1});
+            labels.push({key, left: Math.max(0, (width - headingwidth) / 2), top, width: Math.min(width, headingwidth), scale: 1});
             top += labelheight;
         }
         const sizes = items.map(({game, index}) => game.available === false ? minimum :

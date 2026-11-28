@@ -2,7 +2,7 @@ import {parsegamescsv, hasdownload, resolveiconpath, resolveiconsrcset} from "./
 import {loadcataloguedata} from "./catalogue/data.js";
 import {isdownloadbuttonvisible, loadversions, versionsfor} from "./catalogue/versions.js";
 import {gameplatformicons, platformbadges} from "./catalogue/platforms.js";
-import {orbits, packorbits} from "./packing.js";
+import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
 import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
@@ -74,6 +74,7 @@ function prepareplatform(platform) {
     if (!parsed.games.length && platform.layer === "omnom") throw new Error(`No games in ${platform.url}`);
     platform.games = parsed.games.map(game => ({...game, layer: platform.layer, platform: platform.name}));
     platform.cache = parsed.versionscache;
+    platform.orbits = platform.layer === "fangames" ? fangameorbits : orbits;
     const placeholder = resolveiconpath("unknown/default");
     platform.games.forEach(game => {
         const key = game.verkey ?? game.package;
@@ -107,6 +108,7 @@ function prepareplatform(platform) {
 }
 
 function gamecircle(game, downloads) {
+    if (game.layer === "fangames") return game.circle || "primary";
     if (game.layer === "omnom" && game.platform === "other") {
         const name = [game.name].flat()[0];
         return /^Cut the Rope(?: \([^)]+\))?$/i.test(name) ? "primary" : "other";
@@ -155,7 +157,7 @@ function mountplatform(platform) {
             return icon;
         });
         platform.orbitlabels = new Map();
-        for (const [key, text] of orbits) {
+        for (const [key, text] of platform.orbits) {
             if (!text || !platform.games.some(game => game.circle === key)) continue;
             const label = document.createElement("span");
             label.className = "orbitlabel";
@@ -268,7 +270,7 @@ function layoutplatform(platform) {
         return;
     }
     */
-    const packed = packorbits(nodes.map(node => elements.get(node)), width, height);
+    const packed = packorbits(nodes.map(node => elements.get(node)), width, height, platform.orbits);
     platform.circle.style.setProperty("--circleheight", `${packed.height}px`);
     for (const position of packed.labels || []) {
         const label = platform.orbitlabels.get(position.key);
