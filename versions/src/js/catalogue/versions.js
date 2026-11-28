@@ -218,11 +218,9 @@ export function versionpanel(version, fallback, legacy, game, index) {
     return panel;
 }
 
-function showversions(screen, loadid, alreadyshown, iscurrent, containerscroll) {
+function showversions() {
     document.querySelector("#versionscreen").classList.add("active");
     document.querySelector(".backbutton").classList.add("active");
-    screen.classList.add("slideleft");
-    if (!alreadyshown) requestAnimationFrame(() => {if (iscurrent(loadid)) containerscroll()});
 }
 
 function versionempty() {
@@ -236,13 +234,13 @@ function versionempty() {
     return empty;
 }
 
-export async function loadversions(packages, game, loadid, alreadyshown, cache, iscurrent, containerscroll, screen, showunavailable) {
+export async function loadversions(packages, game, loadid, cache, iscurrent, showunavailable) {
     if (!iscurrent(loadid)) return;
     const list = document.querySelector("#versionslist");
     const info = document.querySelector("#gameinfo");
     if (lastview?.game === game && lastview.cache === cache && lastview.showunavailable === showunavailable && lastview.complete) {
         updatelegacyicons(list);
-        showversions(screen, loadid, alreadyshown, iscurrent, containerscroll);
+        showversions();
         return;
     }
     const view = {game, cache, showunavailable, complete: false};
@@ -304,7 +302,7 @@ export async function loadversions(packages, game, loadid, alreadyshown, cache, 
                 });
                 section.target.appendChild(batch);
                 if (!shown) {
-                    showversions(screen, loadid, alreadyshown, iscurrent, containerscroll);
+                    showversions();
                     shown = true;
                 }
                 if (offset + 32 < section.versions.length) await new Promise(resolve => setTimeout(resolve, 0));
@@ -313,7 +311,7 @@ export async function loadversions(packages, game, loadid, alreadyshown, cache, 
         }
         if (!iscurrent(loadid)) return;
         if (!grouped && !sections[0]?.versions.length) list.appendChild(versionempty());
-        if (!shown) showversions(screen, loadid, alreadyshown, iscurrent, containerscroll);
+        if (!shown) showversions();
         view.complete = true;
     } catch (error) {
         if (!iscurrent(loadid)) return;
@@ -323,6 +321,6 @@ export async function loadversions(packages, game, loadid, alreadyshown, cache, 
         message.setAttribute("role", "alert");
         message.textContent = "showing versions failed?! please report this to cv";
         list.replaceChildren(message);
-        showversions(screen, loadid, alreadyshown, iscurrent, containerscroll);
+        showversions();
     }
 }

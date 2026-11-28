@@ -8,18 +8,21 @@ import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
 import {preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
+import {startcamera} from "./camera.js";
 import {startroom} from "./room.js";
 import "/assets/static/js/images/favicon.js";
 import "./quality.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-const layers = startlayers();
-const room = startroom();
-const platforms = layers.groups.flatMap(group => group.platforms);
+const platforms = startlayers();
+const room = startroom(platforms.find(platform => platform.layer === "fangames" && platform.name === "ios").screen);
+const viewport = document.querySelector(".archiveviewport");
+const labels = viewport.querySelector(".archivelabels");
+const info = document.querySelector(".archiveinfo");
+const roomdialog = document.querySelector(".secretroom");
+const camera = startcamera(viewport, updateview, blocked);
 const elements = new WeakMap();
-const left = document.querySelector(".scrollnav.left");
-const right = document.querySelector(".scrollnav.right");
 const availability = document.querySelector(".archiveavailability input");
 const landing = platforms.find(platform => platform.layer === "omnom" && platform.name === "android");
 let activeplatform = landing;
@@ -27,13 +30,15 @@ let currentgame = null;
 let currentloadid = 0;
 let resizeframe = 0;
 let navigation = 0;
-let scrolltarget = null;
+let iconstimer = 0;
+let previousscale = 1;
+let positions = new Map();
+let heading = null;
 let search = null;
 
 availability.checked = false;
 document.body.classList.add("archivepage");
 document.querySelector(".loading")?.remove();
-layers.show(activeplatform.layer);
 
 function getplatform(layer, name) {
     return platforms.find(platform => platform.layer === layer && platform.name === name) || landing;
@@ -51,6 +56,7 @@ function platformstatus(platform, failed = false) {
         retry.className = "retryplatform clickable";
         retry.type = "button";
         retry.dataset.platform = platform.name;
+        retry.dataset.layer = platform.layer;
         retry.textContent = "Retry";
         status.appendChild(retry);
     }
@@ -65,7 +71,7 @@ function platformfailure(platform, error) {
     platform.error = error;
     updatecounts(platform.layer, platform.name, null);
     console.error(`Unable to load ${platform.url}`, error);
-    if (platform === activeplatform) platformstatus(platform, true);
+    if (platform.inview || platform === activeplatform) platformstatus(platform, true);
 }
 
 function prepareplatform(platform) {
@@ -163,8 +169,9 @@ function mountplatform(platform) {
             label.className = "orbitlabel";
             label.dataset.circle = key;
             label.textContent = text;
+            label.hidden = true;
             platform.orbitlabels.set(key, label);
-            fragment.appendChild(label);
+            labels.appendChild(label);
         }
         const empty = document.createElement("p");
         empty.className = "layerempty";
@@ -175,7 +182,8 @@ function mountplatform(platform) {
         platform.circle.classList.remove("rendering");
     }
     layoutplatform(platform);
-    if (platform === activeplatform) {
+    camera.reflow();
+    if (platform.inview || platform === activeplatform) {
         platform.nodes.filter(node => !node.hidden)
             .forEach(node => updateicon(node.querySelector("img"), parseFloat(node.style.width)));
     }
@@ -185,19 +193,19 @@ function fetchplatform(platform) {
     if (platform.promise) return platform.promise;
     if (platform.games || platform.text != null) {
         try {
-            if (platform === activeplatform) mountplatform(platform);
+            if (platform.inview || platform === activeplatform) mountplatform(platform);
         } catch (error) {
             platformfailure(platform, error);
         }
         return Promise.resolve();
     }
-    if (platform === activeplatform) platformstatus(platform);
+    if (platform.inview || platform === activeplatform) platformstatus(platform);
     platform.promise = (async () => {
         const [response] = await Promise.all([fetch(platform.url), loadcataloguedata()]);
         if (!response.ok) throw new Error(`${platform.url}: HTTP ${response.status}`);
         platform.text = await response.text();
         platform.error = null;
-        if (platform === activeplatform) mountplatform(platform);
+        if (platform.inview || platform === activeplatform) mountplatform(platform);
         else {
             const prepare = () => {
                 try {
@@ -218,7 +226,7 @@ function fetchplatform(platform) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 function updateicon(image, size) {
-    const pixels = size * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    const pixels = size * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
     const source = resolveiconpath(image.dataset.source, pixels);
     if (image.getAttribute("src") === source) return;
     image.srcset = resolveiconsrcset(image.dataset.source, pixels);
@@ -227,17 +235,6 @@ function updateicon(image, size) {
 
 function layoutplatform(platform) {
     if (!platform.nodes) return;
-    if (platform === activeplatform && !currentgame) {
-        let gutter = 0;
-        for (const button of [left, right]) {
-            if (!button.getClientRects().length) continue;
-            for (const part of [button, button.querySelector("span")]) {
-                const rect = part.getBoundingClientRect();
-                gutter = Math.max(gutter, button === left ? rect.right : window.innerWidth - rect.left);
-            }
-        }
-        platform.screen.style.setProperty("--platformgutter", `${Math.ceil(gutter + 5)}px`);
-    }
     const nodes = [...platform.nodes];
     const visiblecircles = new Set();
     for (const node of nodes) {
@@ -245,14 +242,13 @@ function layoutplatform(platform) {
         node.hidden = !availability.checked && !game.available;
         if (!node.hidden) visiblecircles.add(game.circle);
     }
-    for (const [key, label] of platform.orbitlabels) label.hidden = !visiblecircles.has(key);
+    platform.visiblecircles = visiblecircles;
     platform.empty.hidden = visiblecircles.size > 0;
     if (!nodes.length) return;
     const mobile = window.innerWidth <= 650;
-    const bounds = platform.circle.getBoundingClientRect();
-    const width = bounds.width || Math.min(window.innerWidth * 0.9, 800);
+    const width = platform.circle.clientWidth;
     const style = getComputedStyle(platform.screen);
-    const height = Math.max(1, platform.screen.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+    const height = Math.max(1, viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
     const stamp = `${width},${height},${mobile}`;
     if (platform.stamp === stamp) return;
     platform.stamp = stamp;
@@ -260,25 +256,9 @@ function layoutplatform(platform) {
     nodes.forEach((node, index) => {
         if (platform.circle.children[index] !== node) platform.circle.insertBefore(node, platform.circle.children[index] || null);
     });
-    /*
-    if (mobile) {
-        const size = Math.min(80, Math.max(50, 50 + 30 * ((window.innerWidth - 220) / 380)));
-        platform.nodes.forEach(node => {
-            node.removeAttribute("style");
-            updateicon(node.querySelector("img"), size);
-        });
-        return;
-    }
-    */
     const packed = packorbits(nodes.map(node => elements.get(node)), width, height, platform.orbits);
     platform.circle.style.setProperty("--circleheight", `${packed.height}px`);
-    for (const position of packed.labels || []) {
-        const label = platform.orbitlabels.get(position.key);
-        label.style.left = `${position.left}px`;
-        label.style.top = `${position.top}px`;
-        label.style.width = `${position.width}px`;
-        label.style.fontSize = `${16 * position.scale}px`;
-    }
+    platform.labelpositions = new Map((packed.labels || []).map(position => [position.key, position]));
     nodes.forEach((node, index) => {
         const position = packed.positions[index];
         node.style.width = `${position.size}px`;
@@ -286,43 +266,109 @@ function layoutplatform(platform) {
         node.style.left = `${position.left}px`;
         node.style.top = `${position.top}px`;
         node.style.position = "absolute";
-        if (platform === activeplatform) updateicon(node.querySelector("img"), position.size);
+        if (platform.inview || platform === activeplatform) updateicon(node.querySelector("img"), position.size);
     });
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-function containerscroll() {
-    activeplatform.container.scrollTo({left: activeplatform.screen.offsetLeft, behavior: "instant"});
+function blocked() {
+    return currentgame || search?.shown || info.open || roomdialog.open
+        || document.documentElement.classList.contains("routepending");
 }
 
-function platformarrow(button, platform) {
-    button.hidden = !platform;
-    button.dataset.platform = platform?.name || "";
-    button.querySelector("span").textContent = platform?.label || "";
+function panelbounds(platform) {
+    const {screen, element} = platform;
+    const left = screen.offsetLeft;
+    const top = element.offsetTop;
+    return {left, top, right: left + screen.offsetWidth, bottom: top + screen.offsetHeight};
 }
 
-function activateplatform(platform, scroll = true, write = true, animate = false) {
-    if (currentgame) return;
-    const changed = activeplatform.layer !== platform.layer;
+function panelcenter(platform) {
+    const {left, right, top, bottom} = panelbounds(platform);
+    return {x: (left + right) / 2, y: (top + bottom) / 2};
+}
+
+function activateplatform(platform, focus = false) {
     activeplatform = platform;
-    room.available(platform.layer === "fangames" && platform.name === "ios");
-    if (changed) layers.show(platform.layer, animate);
-    if (write) {
-        navigation++;
-        document.documentElement.classList.remove("routepending");
-        links.write({platform: platform.name, layer: platform.layer});
+    if (focus) {
+        const center = panelcenter(platform);
+        positions.set(platform, center);
+        camera.focus(center.x, center.y);
     }
-    const group = layers.groups.find(group => group.name === platform.layer);
-    const index = group.platforms.indexOf(platform);
-    group.platforms.forEach(item => {item.screen.inert = item !== platform});
-    platformarrow(left, group.platforms[index - 1]);
-    platformarrow(right, group.platforms[index + 1]);
     void fetchplatform(platform);
-    const offset = platform.screen.offsetLeft;
-    const animated = scroll && !changed && !matchMedia("(max-width: 650px), (pointer: coarse), (prefers-reduced-motion: reduce)").matches;
-    scrolltarget = animated && Math.abs(platform.container.scrollLeft - offset) > 1 ? platform : null;
-    if (changed || scroll) platform.container.scrollTo({left: offset, behavior: animated ? "smooth" : "instant"});
+}
+
+function projectlabel(label, view, left, top, width, size) {
+    const x = (left - view.x) * view.scale + view.width / 2;
+    const y = (top - view.y) * view.scale + view.height / 2;
+    const span = width * view.scale;
+    const font = size * view.scale;
+    label.hidden = x + span < 0 || x > view.width || y + font * 1.3 < 0 || y > view.height;
+    if (label.hidden) return;
+    label.style.left = x + "px";
+    label.style.top = y + "px";
+    label.style.width = span + "px";
+    label.style.fontSize = font + "px";
+}
+
+function positionlabels({platform, near, bounds, circleleft, circletop}, view) {
+    const {left, top, right} = bounds;
+    if (near) projectlabel(platform.heading, view, left, top + heading.top, right - left, heading.size);
+    else platform.heading.hidden = true;
+    for (const [key, label] of platform.orbitlabels || []) {
+        const position = platform.labelpositions?.get(key);
+        if (near && position && platform.visiblecircles.has(key)) {
+            const x = left + circleleft + position.left;
+            const y = top + circletop + position.top;
+            projectlabel(label, view, x, y, position.width, 16 * position.scale);
+        } else label.hidden = true;
+    }
+}
+
+function updateview(view, user) {
+    if (!heading || heading.width !== view.width) {
+        const style = getComputedStyle(landing.screen);
+        heading = {width: view.width, top: parseFloat(style.getPropertyValue("--headingtop")),
+            size: parseFloat(style.getPropertyValue("--headingsize"))};
+    }
+    const width = view.width / (2 * view.scale);
+    const height = view.height / (2 * view.scale);
+    const visible = platforms.map(platform => {
+        const bounds = panelbounds(platform);
+        const {left, right, top, bottom} = bounds;
+        const near = right > view.x - width && left < view.x + width
+            && bottom > view.y - height && top < view.y + height;
+        const haslabels = near && platform.labelpositions?.size;
+        return {platform, bounds, near,
+            circleleft: haslabels ? platform.circle.offsetLeft : 0,
+            circletop: haslabels ? platform.circle.offsetTop : 0,
+            centered: view.x >= left && view.x < right && view.y >= top && view.y < bottom};
+    });
+    visible.forEach(slot => positionlabels(slot, view));
+    for (const {platform, near} of visible) {
+        const entering = near && !platform.inview;
+        platform.inview = near;
+        if (entering && !platform.error) void fetchplatform(platform);
+    }
+    if (previousscale !== view.scale) {
+        previousscale = view.scale;
+        clearTimeout(iconstimer);
+        iconstimer = setTimeout(() => {
+            for (const platform of platforms) {
+                if (!platform.inview) continue;
+                for (const node of platform.nodes || []) {
+                    if (!node.hidden) updateicon(node.querySelector("img"), parseFloat(node.style.width));
+                }
+            }
+        }, 100);
+    }
+    if (!user || blocked()) return;
+    const centered = visible.find(slot => slot.centered)?.platform;
+    if (centered && centered !== activeplatform) {
+        activateplatform(centered);
+        links.write({platform: centered.name, layer: centered.layer}, true);
+    }
 }
 
 async function selectgame(game, write = true) {
@@ -331,31 +377,28 @@ async function selectgame(game, write = true) {
     if (write) {navigation++; document.documentElement.classList.remove("routepending"); links.write(gameroute(game))}
     const loadid = ++currentloadid;
     const platform = getplatform(game.layer, game.platform);
-    activeplatform = platform;
+    activateplatform(platform);
     currentgame = game;
+    viewport.inert = true;
     document.body.classList.add("gameopen");
-    const alreadyshown = document.querySelector("#versionscreen").classList.contains("active");
     const packages = Array.isArray(game.package) ? game.package : [game.package];
-    await loadversions(packages, game, loadid, alreadyshown, platform.cache, id => id === currentloadid, containerscroll, platform.screen, availability.checked);
+    await loadversions(packages, game, loadid, platform.cache, id => id === currentloadid, availability.checked);
 }
 
 function goback(write = true) {
     if (write) {navigation++; document.documentElement.classList.remove("routepending")}
     currentloadid++;
-    const game = currentgame;
-    platforms.forEach(platform => platform.screen.classList.remove("slideleft"));
     document.querySelector("#versionscreen").classList.remove("active");
     document.querySelector(".backbutton").classList.remove("active");
     currentgame = null;
-    activateplatform(activeplatform, false, false);
+    viewport.inert = false;
     if (write) links.write({platform: activeplatform.name, layer: activeplatform.layer});
     layoutplatform(activeplatform);
-    if (game) containerscroll();
     document.body.classList.remove("gameopen");
 }
 
 document.addEventListener("click", event => {
-    const control = event.target.closest?.(".clickable, .scrollnav");
+    const control = event.target.closest?.(".clickable");
     if (!control) return;
     const sound = document.querySelector(".click");
     if (sound) {
@@ -370,160 +413,29 @@ document.addEventListener("click", event => {
         if (search.shown) search.hide();
         else goback();
     } else if (control.classList.contains("retryplatform")) {
-        const platform = getplatform(activeplatform.layer, control.dataset.platform);
+        const platform = getplatform(control.dataset.layer, control.dataset.platform);
         if (platform) void fetchplatform(platform).then(() => links.restore(true));
-    } else if (control.classList.contains("scrollnav")) {
-        if (control.dataset.platform) activateplatform(getplatform(activeplatform.layer, control.dataset.platform));
-    } else if (control.classList.contains("layerarrow")) {
-        document.querySelector(".archiveinfo").open = false;
-        activateplatform(getplatform(control.dataset.layer, activeplatform.name), true, true, true);
     }
 });
 
-const viewport = document.querySelector(".archiveviewport");
-const info = document.querySelector(".archiveinfo");
-const layerup = document.querySelector(".layerup");
-const layerdown = document.querySelector(".layerdown");
-let swipe = null;
-
-viewport.addEventListener("touchstart", event => {
-    swipe = null;
-    const screen = activeplatform.screen;
-    if (event.touches.length !== 1 || currentgame || search?.shown || info.open || !screen.contains(event.target)) return;
-    const touch = event.touches[0];
-    swipe = {
-        screen, x: touch.clientX, y: touch.clientY, id: touch.identifier,
-        top: screen.scrollTop <= 1,
-        bottom: screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 1
-    };
-}, {passive: true});
-
-viewport.addEventListener("touchmove", event => {
-    if (!swipe || event.touches.length !== 1) return;
-    if (!swipe.arrow) {
-        const touch = event.touches[0];
-        const dx = touch.clientX - swipe.x;
-        const dy = touch.clientY - swipe.y;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.25) {
-            swipe.axis = "x";
-            swipe.arrow = dx < 0 ? right : left;
-        } else if (Math.abs(dy) > Math.abs(dx) * 1.25) {
-            swipe.axis = "y";
-            swipe.arrow = dy < 0 ? (swipe.bottom && layerdown) : (swipe.top && layerup);
-        } else return;
-        if (!swipe.arrow || swipe.arrow.hidden) {swipe = null; return}
-        swipe.direction = Math.sign(swipe.axis === "x" ? dx : dy);
-    }
-    if (event.cancelable) event.preventDefault();
-});
-
-viewport.addEventListener("touchend", event => {
-    const gesture = swipe;
-    swipe = null;
-    if (!gesture?.arrow || gesture.arrow.hidden || gesture.screen !== activeplatform.screen
-        || currentgame || search?.shown || info.open) return;
-    const touch = Array.from(event.changedTouches).find(item => item.identifier === gesture.id);
-    if (!touch) return;
-    const distance = gesture.axis === "x" ? touch.clientX - gesture.x : touch.clientY - gesture.y;
-    if (distance * gesture.direction < 56) return;
-    if (event.cancelable) event.preventDefault();
-    gesture.arrow.click();
-});
-viewport.addEventListener("touchcancel", () => {swipe = null}, {passive: true});
-
-let swipeclicktimer = 0;
-
-document.addEventListener("click", event => {
-    if (!swipeclicktimer || !event.isTrusted) return;
-    clearTimeout(swipeclicktimer);
-    swipeclicktimer = 0;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-}, true);
-
-viewport.addEventListener("pointerdown", event => {
-    swipe = null;
-    const screen = activeplatform.screen;
-    if (event.pointerType === "touch" || event.button !== 0 || currentgame || search?.shown || info.open
-        || !screen.contains(event.target)) return;
-    swipe = {
-        pointer: true, screen, x: event.clientX, y: event.clientY, id: event.pointerId,
-        top: screen.scrollTop <= 1,
-        bottom: screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 1
-    };
-});
-
-viewport.addEventListener("pointermove", event => {
-    if (!swipe?.pointer || event.pointerId !== swipe.id) return;
-    if (!swipe.arrow) {
-        const dx = event.clientX - swipe.x;
-        const dy = event.clientY - swipe.y;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.25) {
-            swipe.axis = "x";
-            swipe.arrow = dx < 0 ? right : left;
-        } else if (Math.abs(dy) > Math.abs(dx) * 1.25) {
-            swipe.axis = "y";
-            swipe.arrow = dy < 0 ? (swipe.bottom && layerdown) : (swipe.top && layerup);
-        } else return;
-        if (!swipe.arrow || swipe.arrow.hidden) {swipe = null; return}
-        swipe.direction = Math.sign(swipe.axis === "x" ? dx : dy);
-        try {viewport.setPointerCapture(event.pointerId)} catch {}
-    }
-    if (event.cancelable) event.preventDefault();
-});
-
-viewport.addEventListener("pointerup", event => {
-    const gesture = swipe;
-    if (!gesture?.pointer || event.pointerId !== gesture.id) return;
-    swipe = null;
-    if (!gesture.arrow || gesture.arrow.hidden || gesture.screen !== activeplatform.screen
-        || currentgame || search?.shown || info.open) return;
-    const distance = gesture.axis === "x" ? event.clientX - gesture.x : event.clientY - gesture.y;
-    if (distance * gesture.direction < 56) return;
-    event.preventDefault();
-    swipeclicktimer = setTimeout(() => {swipeclicktimer = 0}, 500);
-    gesture.arrow.click();
-});
-
-viewport.addEventListener("pointercancel", () => {if (swipe?.pointer) swipe = null});
-
-for (const group of layers.groups) {
-    const container = group.container;
-    function scrollplatform(event) {
-        if (currentgame || search?.shown || activeplatform.layer !== group.name) return;
-        if (event.type === "scrollend") scrolltarget = null;
-        if (scrolltarget) {
-            if (Math.abs(container.scrollLeft - scrolltarget.screen.offsetLeft) < 1) scrolltarget = null;
-            return;
-        }
-        const platform = group.platforms.reduce((closest, item) => (
-            Math.abs(container.scrollLeft - item.screen.offsetLeft) < Math.abs(container.scrollLeft - closest.screen.offsetLeft) ? item : closest
-        ));
-        if (platform !== activeplatform) activateplatform(platform, false);
-    }
-    container.addEventListener("scroll", scrollplatform, {passive: true});
-    container.addEventListener("scrollend", scrollplatform, {passive: true});
-}
+/*//////////////////////////////////////////////////////////////////////*/
 
 function schedulelayout() {
     if (resizeframe) return;
     resizeframe = requestAnimationFrame(() => {
         resizeframe = 0;
-        if (!currentgame) platforms.forEach(layoutplatform);
-        containerscroll();
+        const previous = positions.get(activeplatform);
+        platforms.forEach(layoutplatform);
+        positions = new Map(platforms.map(platform => [platform, panelcenter(platform)]));
+        const next = positions.get(activeplatform);
+        camera.reflow(previous ? next.x - previous.x : 0, previous ? next.y - previous.y : 0);
     });
 }
 
-window.addEventListener("resize", schedulelayout);
-window.addEventListener("resize", () => layers.show(activeplatform.layer), {passive: true});
+window.addEventListener("resize", schedulelayout, {passive: true});
 const boundsobserver = new ResizeObserver(schedulelayout);
-platforms.forEach(platform => boundsobserver.observe(platform.circle));
-for (const button of [left, right]) {
-    boundsobserver.observe(button);
-    boundsobserver.observe(button.querySelector("span"));
-}
+boundsobserver.observe(viewport);
+for (const layer of new Set(platforms.map(platform => platform.element))) boundsobserver.observe(layer);
 
 async function restoreview(route) {
     const request = ++navigation;
@@ -533,8 +445,7 @@ async function restoreview(route) {
     try {
         if (currentgame) goback(false);
         const platform = getplatform(route.layer, route.platform);
-        activateplatform(platform, false, false);
-        containerscroll();
+        activateplatform(platform, true);
         await fetchplatform(platform);
         if (request !== navigation) return;
         prepareplatform(platform);
@@ -577,10 +488,7 @@ async function restoreview(route) {
         if (game && (availability.checked || game.available)) {
             await selectgame(game, false);
             if (request !== navigation) return;
-            containerscroll();
             await revealroute(game, route, () => request === navigation);
-        } else {
-            containerscroll();
         }
         if (request !== navigation) return;
         document.querySelector(".archiveinfo").open = route.info;
@@ -601,10 +509,7 @@ search = startsearch({
     platforms,
     showunavailable: () => availability.checked,
     selected: () => activeplatform.name,
-    select: name => {
-        activateplatform(getplatform(activeplatform.layer, name), false, false);
-        containerscroll();
-    },
+    select: name => activateplatform(getplatform(activeplatform.layer, name), true),
     ready: async () => {
         const selected = platforms.filter(platform => platform.name === activeplatform.name);
         await Promise.all(selected.map(fetchplatform));
@@ -625,6 +530,7 @@ availability.addEventListener("change", () => {
         if (platform === activeplatform && platform.nodes) mountplatform(platform);
         else layoutplatform(platform);
     }
+    camera.reflow();
     if (search.shown) void search.refresh();
     else if (!currentgame && readhash().game) void links.restore(true);
 });

@@ -1,6 +1,6 @@
 import {startaudio} from "./roomaudio.js";
 
-export function startroom() {
+export function startroom(screen) {
     const entry = document.querySelector(".roomentry");
     const dialog = document.querySelector(".secretroom");
     const exit = dialog.querySelector(".roomexit");
@@ -8,6 +8,8 @@ export function startroom() {
     let loading;
     let player;
 
+    screen.append(entry);
+    entry.hidden = false;
     entry.addEventListener("click", ambience.prepare);
     dialog.addEventListener("cancel", event => {
         event.preventDefault();
@@ -37,5 +39,5 @@ export function startroom() {
         }
     }
 
-    return {show, available: visible => {entry.hidden = !visible}};
+    return {show};
 }

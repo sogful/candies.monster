@@ -1,56 +1,116 @@
 .archiveviewport {
     position: relative; overflow: hidden;
-    height: 100vh; height: 100dvh;
-    overscroll-behavior: none;
+    width: 100%; height: 100vh;
+    height: 100dvh; overscroll-behavior: none;
+    touch-action: none; outline: none;
+}
+
+.archivecanvas {
+    --cellheight: 100vh;
+    --blend: clamp(60px,14vh,144px);
+    position: absolute; inset: 0 auto auto 0;
+    width: max-content; transform-origin: 0 0;
+    isolation: isolate; will-change: transform;
+}
+
+@supports (height: 100dvh) {
+    .archivecanvas {--cellheight: 100dvh}
 }
 
 .archivelayer {
-    position: relative; height: 100%;
-    background-position: center;
-    background-size: cover; background-repeat: no-repeat;
+    position: relative;
+    --layercolor: #e9a856;
+    --layerart: url("/assets/images/bgs/original.avif");
 }
 
-.archivelayer[data-layer="omnom"] {background-image: url("/assets/images/bgs/original.avif")}
-.archivelayer.visited[data-layer="zeptolab"] {background-image: url("/assets/images/bgs/match3.webp")}
-.archivelayer.visited[data-layer="fangames"] {
-    background-image: url("/assets/images/bgs/exp.webp"); background-repeat: repeat;
-    background-size: auto;
-}
-
-.archivelayer[data-layer="zeptolab"]::before {
+.archivelayer::before {
     content: ""; position: absolute;
-    inset: 0; background: rgba(0,0,0,0.15);
-    pointer-events: none;
+    inset: calc(0px - var(--blend)) 0;
+    z-index: -1; pointer-events: none;
+    background: var(--layerart) center / auto 100% repeat-x var(--layercolor);
+    -webkit-mask-image: linear-gradient(transparent, #000 calc(2 * var(--blend)));
+    mask-image: linear-gradient(transparent, #000 calc(2 * var(--blend)));
 }
 
-.layerarrow {
-    position: fixed; z-index: 1000;
-    left: 50%; transform: translateX(-50%);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-end;
-    min-width: 3.2em; min-height: 48px;
-    gap: 0.1em; padding: 0;
-    background: none; border: 0;
-    color: #fff; font: inherit;
-    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
-    text-shadow: 0 0.15em 0 #000; white-space: nowrap;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+.archivelayer:first-child::before {
+    -webkit-mask-image: none; mask-image: none;
 }
 
-.layerarrow img {
-    display: block; width: 2em;
-    height: 2em; object-fit: contain;
-    pointer-events: none;
+.archivelayer[data-layer="zeptolab"] {
+    --layercolor: #864899;
+    --layerart: url("/assets/images/bgs/match3.webp");
 }
 
-.layerdown {bottom: 0.35em}
-.layerup {top: var(--layeruptop,8px)}
-.layerdown img {rotate: -90deg}
-.layerup img {transform: scaleX(-1) rotate(90deg)}
-.layerarrow[hidden], .gameopen .layernav, .searchopen .layernav {display: none}
-.layerarrow:active img {scale: 0.94}
+.archivelayer[data-layer="fangames"] {
+    --layercolor: #157fbb;
+    --layerart: url("/assets/images/bgs/exp.webp");
+}
 
-.archivelayer .gamescreen {padding-block: var(--layerpadding,56px)}
+.archivelayer[data-layer="fangames"]::before {
+    background-repeat: repeat; background-size: auto;
+}
+
+.gamepanels {
+    display: grid; grid-template-columns: repeat(3,100vw);
+}
+
+.gamescreen {
+    --headingtop: 52px; --headingsize: 34px;
+    position: relative; display: flex;
+    flex-direction: column; align-items: center;
+    box-sizing: border-box; min-height: var(--cellheight);
+    padding: 94px 16px 40px;
+}
+
+.archivelabels {
+    position: absolute; inset: 0;
+    overflow: hidden; pointer-events: none;
+}
+.archivelabels [hidden] {display: none}
+
+.platformheading {
+    position: absolute;
+    margin: 0; text-align: center;
+    color: #fff;
+    font-weight: normal; line-height: 1.1;
+    -webkit-text-stroke: 0.14em #000; paint-order: stroke fill;
+    text-shadow: 0 0.14em #000; pointer-events: none;
+}
+
+@media (max-width: 650px) {
+    .gamescreen {
+        --headingtop: 78px; --headingsize: 28px;
+        padding: 114px 12px 44px;
+    }
+    .gameopen .archivelabels {visibility: hidden}
+}
+
+.archiveviewport {cursor: grab !important}
+
+.archiveviewport.dragging, .archiveviewport.dragging * {
+    cursor: grabbing !important;
+}
+
+.archivegesture {
+    position: fixed; z-index: 999;
+    left: 50%; bottom: max(0.55em,env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - 2em);
+    color: #fff; text-align: center;
+    font-size: 1rem; pointer-events: none;
+    -webkit-text-stroke: 0.14em #000; paint-order: stroke fill;
+    text-shadow: 0 0.14em #000;
+}
+
+.touchgesture {display: none}
+@media (pointer: coarse) {
+    .touchgesture {display: inline}
+    .desktopgesture {display: none}
+}
+
+.routepending .archivelabels {visibility: hidden}
+.gameopen .archivegesture, .searchopen .archivegesture, .archivegesture[hidden] {display: none}
+.gameopen .archiveviewport, .searchopen .archiveviewport {pointer-events: none}
 
 .gameicon > .imageloadingspinner, .versionicon > .imageloadingspinner,
 .packageicons .imageloadingspinner {width: 75%}

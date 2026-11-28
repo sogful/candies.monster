@@ -1,0 +1,144 @@
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export function startcamera(viewport, onview, blocked) {
+    const canvas = viewport.querySelector(".archivecanvas");
+    const hint = document.querySelector(".archivegesture");
+    const pointers = new Map();
+    const limit = 4;
+    let x = 0;
+    let y = 0;
+    let scale = 1;
+    let frame = 0;
+    let gesture = false;
+    let moved = false;
+    let ignoreclickuntil = 0;
+    let hinttimer = 0;
+
+    const minimum = () => Math.max(viewport.clientWidth / canvas.offsetWidth,
+        viewport.clientHeight / canvas.offsetHeight);
+    const fit = (value, span, size) => span >= size ? size / 2 : clamp(value, span / 2, size - span / 2);
+
+    function paint() {
+        frame = 0;
+        const width = viewport.clientWidth;
+        const height = viewport.clientHeight;
+        canvas.style.transform = "translate3d(" + (width / 2 - x * scale) + "px,"
+            + (height / 2 - y * scale) + "px,0) scale(" + scale + ")";
+        const changed = moved;
+        moved = false;
+        onview({x, y, scale, width, height}, changed);
+    }
+
+    function move(nextx, nexty, nextscale, user = false) {
+        scale = clamp(nextscale, minimum(), limit);
+        x = fit(nextx, viewport.clientWidth / scale, canvas.offsetWidth);
+        y = fit(nexty, viewport.clientHeight / scale, canvas.offsetHeight);
+        moved ||= user;
+        if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    function zoom(nextscale, fromx = 0, fromy = 0, tox = fromx, toy = fromy) {
+        const target = clamp(nextscale, minimum(), limit);
+        if (target !== scale) dismisshint();
+        move(x + fromx / scale - tox / target, y + fromy / scale - toy / target, target, true);
+    }
+
+    function dismisshint() {
+        if (!hinttimer) hinttimer = setTimeout(() => {hint.hidden = true}, 1000);
+    }
+
+    function relative(clientx, clienty) {
+        const bounds = viewport.getBoundingClientRect();
+        return [clientx - bounds.left - viewport.clientWidth / 2,
+            clienty - bounds.top - viewport.clientHeight / 2];
+    }
+
+    viewport.addEventListener("wheel", event => {
+        if (blocked()) return;
+        event.preventDefault();
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+        const dx = event.deltaX * unit;
+        const dy = event.deltaY * unit;
+        if (event.ctrlKey || event.metaKey) {
+            zoom(scale * Math.exp(-dy * 0.002), ...relative(event.clientX, event.clientY));
+        } else {
+            move(x + (event.shiftKey && !dx ? dy : dx) / scale,
+                y + (event.shiftKey && !dx ? 0 : dy) / scale, scale, true);
+        }
+    }, {passive: false});
+
+    const point = event => ({x: event.clientX, y: event.clientY});
+    const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
+    const middle = (first, second) => relative((first.x + second.x) / 2, (first.y + second.y) / 2);
+
+    function capture() {
+        gesture = true;
+        viewport.classList.add("dragging");
+        for (const id of pointers.keys()) {
+            if (!viewport.hasPointerCapture(id)) viewport.setPointerCapture(id);
+        }
+    }
+
+    viewport.addEventListener("pointerdown", event => {
+        if (blocked() || event.button !== 0 || pointers.size >= 2 || event.target.closest("button, a")) return;
+        const start = point(event);
+        if (!pointers.size) ignoreclickuntil = 0;
+        pointers.set(event.pointerId, {start, last: start});
+        if (pointers.size === 2) capture();
+    });
+
+    viewport.addEventListener("pointermove", event => {
+        const pointer = pointers.get(event.pointerId);
+        if (!pointer || blocked()) return;
+        const next = point(event);
+        const previous = pointer.last;
+        pointer.last = next;
+        if (!gesture) {
+            if (distance(next, pointer.start) < 6) return;
+            capture();
+        }
+        dismisshint();
+        if (pointers.size === 2) {
+            const other = [...pointers.values()].find(item => item !== pointer).last;
+            const ratio = distance(next, other) / Math.max(1, distance(previous, other));
+            zoom(scale * ratio, ...middle(previous, other), ...middle(next, other));
+        } else {
+            move(x - (next.x - previous.x) / scale, y - (next.y - previous.y) / scale, scale, true);
+        }
+    });
+
+    function release(event) {
+        if (!pointers.delete(event.pointerId)) return;
+        if (gesture && event.type === "pointerup") ignoreclickuntil = performance.now() + 400;
+        if (!pointers.size) {
+            gesture = false;
+            viewport.classList.remove("dragging");
+        }
+    }
+    for (const event of ["pointerup", "pointercancel"]) viewport.addEventListener(event, release);
+    viewport.addEventListener("lostpointercapture", event => {if (event.target === viewport) release(event)});
+    viewport.addEventListener("pointerleave", event => {if (!gesture) release(event)});
+    viewport.addEventListener("click", event => {
+        if (performance.now() > ignoreclickuntil) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
+    viewport.addEventListener("keydown", event => {
+        if (blocked() || event.altKey || event.ctrlKey || event.metaKey) return;
+        const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
+        const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+        if (dx || dy) move(x + dx * viewport.clientWidth * 0.35 / scale,
+            y + dy * viewport.clientHeight * 0.35 / scale, scale, true);
+        else if (["+", "=", "-", "0"].includes(event.key)) {
+            zoom(event.key === "0" ? 1 : scale * (event.key === "-" ? 0.8 : 1.25));
+        } else return;
+        event.preventDefault();
+    });
+
+    return {
+        focus: (left, top) => move(left, top, 1),
+        reflow: (dx = 0, dy = 0) => move(x + dx, y + dy, scale),
+        get scale() {return scale}
+    };
+}

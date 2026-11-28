@@ -98,7 +98,7 @@
 
 .searchopen .versionbackdrop {display: block}
 
-.searchopen .archiveinfo, .searchopen .scrollnav {display: none !important}
+.searchopen .archiveinfo {display: none !important}
 
 .searchplatforms {
     display: flex; gap: 0.3em;

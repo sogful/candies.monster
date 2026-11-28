@@ -165,31 +165,6 @@
 
         /*//////////////////////////////////////////////////////////////////////*/
 
-        .scrollnav {
-            position: fixed; top: 50%; transform: translateY(-50%);
-            display: flex; align-items: center; gap: 0.3em;
-            z-index: 999; pointer-events: auto;
-            padding: 0; border: 0;
-            background: none; font: inherit;
-        }
-        .scrollnav img {
-            height: 2.2em; display: block;
-        }
-        .scrollnav span {
-            color: white; font-size: 1em;
-            -webkit-text-stroke: 0.175em black;
-            text-shadow: 0 0.15em 0 black;
-            paint-order: stroke fill;
-            white-space: nowrap; user-select: none;
-        }
-        .scrollnav.right {right: 0.5em}
-        .scrollnav.left {left: 0.5em}
-        .scrollnav.right img {transform: scaleX(-1)}
-        .scrollnav[hidden] {display: none}
-        .gameopen .scrollnav {display: none !important}
-
-        /*//////////////////////////////////////////////////////////////////////*/
-
         .sbutton {
             display: flex; position: fixed; flex-direction: column;
             align-items: center; justify-content: center;
@@ -226,42 +201,6 @@
         }
 
         /*//////////////////////////////////////////////////////////////////////*/
-
-        .container {
-            position: relative;
-            width: 100vw; height: 100vh; min-height: 100vh;
-            overflow-x: auto; overflow-y: hidden;
-            scroll-behavior: smooth; touch-action: pan-y pinch-zoom;
-            -webkit-overflow-scrolling: touch;
-        }
-        @media (max-width: 650px) {
-            .container {overflow-x: hidden}
-        }
-
-        .gamepanels {
-            display: flex; flex-direction: row;
-            width: max-content; min-height: 100vh;
-        }
-
-        .gamescreen {
-            position: relative; display: flex;
-            flex: 0 0 100vw;
-            width: 100vw; min-width: 100vw; height: 100vh;
-            justify-content: center; align-items: center;
-            transition: transform 0.5s ease-in-out;
-            overflow: visible;
-        }
-        .gamescreen.slideleft {transform: translateX(-25vw)}
-        
-        @media (max-width: 650px) {
-            .gamescreen {
-                overflow-y: auto; overflow-x: hidden;
-                align-items: flex-start;
-            }
-            .gamescreen.slideleft {
-                transform: translateX(-100vw);
-            }
-        }
 
         .gamecircle {
             position: relative;
@@ -554,21 +493,22 @@
     <div class="backbutton clickable">
         <img src="/assets/images/preview/back.png" draggable="false">
     </div>
-    <div class="archiveviewport"></div>
+    <div class="archiveviewport" tabindex="0">
+        <div class="archivecanvas"></div>
+        <div class="archivelabels"></div>
+    </div>
     <template class="layertemplate">
         <section class="archivelayer">
-            <div class="container">
-                <div class="gamepanels">
-                    <div class="gamescreen" data-platform="other">
-                        <div class="gamecircle"></div>
-                    </div>
-                    <div class="gamescreen" data-platform="android">
-                        <div class="gamecircle"></div>
-                    </div>
-                    <div class="gamescreen" data-platform="ios">
-                        <div class="gamecircle"></div>
-                    </div>
-                </div>
+            <div class="gamepanels">
+                <section class="gamescreen" data-platform="other">
+                    <div class="gamecircle"></div>
+                </section>
+                <section class="gamescreen" data-platform="android">
+                    <div class="gamecircle"></div>
+                </section>
+                <section class="gamescreen" data-platform="ios">
+                    <div class="gamecircle"></div>
+                </section>
             </div>
         </section>
     </template>
@@ -623,24 +563,10 @@
         </section>
     </details>
 
-    <button class="scrollnav left" type="button" hidden>
-        <img src="/assets/images/buttons/back.png" alt="" draggable="false">
-        <span></span>
-    </button>
-    <button class="scrollnav right" type="button" hidden>
-        <span></span>
-        <img src="/assets/images/buttons/back.png" alt="" draggable="false">
-    </button>
-    <nav class="layernav" aria-label="Archive layers">
-        <button class="layerarrow layerup clickable" type="button" hidden>
-            <span></span>
-            <img src="/assets/images/buttons/back.png" alt="" draggable="false">
-        </button>
-        <button class="layerarrow layerdown clickable" type="button">
-            <span>Zeptolab</span>
-            <img src="/assets/images/buttons/back.png" alt="" draggable="false">
-        </button>
-    </nav>
+    <p class="archivegesture">
+        <span class="desktopgesture">Drag to move, Ctrl+wheel to change zoom!</span>
+        <span class="touchgesture">Drag to move, pinch to change zoom!</span>
+    </p>
 
     <a class="roomentry clickable" href="#fangames/ios?room=1" hidden>
         <span>???</span>
