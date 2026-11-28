@@ -82,7 +82,7 @@ export const orbits = [
     ["other", "other"], ["amazon", "amazon"], ["tiertwo", "tiertwo"], ["teraleak", "testflight"]
 ];
 const primaryorbit = ["primary", ""];
-const puddingorbit = ["pudding", "Pudding Monsters", 120];
+const puddingorbit = ["pudding", "pudding monsters", 120];
 const miscorbit = ["misc", "misc"];
 export const fangameorbits = [primaryorbit, puddingorbit, miscorbit];
 const widefangameorbits = [puddingorbit, primaryorbit, miscorbit];
