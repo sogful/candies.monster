@@ -14,12 +14,17 @@ function surface(origin, across, up, inward, shade, count) {
     const width = Math.hypot(...across);
     const height = Math.hypot(...up);
     const point = (x, y, inset = 0) => origin.map((value, index) => value + across[index] * x + up[index] * y + inward[index] * inset);
-    return {width, height, shade, count, point};
+    function write(buffer, index, x, y, inset) {
+        for (let axis = 0; axis < 3; axis++) {
+            buffer[index + axis] = origin[axis] + across[axis] * x + up[axis] * y + inward[axis] * inset;
+        }
+    }
+    return {width, height, shade, count, point, write};
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-export function roomgeometry(horizontal, vertical, ratio, seed, time = 0) {
+export function roomgeometry(horizontal, vertical, ratio, seed) {
     const rear = -4.7;
     const front = -1.45;
     const depth = 2.7 - rear;
@@ -30,7 +35,7 @@ export function roomgeometry(horizontal, vertical, ratio, seed, time = 0) {
     const along = [0, 0, front - rear];
     const back = [0, 0, rear - front];
     const walls = [];
-    const posters = [];
+    const moves = [];
     const roll = random(seed);
     const faces = [
         surface([-halfwidth,-halfheight,rear], across, up, [0,0,1], 1, 14),
@@ -39,7 +44,10 @@ export function roomgeometry(horizontal, vertical, ratio, seed, time = 0) {
         surface([-halfwidth,-halfheight,front], across, back, [0,1,0], 0.92, 6),
         surface([-halfwidth,halfheight,rear], across, along, [0,-1,0], 0.97, 6)
     ];
-    for (const {width, height, shade, count, point} of faces) {
+    const posters = new Float32Array(faces.reduce((sum, face) => sum + face.count, 0) * 36);
+    const order = [0,1,2,0,2,3];
+    const uv = [[0,1],[1,1],[1,0],[0,0]];
+    for (const {width, height, shade, count, point, write} of faces) {
         quad(walls, [point(0,0),point(1,0),point(1,1),point(0,1)], shade);
         const placed = [];
         for (let index = 0; index < count; index++) {
@@ -61,17 +69,30 @@ export function roomgeometry(horizontal, vertical, ratio, seed, time = 0) {
             const speed = 0.12 + roll() * 0.18;
             const driftx = 0.12 + roll() * 0.12;
             const drifty = 0.1 + roll() * 0.1;
-            x = Math.max(marginx, Math.min(1 - marginx, x + Math.sin(time * speed + phase) * driftx));
-            y = Math.max(marginy, Math.min(1 - marginy, y + Math.sin(time * speed * 0.73 + phase + 1.7) * drifty));
+            const offset = moves.length * 36;
+            const inset = 0.008 + index * 0.0003;
             const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u, v]) => {
                 const right = (u * breadth * cosine - v * tall * sine) / (2 * width);
                 const top = (u * breadth * sine + v * tall * cosine) / (2 * height);
-                return point(x + right, y + top, 0.008 + index * 0.0003);
+                return [right, top];
             });
-            quad(posters, corners, shade);
+            order.forEach((corner, vertex) => posters.set([...uv[corner], shade], offset + vertex * 6 + 3));
+            moves.push(time => {
+                const centerx = Math.max(marginx, Math.min(1 - marginx, x + Math.sin(time * speed + phase) * driftx));
+                const centery = Math.max(marginy, Math.min(1 - marginy, y + Math.sin(time * speed * 0.73 + phase + 1.7) * drifty));
+                for (let vertex = 0; vertex < order.length; vertex++) {
+                    const [right, top] = corners[order[vertex]];
+                    write(posters, offset + vertex * 6, centerx + right, centery + top, inset);
+                }
+            });
         }
     }
-    return {walls: new Float32Array(walls), posters: new Float32Array(posters)};
+    function move(time) {
+        for (const update of moves) update(time);
+        return posters;
+    }
+
+    return {walls: new Float32Array(walls), move};
 }
 
 export function shinegeometry() {

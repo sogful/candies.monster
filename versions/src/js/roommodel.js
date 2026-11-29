@@ -186,8 +186,7 @@ function roomscene(gl, poster, glow) {
     const shine = texture(gl, glow);
     let walls = 0;
     let posters = 0;
-    let roomhorizontal = 0;
-    let roomvertical = 0;
+    let shapes;
 
     function upload(buffer, data, usage = gl.STATIC_DRAW) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -199,12 +198,10 @@ function roomscene(gl, poster, glow) {
 
     function resize(horizontal, vertical) {
         gl.useProgram(pipeline);
-        roomhorizontal = horizontal;
-        roomvertical = vertical;
         gl.uniform2f(projection, horizontal, vertical);
-        const shapes = roomgeometry(horizontal, vertical, poster.width / poster.height, seed);
+        shapes = roomgeometry(horizontal, vertical, poster.width / poster.height, seed);
         walls = upload(wall, shapes.walls);
-        posters = shapes.posters.length / 6;
+        posters = upload(paper, shapes.move(0), gl.DYNAMIC_DRAW);
     }
 
     function paint(buffer, art, count) {
@@ -217,6 +214,7 @@ function roomscene(gl, poster, glow) {
     }
 
     function draw(time) {
+        if (!shapes) return;
         gl.useProgram(pipeline);
         gl.enableVertexAttribArray(positions);
         gl.enableVertexAttribArray(coords);
@@ -224,8 +222,8 @@ function roomscene(gl, poster, glow) {
         gl.uniform4f(spin, 0, 0, 0, 0);
         gl.uniform4f(tint, 1, 1, 1, 1);
         paint(wall, white, walls);
-        const shapes = roomgeometry(roomhorizontal, roomvertical, poster.width / poster.height, seed, time);
-        upload(paper, shapes.posters, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, paper);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, shapes.move(time));
         gl.enable(gl.BLEND);
         paint(paper, picture, posters);
         gl.depthMask(false);
