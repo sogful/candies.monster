@@ -162,9 +162,6 @@ export function startlinks(openroute) {
     }
     window.addEventListener("hashchange", () => {void restore()});
     window.addEventListener("popstate", () => {void restore()});
-    document.querySelector(".archiveinfo").addEventListener("toggle", event => {
-        write({...readhash(), info: event.target.open});
-    });
     document.addEventListener("click", async event => {
         const link = event.target.closest?.(".sharelink");
         if (!link) return;

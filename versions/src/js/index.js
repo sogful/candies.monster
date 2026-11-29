@@ -10,6 +10,7 @@ import {preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} f
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
 import {startsettings} from "./settings.js";
+import {startinfo} from "./info.js";
 import {startarrows} from "./arrows.js";
 import {startroom} from "./room.js";
 import "/assets/static/js/images/favicon.js";
@@ -21,7 +22,14 @@ const platforms = startlayers();
 const room = startroom(platforms.find(platform => platform.layer === "fangames" && platform.name === "ios").screen);
 const viewport = document.querySelector(".archiveviewport");
 const labels = viewport.querySelector(".archivelabels");
-const info = document.querySelector(".archiveinfo");
+const info = startinfo((open, write) => {
+    if (open) {
+        for (const platform of platforms) {
+            if (!platform.games) void fetchplatform(platform);
+        }
+    }
+    if (write) links.write({...readhash(), info: open});
+});
 const roomdialog = document.querySelector(".secretroom");
 const settings = startsettings(applysettings);
 const camera = startcamera(viewport, updateview, () => settings.layout !== "map" || blocked());
@@ -254,6 +262,27 @@ function updatevisibleicons() {
     }
 }
 
+function updatesimplefade(circle) {
+    circle.classList.toggle("simplemore", circle.scrollTop + circle.clientHeight < circle.scrollHeight - 1);
+}
+
+function layoutsimplenodes(platform, nodes, width) {
+    const gap = 6;
+    const columns = Math.max(1, Math.round((width + gap) / (settings.larger ? 152 : 116))) * 2;
+    const cell = Math.max(1, (width - (columns - 1) * gap) / columns);
+    platform.circle.style.setProperty("--simplecolumns", columns);
+    platform.circle.style.setProperty("--simplecell", cell + "px");
+    platform.labelpositions = null;
+    for (const node of nodes) {
+        node.style.cssText = "";
+        node.style.position = "relative";
+        const size = elements.get(node).available ? 2 * cell + gap : cell;
+        node.style.width = node.style.height = size + "px";
+        if (platform === activeplatform) updateicon(node.querySelector("img"), size);
+    }
+    updatesimplefade(platform.circle);
+}
+
 function layoutplatform(platform) {
     if (!platform.nodes) return;
     const nodes = [...platform.nodes];
@@ -272,22 +301,17 @@ function layoutplatform(platform) {
     const simple = settings.layout === "simple";
     const height = Math.max(1, viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
     const stamp = `${width},${height},${mobile},${settings.layout},${settings.larger}`;
-    if (platform.stamp === stamp) return;
+    if (platform.stamp === stamp) {
+        if (simple) updatesimplefade(platform.circle);
+        return;
+    }
     platform.stamp = stamp;
     if (mobile) nodes.sort((first, second) => Number(elements.get(second).available) - Number(elements.get(first).available));
     nodes.forEach((node, index) => {
         if (platform.circle.children[index] !== node) platform.circle.insertBefore(node, platform.circle.children[index] || null);
     });
     if (simple) {
-        const size = parseFloat(style.getPropertyValue("--simpleicon"));
-        platform.labelpositions = null;
-        for (const node of nodes) {
-            node.style.cssText = "";
-            node.style.position = "relative";
-            const iconsize = elements.get(node).available ? size : size / 2;
-            node.style.width = node.style.height = iconsize + "px";
-            if (platform === activeplatform) updateicon(node.querySelector("img"), iconsize);
-        }
+        layoutsimplenodes(platform, nodes, width);
         return;
     }
     const packed = packorbits(nodes.map(node => elements.get(node)), width,
@@ -473,6 +497,7 @@ function schedulelayout() {
 }
 
 viewport.addEventListener("scroll", event => {
+    if (settings.layout === "simple" && event.target === activeplatform.circle) updatesimplefade(activeplatform.circle);
     if (latestview && event.target === activeplatform.screen && settings.layout === "default") updateview(latestview, false);
 }, {capture: true, passive: true});
 window.addEventListener("resize", schedulelayout, {passive: true});
@@ -488,6 +513,7 @@ for (const layer of new Set(platforms.map(platform => platform.element))) bounds
 
 async function restoreview(route) {
     const request = ++navigation;
+    if (!route.info || route.room || route.search || route.game) info.show(false);
     search?.hide(false);
     room.show(route.room === true);
     document.documentElement.classList.add("routepending");
@@ -540,18 +566,11 @@ async function restoreview(route) {
             await revealroute(game, route, () => request === navigation);
         }
         if (request !== navigation) return;
-        document.querySelector(".archiveinfo").open = route.info;
+        info.show(Boolean(route.info && !currentgame && !route.room));
     } finally {
         if (request === navigation) document.documentElement.classList.remove("routepending");
     }
 }
-
-document.querySelector(".archiveinfo").addEventListener("toggle", event => {
-    if (!event.target.open) return;
-    for (const platform of platforms) {
-        if (!platform.games) void fetchplatform(platform);
-    }
-});
 
 const links = startlinks(restoreview);
 search = startsearch({

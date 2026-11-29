@@ -116,7 +116,6 @@ export function startsearch(options) {
         shown = true;
         screen.hidden = false;
         document.body.classList.add("searchopen");
-        document.querySelector(".archiveinfo").open = false;
         document.querySelector(".backbutton").classList.add("active");
         if (write) options.write(query, replace);
         const current = ++request;

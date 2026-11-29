@@ -77,7 +77,6 @@
 
 .searchopen .versionbackdrop {display: block}
 
-.searchopen .archiveinfo {display: none !important}
 
 .searchplatforms {
     display: flex; gap: 0.3em;
@@ -136,7 +135,6 @@
         flex-basis: 28px; height: 32px;
     }
 
-    .archiveinfo .infopopup {top: calc(var(--archivecontrol) + 4px)}
 
     .searchresults {
         width: 100vw; padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset));

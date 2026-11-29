@@ -1,29 +1,33 @@
-import {setoverlay} from "./overlays.js";
+import {popup} from "/src/js/browser/popup.js";
 
-/*//////////////////////////////////////////////////////////////////////*/
+export const infocontent = document.querySelector(".archiveinfotemplate").content.querySelector(".archiveinfocontent");
 
-const info = document.querySelector(".archiveinfo");
-const popup = info.querySelector(".infopopup");
+export function startinfo(change) {
+    const button = document.querySelector(".archiveinfobutton");
+    let panel = null;
 
-function updateinfo() {
-    if (document.body.classList.contains("gameopen")) info.open = false;
-    setoverlay(popup, info.open);
+    function show(open, write = false) {
+        if (open === Boolean(panel)) return;
+        if (!open) {
+            const previous = panel;
+            panel = null;
+            previous.close();
+        } else {
+            const next = popup(button, "", "app archive");
+            next.dialog.classList.add("archiveinfodialog");
+            next.actions.append(infocontent);
+            next.dialog.querySelector(".membershipclose").autofocus = true;
+            next.dialog.addEventListener("close", () => {
+                if (panel !== next) return;
+                panel = null;
+                change(false, true);
+            });
+            panel = next;
+            next.open();
+        }
+        change(open, write);
+    }
+
+    button.addEventListener("click", () => show(true, true));
+    return {get open() {return Boolean(panel)}, show};
 }
-
-const observer = new MutationObserver(updateinfo);
-observer.observe(info, {attributes: true, attributeFilter: ["open"]});
-observer.observe(document.body, {attributes: true, attributeFilter: ["class"]});
-updateinfo();
-
-/*//////////////////////////////////////////////////////////////////////*/
-
-document.addEventListener("pointerdown", event => {
-    if (info.open && !info.contains(event.target)) info.open = false;
-});
-
-document.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !info.open) return;
-    info.open = false;
-    info.querySelector(".infobutton").focus({preventScroll: true});
-    event.preventDefault();
-});

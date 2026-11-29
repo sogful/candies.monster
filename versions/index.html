@@ -78,93 +78,6 @@
 
         /*//////////////////////////////////////////////////////////////////////*/
 
-        .archiveinfo {
-            position: fixed; bottom: 0.5em;
-            left: 0.5em; z-index: 10;
-        }
-        .infobutton {
-            display: flex; align-items: center;
-            justify-content: center; list-style: none;
-            width: 2em; height: 2em;
-        }
-        .infobutton::-webkit-details-marker {display: none}
-        .infobutton img {
-            width: 2em;
-        }
-        .infopopup {
-            position: absolute; bottom: 2.5em;
-            left: 0; box-sizing: border-box;
-            width: min(32rem, calc(100vw - 1.5rem));
-            max-height: calc(100dvh - 6rem); overflow-y: auto;
-            background: rgba(0,0,0,0.5); border-radius: 1em;
-            padding: 1em; color: #fff;
-            -webkit-text-stroke: 0.1em #000;
-            text-shadow: 0 0.1em 0 #000; paint-order: stroke fill;
-        }
-        .infoheading {
-            display: flex; align-items: center;
-            gap: 0.75em; margin-bottom: 0.5em;
-        }
-        .infoheading img {
-            width: 5em; height: 5em;
-            object-fit: contain; flex-shrink: 0;
-            background-image: url("/assets/images/buttons/pages/button.svg");
-            background-size: contain; background-repeat: no-repeat;
-        }
-        .infocopy {min-width: 0}
-        .infoheading h1 {
-            font-size: 1em;
-            margin: 0; font-size: clamp(2.25rem, 7vw, 2.75rem);
-            line-height: 1; font-weight: normal;
-            -webkit-text-stroke: 0.1em #000;
-            text-shadow: 0 0.1em 0 #000; paint-order: stroke fill;
-        }
-
-        .infopopup img {vertical-align: middle}
-        .layercounts {display: block}
-        .infopopup p {
-            max-height: none; overflow: visible;
-        }
-        .archivedescription {
-            font-size: 1.3em; margin-top: 0.25em;
-            -webkit-text-stroke: 0.1em #000;
-            text-shadow: 0 0.1em 0 #000; paint-order: stroke fill;
-        }
-        .infopopup .tiny {
-            position: static; width: auto;
-            text-align: left; font-size: 0.85em;
-            line-height: 1.15; margin-bottom: 1em;
-        }
-        .descbutton {
-            display: inline-flex; position: relative;
-            max-width: 100%; vertical-align: middle;
-            align-items: center; justify-content: center;
-            color: #fff; font-size: 1.15rem;
-            padding: 0.35em 0.85em; box-sizing: border-box;
-            background: none;
-        }
-        .descbutton span {
-            display: inline-flex; align-items: center;
-            justify-content: center; gap: 0.3em;
-            white-space: nowrap; pointer-events: none;
-        }
-        .descbutton .joinicon {
-            width: 1.25em; height: 1.25em;
-            object-fit: contain; border-radius: 5px;
-        }
-        .descbutton:active {
-            border-image-source: url("/assets/images/buttons/gold.webp");
-        }
-        .infobutton, .descbutton, .infobutton * {
-            cursor: url("/assets/images/cursors/link.cur"), pointer !important;
-        }
-
-        @media (max-width: 650px) {
-            .gameopen .archiveinfo {display: none}
-        }
-
-        /*//////////////////////////////////////////////////////////////////////*/
-
         .sbutton {
             display: flex; position: fixed; flex-direction: column;
             align-items: center; justify-content: center;
@@ -431,6 +344,7 @@
     <link rel="stylesheet" href="src/css/layers.css">
     <link rel="stylesheet" href="/src/css/browser/discord.css">
     <link rel="stylesheet" href="src/css/settings.css">
+    <link rel="stylesheet" href="src/css/info.css">
     <link rel="preload" href="/assets/images/coolbox.svg" as="image">
     <link rel="preload" href="/assets/images/buttons/checked.png" as="image">
     <link rel="preload" href="/assets/images/buttons/unchecked.png" as="image">
@@ -547,26 +461,26 @@
         <fieldset class="archivechoices">
             <legend>layout</legend>
             <div class="archivechoicesrow">
-                <label class="archivechoice clickable"><input type="radio" name="layout" value="default" autocomplete="off"> <span class="archivechoicepill"><span class="archivechoicetext">default</span></span></label>
-                <label class="archivechoice clickable"><input type="radio" name="layout" value="map" autocomplete="off"> <span class="archivechoicepill"><span class="archivechoicetext">map</span></span></label>
-                <label class="archivechoice clickable"><input type="radio" name="layout" value="simple" autocomplete="off"> <span class="archivechoicepill"><span class="archivechoicetext">simple</span></span></label>
+                <label class="archivechoice clickable"><input type="radio" name="layout" value="default" autocomplete="off"> <span class="archivechoicetext">default</span></label>
+                <label class="archivechoice clickable"><input type="radio" name="layout" value="map" autocomplete="off"> <span class="archivechoicetext">map</span></label>
+                <label class="archivechoice clickable"><input type="radio" name="layout" value="simple" autocomplete="off"> <span class="archivechoicetext">simple</span></label>
             </div>
         </fieldset>
         <fieldset class="archivechoices">
             <legend>display</legend>
             <div class="archivechoicesrow">
-                <label class="archivechoice clickable"><input type="checkbox" name="unavailable" autocomplete="off"> <span class="archivechoicepill"><span class="archivechoicetext">show unavailable</span></span></label>
-                <label class="archivechoice clickable"><input type="checkbox" name="larger" autocomplete="off"> <span class="archivechoicepill"><span class="archivechoicetext">larger game icons</span></span></label>
-                <label class="archivechoice clickable"><input type="checkbox" name="reduced" autocomplete="off"> <span class="archivechoicepill"><span class="archivechoicetext">reduce motion</span></span></label>
+                <label class="archivechoice clickable"><input type="checkbox" name="unavailable" autocomplete="off"> <span class="archivechoicetext">show unavailable</span></label>
+                <label class="archivechoice clickable"><input type="checkbox" name="larger" autocomplete="off"> <span class="archivechoicetext">larger game icons</span></label>
+                <label class="archivechoice clickable"><input type="checkbox" name="reduced" autocomplete="off"> <span class="archivechoicetext">reduce motion</span></label>
             </div>
         </fieldset>
     </template>
 
-    <details class="archiveinfo">
-        <summary class="infobutton clickable">
-            <img src="/assets/images/buttons/info.png" alt="" draggable="false">
-        </summary>
-        <section class="infopopup">
+    <button class="archiveinfobutton clickable" type="button" title="archive info" aria-haspopup="dialog" aria-expanded="false">
+        <img src="/assets/images/buttons/info.png" alt="" draggable="false">
+    </button>
+    <template class="archiveinfotemplate">
+        <section class="archiveinfocontent">
             <header class="infoheading">
                 <img src="/assets/images/buttons/pages/versions.webp" draggable="false">
                 <div class="infocopy">
@@ -599,7 +513,7 @@
             </a>
             <p class="verytiny"><a href="old" im old!>old version of this page</a></p>
         </section>
-    </details>
+    </template>
 
     <p class="archivegesture">
         <span class="desktopgesture">Drag to move, Ctrl+wheel to change zoom!</span>
@@ -617,7 +531,6 @@
         </a>
     </dialog>
     <script type="module" src="src/js/index.js"></script>
-    <script type="module" src="src/js/info.js"></script>
 
 </body>
 </html>

@@ -1,5 +1,6 @@
 import {hasdownload} from "./catalogue/load.js";
 import {layers, platformlabels} from "./layers.js";
+import {infocontent} from "./info.js";
 
 const platforms = new Map();
 
@@ -44,16 +45,16 @@ export function updatecounts(layer, name, cache, games = []) {
             }
         }
     }
-    const element = document.querySelector(`[data-counts="${layer}"] .${name}count`);
+    const element = infocontent.querySelector(`[data-counts="${layer}"] .${name}count`);
     if (element) element.textContent = cache ? available : "unavailable";
     const titles = new Set(games.filter(game => game.available).map(titlekey));
     platforms.set(layer + "/" + name, cache ? {missing: absent, symbols, links, titles} : null);
     const groups = new Map(layers.map(({name}) => [name, Object.keys(platformlabels).map(platform => platforms.get(name + "/" + platform))]));
     for (const [group, entries] of groups) {
-        display(document.querySelector(`[data-counts="${group}"] .gamecount`), entries, values => unique(values, "titles"));
+        display(infocontent.querySelector(`[data-counts="${group}"] .gamecount`), entries, values => unique(values, "titles"));
     }
     const entries = [...groups.values()].flat();
-    display(document.querySelector(".downloadcount"), entries, values => unique(values, "links"));
-    display(document.querySelector(".symbolcount"), entries, values => unique(values, "symbols"));
-    display(document.querySelector(".missingcount"), entries, missing);
+    display(infocontent.querySelector(".downloadcount"), entries, values => unique(values, "links"));
+    display(infocontent.querySelector(".symbolcount"), entries, values => unique(values, "symbols"));
+    display(infocontent.querySelector(".missingcount"), entries, missing);
 }

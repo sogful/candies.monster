@@ -15,7 +15,6 @@
     height: 0; pointer-events: none;
 }
 
-.gameopen .archiveinfo {display: none}
 .gamescreen, .gamecircle, .versionscreen {transition: none}
 
 .versionbackdrop {
@@ -97,17 +96,6 @@
 
 .backbutton {
     top: auto; bottom: 0.5em;
-}
-
-.archiveinfo {
-    top: 0.5em; right: 0.5em;
-    bottom: auto; left: auto;
-    z-index: 100000001;
-}
-
-.infopopup {
-    top: 2.5em; right: 0;
-    bottom: auto; left: auto;
 }
 
 .gamecircle .gameicon, .gamecircle .gameicon *,
@@ -203,7 +191,7 @@
 .gamename, .package, .description {margin-left: -0.1em}
 .package .internalname {opacity: 0.5}
 
-.gamename, .package, .description, .versioninfo .details, .infopopup {
+.gamename, .package, .description, .versioninfo .details {
     user-select: text; -webkit-user-select: text;
     cursor: text;
 }
