@@ -27,17 +27,6 @@
 }
 .archivesettingsdialog .membershipactions {display: block}
 
-.archiveinfodialog.discordmembership, .archivesettingsdialog.discordmembership {
-    isolation: isolate; border-image-source: none;
-}
-
-.archiveinfodialog::before, .archivesettingsdialog::before {
-    content: ""; position: absolute;
-    inset: 0; z-index: -1;
-    border-image: url("/assets/images/coolbox.svg") 100 fill / 32px;
-    filter: grayscale(1); pointer-events: none;
-}
-
 .archivechoices {
     display: block; border: 0;
     margin: 0; padding: 3px 6px 8px;

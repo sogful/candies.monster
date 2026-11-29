@@ -10,7 +10,7 @@
 }
 
 .archiveinfobutton span {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     -webkit-text-stroke: 0.12em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em #000;
 }

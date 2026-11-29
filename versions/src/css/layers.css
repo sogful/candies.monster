@@ -208,7 +208,7 @@
 
 .archivesimple .gamecircle {
     display: grid; grid-template-columns: repeat(var(--simplecolumns,2),minmax(0,1fr));
-    grid-auto-rows: calc(var(--simplecell,1px) + 12px); grid-auto-flow: row dense;
+    grid-auto-rows: calc(var(--simplecell,1px) + 18px); grid-auto-flow: row dense;
     place-items: start center; align-content: start;
     gap: 6px; width: 100%;
     height: 100%; margin: 0 auto;
@@ -236,7 +236,7 @@
 }
 
 .archivesimple .gamecircle::-webkit-scrollbar, .archivesimple .orbitlabel {display: none}
-.archivesimple .roomentry {right: 3.4rem}
+.archivesimple .roomentry {display: none}
 .archivesimple .layerempty {grid-column: 1 / -1}
 
 .archivearrows[hidden], .archivearrow[hidden],
@@ -315,7 +315,6 @@
     .archivesimplearrows .archivearrow img {width: 2.9em; height: 2.9em}
     .archivesimplearrows .archiveup {left: calc(50% - 2.6em)}
     .archivesimplearrows .archivedown {left: calc(50% + 2.6em)}
-    .archivesimple .roomentry {right: 4rem}
 }
 
 .archivesimple .gamescreen {
@@ -324,6 +323,9 @@
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
+
+.gameicon.gameselected {z-index: 1}
+.gameicon.gameselected > img {box-shadow: 0 0 0 2px #000,0 0 0 4px #fff}
 
 .gameiconname {
     display: none; position: absolute;
@@ -345,11 +347,11 @@
     top: calc(100% + 2px); bottom: auto;
     width: 100%; max-width: none;
     padding: 0; background: none;
-    font-size: 11px;
+    font-size: 14px;
 }
 
 .archivesimple .gameicon.unavailable .gameiconname {
-    -webkit-line-clamp: 1; font-size: 8px;
+    -webkit-line-clamp: 1; font-size: 10px;
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -77,15 +77,16 @@ export function packcircle(games, width, height = Infinity, factor = 1) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+const regionalorbit = ["regional", "regional"];
 export const orbits = [
     ["zeptoapp", "zeptoapp"], ["androidtv", "android tv"], ["primary", ""],
-    ["other", "other"], ["amazon", "amazon"], ["tiertwo", "tiertwo"], ["teraleak", "testflight"]
+    ["other", "other"], ["amazon", "amazon"], ["tiertwo", "tiertwo"], regionalorbit, ["teraleak", "testflight"]
 ];
 const primaryorbit = ["primary", ""];
 const puddingorbit = ["pudding", "pudding monsters", 120];
 const miscorbit = ["misc", "misc"];
-export const fangameorbits = [primaryorbit, puddingorbit, miscorbit];
-const widefangameorbits = [puddingorbit, primaryorbit, miscorbit];
+export const fangameorbits = [primaryorbit, puddingorbit, miscorbit, regionalorbit];
+const widefangameorbits = [puddingorbit, primaryorbit, miscorbit, regionalorbit];
 const labelheight = 20;
 const labelwidth = 72;
 

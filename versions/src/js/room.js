@@ -39,5 +39,5 @@ export function startroom(screen) {
         }
     }
 
-    return {show};
+    return {show, prepare: ambience.prepare};
 }

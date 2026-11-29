@@ -1302,7 +1302,7 @@ Cut the Rope 2,com.zeptolab.ctr2.f2p.google,ctr2/classic,rope tuah!,9,/assets/im
 + 컷더로프2,com.zeptolab.ctr2.kr.free.google,ctr2/classic,korean version,9,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.0.1,ctr2/classic,https://theawesomeblue.github.io/ctrfiles/download/ctr2/%EC%BB%B7%EB%8D%94%EB%A1%9C%ED%94%84-2_1.0.1.apk,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,https://archive.org/download/cut-the-rope-2-ctrhome/%EC%BB%B7%EB%8D%94%EB%A1%9C%ED%94%84-2_1.0.1.apk,,"armeabi, armeabi-v7a, x86",47.1mb,archive,,,,,,,,,,,,,,,,,,,,,,,
-+ Cut the Rope 2,com.zeptolab.ctr2.subscr.tier,ctr2/classic,gameloft,9,/assets/images/icons/games/ctr2/androidv1390/raw.png,/assets/images/icons/games/ctr2/androidgallery/raw.png,internal=ctr_2_tier_subscr,,,,,,,,,,,,,,,,,,,,,,,
++ Cut the Rope 2,com.zeptolab.ctr2.subscr.tier,ctr2/classic,gameloft,9,/assets/images/icons/games/ctr2/androidv1390/raw.png,/assets/images/icons/games/ctr2/androidgallery/raw.png,internal=ctr_2_tier_subscr,route=com.zeptolab.ctr2.subscr.tier~Cut the Rope 2~gameloft,,,,,,,,,,,,,,,,,,,,,,
 ,v1.22.0,ctr2/classic,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/MoreVaried/Cut.the.Rope.2.1.22.0.Gameloft.apk,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,https://archive.org/download/cut-the-rope-2-ctrhome/Cut.the.Rope.2.1.22.0.Gameloft.apk,,"arm64-v8a, armeabi-v7a, x86, x86_64",86.6mb,archive,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.15.1,ctr2/classic,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/Stuff/Cut.the.Rope.2.v1.15.1.Gameloft.apk,,,,,,,,,,,,,,,,,,,,,,,,,,,

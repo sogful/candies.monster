@@ -36,11 +36,17 @@ const camera = startcamera(viewport, updateview, () => settings.layout !== "map"
 const showarrows = startarrows(viewport, platforms, platform => {
     activateplatform(platform, true, true);
     links.write({platform: platform.name, layer: platform.layer});
-}, blocked);
+}, blocked, () => {
+    room.prepare();
+    const route = {platform: "ios", layer: "fangames", room: true};
+    links.write(route);
+    void restoreview(route);
+});
 const elements = new WeakMap();
 const landing = platforms.find(platform => platform.layer === "omnom" && platform.name === "android");
 let activeplatform = landing;
 let currentgame = null;
+let selectedgame = null;
 let currentloadid = 0;
 let resizeframe = 0;
 let navigation = 0;
@@ -302,6 +308,16 @@ function simplefamilies(games) {
     return families;
 }
 
+function markselection(platform) {
+    const selected = selectedgame?.platform === platform.name && selectedgame.layer === platform.layer;
+    for (const node of platform.nodes || []) {
+        const game = elements.get(node);
+        const match = settings.layout === "simple"
+            ? game.familykey === selectedgame?.familykey : game === selectedgame;
+        node.classList.toggle("gameselected", Boolean(selected && match && !node.hidden));
+    }
+}
+
 function layoutplatform(platform) {
     if (!platform.nodes) return;
     const nodes = [...platform.nodes];
@@ -315,6 +331,7 @@ function layoutplatform(platform) {
             (simple && families.get(game.familykey) !== game);
         if (!node.hidden) visiblecircles.add(game.circle);
     }
+    markselection(platform);
     platform.visiblecircles = visiblecircles;
     platform.empty.hidden = visiblecircles.size > 0;
     if (!nodes.length) return;
@@ -498,7 +515,12 @@ async function selectgame(game, write = true) {
     const loadid = ++currentloadid;
     const platform = getplatform(game.layer, game.platform);
     activateplatform(platform);
-    currentgame = game;
+    const previous = selectedgame;
+    currentgame = selectedgame = game;
+    if (previous && (previous.layer !== game.layer || previous.platform !== game.platform)) {
+        markselection(getplatform(previous.layer, previous.platform));
+    }
+    markselection(platform);
     showclusters(game, platform);
     viewport.inert = window.innerWidth <= 650;
     document.body.classList.add("gameopen");

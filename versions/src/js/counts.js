@@ -47,7 +47,9 @@ export function updatecounts(layer, name, cache, games = []) {
     }
     const element = infocontent.querySelector(`[data-counts="${layer}"] .${name}count`);
     if (element) element.textContent = cache ? available : "unavailable";
-    const titles = new Set(games.filter(game => game.available).map(titlekey));
+    const mainfamilies = new Map(games.filter(game => !game.channel).map(game => [game.familykey, game]));
+    const titles = new Set(games.filter(game => game.available).map(game =>
+        titlekey(game.channel === "regional" ? mainfamilies.get(game.familykey) || game : game)));
     platforms.set(layer + "/" + name, cache ? {missing: absent, symbols, links, titles} : null);
     const groups = new Map(layers.map(({name}) => [name, Object.keys(platformlabels).map(platform => platforms.get(name + "/" + platform))]));
     for (const [group, entries] of groups) {

@@ -1,6 +1,6 @@
 import {layers, platformlabels} from "./layers.js";
 
-export function startarrows(viewport, platforms, select, blocked) {
+export function startarrows(viewport, platforms, select, blocked, openroom) {
     const nav = document.querySelector(".archivearrows");
     const buttons = [...nav.querySelectorAll("button")];
     const names = Object.keys(platformlabels);
@@ -15,10 +15,17 @@ export function startarrows(viewport, platforms, select, blocked) {
         return platforms.find(platform => platform.layer === layers[row]?.name && platform.name === names[column]);
     }
 
+    function roomarrow(y) {
+        return y === 1 && active?.layer === "fangames" && active.name === "ios" &&
+            viewport.classList.contains("archivesimple");
+    }
+
     function move(x, y) {
+        if (nav.hidden || blocked()) return false;
         const next = neighbor(x, y);
-        if (!next || nav.hidden || blocked()) return false;
-        select(next);
+        if (roomarrow(y)) openroom();
+        else if (next) select(next);
+        else return false;
         return true;
     }
 
@@ -62,10 +69,12 @@ export function startarrows(viewport, platforms, select, blocked) {
         const simple = viewport.classList.contains("archivesimple");
         nav.classList.toggle("archivesimplearrows", simple);
         for (const button of buttons) {
-            const next = neighbor(+button.dataset.x || 0, +button.dataset.y || 0);
+            const y = +button.dataset.y || 0;
+            const next = neighbor(+button.dataset.x || 0, y);
+            const egg = roomarrow(y);
             button.hidden = !simple && !next;
-            button.disabled = !next;
-            button.querySelector("span").textContent = next
+            button.disabled = !next && !egg;
+            button.querySelector("span").textContent = egg ? "???" : next
                 ? (button.dataset.y ? layers.find(layer => layer.name === next.layer).label : platformlabels[next.name])
                 : "";
         }

@@ -114,7 +114,7 @@ function appendtogroup(basegame, entry, line) {
         basegame.description = [basegame.description];
         basegame.internal = [basegame.internal];
         basegame.evidence = [basegame.evidence];
-        basegame.packageroutes = [""];
+        basegame.packageroutes ||= [""];
         basegame.packagelegacyroutes = [""];
     }
     basegame.name.push(entry.name);
@@ -136,6 +136,15 @@ function releasechannel(pkg, description) {
     if (/(?:^|\.)tiertwo(?:\.|$)/i.test(pkg) || /^tiertwo\b/i.test(description)) return "tiertwo";
     if (/(?:^|\.)amazon(?:\.|$)/i.test(pkg) || /^amazon\b/i.test(description)) return "amazon";
     return "";
+}
+
+function isregional(name, pkg, description) {
+    return /^(?:com\.(?:yodo1(?:tier\d+)?|nazara|tencent\.tmgp)\.|com\.cats\.idreamsky\.)/i.test(pkg) ||
+        /\((?:china|korea|india)\)|\b(?:china|kakao|mi pro) edition\b|\bdelisted from tencent myapp\b/i.test(description) ||
+        /^(?:an? )?(?:china|chinese|korean|arabic|russian|japanese)\b/i.test(description) ||
+        /\bchinese \(unofficial signer\)/i.test(description) ||
+        /\(rustore\)$|\bindia: battle royale$/i.test(name) ||
+        (!description && /^[\u3400-\u9fff\uac00-\ud7af\u0600-\u06ff]/.test(name));
 }
 
 function parsegamescsv(text, separateandroid = false) {
@@ -174,30 +183,33 @@ function parsegamescsv(text, separateandroid = false) {
             const grouped = c0.startsWith("+ ");
             const gameimp = parseInt(c4, 10);
             const pkg = c1;
-            let channel = separateandroid ? releasechannel(pkg, c3) : "";
+            const name = grouped ? c0.slice(2).trim() : c0;
+            const circle = line.find((value, index) => index >= 5 && value.startsWith("circle="))?.slice(7).trim() || "";
+            const regional = circle ? circle === "regional" : isregional(name, pkg, c3);
+            let channel = regional ? "regional" : separateandroid ? releasechannel(pkg, c3) : "";
             if (!grouped) {
                 family.clear();
                 familykey = r;
             }
-            if (grouped && gameimp === 0 && !family.has(channel)) channel = "";
+            if (grouped && gameimp === 0 && !regional && !family.has(channel)) channel = "";
             const base = family.get(channel);
             let verkey = pkg || `__empty_${r}`;
             if (bypackage.has(verkey)) verkey = `${verkey}#${r}`;
             const extras = parsepackageiconcolumns(line, pkg);
-            const route = line.find((value, index) => index >= 5 && value.startsWith("route="));
+            const route = line.find((value, index) => index >= 5 && value.startsWith("route="))?.slice(6).trim() || "";
             const legacy = line.find((value, index) => index >= 5 && value.startsWith("legacyroute="));
             const system = line.find((value, index) => index >= 5 && value.startsWith("system="));
             const internal = line.find((value, index) => index >= 5 && value.startsWith("internal="));
             const evidence = line.find((value, index) => index >= 5 && value.startsWith("evidence="));
-            const circle = line.find((value, index) => index >= 5 && value.startsWith("circle="));
             const entry = {
-                routekey: route?.slice(6).trim() || "",
+                routekey: route,
+                packageroutes: regional && route ? [route] : undefined,
                 legacyroute: legacy?.slice(12).trim() || "",
                 system: system?.slice(7).trim() || "",
                 internal: internal?.slice(9).split(" / ").map(name => name.trim()).filter(name => name && !name.endsWith("?")).join(" / ") || "",
                 evidence: evidence?.slice(9).trim() || "",
-                circle: circle?.slice(7).trim() || "",
-                name: grouped ? c0.slice(2).trim() : c0,
+                circle,
+                name,
                 package: pkg,
                 verkey: verkey,
                 icon: resolvegameicon(pkg, c2),
