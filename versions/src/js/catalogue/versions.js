@@ -179,7 +179,7 @@ export function packageheader(game, index, pkg) {
     return header;
 }
 
-export function versionpanel(version, fallback, legacy, game, index) {
+export function versionpanel(version, legacy, game, index) {
     const panel = document.createElement("div");
     panel.className = "versionpanel";
     const release = game.platform === "other" ? releaseplatform(version.version) : {label: version.version, icons: []};
@@ -188,6 +188,7 @@ export function versionpanel(version, fallback, legacy, game, index) {
     panel.dataset.version = version.version;
     panel.classList.toggle("unavailable", version.unavailable);
     const historical = !version.icon && legacy;
+    const fallback = Array.isArray(game.icon) ? game.icon[index] : game.icon;
     const source = version.icon || (historical && legacyicons?.[version.version]) || fallback || "unknown/default";
     const icon = resolveiconpath(source, iconpixels(50));
     const srcset = resolveiconsrcset(source, iconpixels(50));
@@ -250,8 +251,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         const sections = packagelist.map((pkg, index) => {
             const key = Array.isArray(game.verkey) ? game.verkey[index] ?? pkg : index === 0 ? game.verkey ?? pkg : pkg;
             const versions = versionsfor(cache, key).filter(version => showunavailable || !version.unavailable);
-            const fallback = Array.isArray(game.icon) ? game.icon[index] || game.icon[0] : game.icon;
-            return {pkg, index, versions, fallback, target: list};
+            return {pkg, index, versions, target: list};
         }).filter(section => showunavailable || section.versions.length);
         const grouped = sections.length > 1;
         list.classList.toggle("multipackage", grouped);
@@ -288,7 +288,8 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
             }
             list.appendChild(fragment);
         }
-        const needslegacy = packagelist.includes("com.zeptolab.ctr.ads") && sections.some(section => section.versions.some(version => !version.icon));
+        const needslegacy = sections.some(section => section.pkg === "com.zeptolab.ctr.ads" &&
+            section.versions.some(version => !version.icon));
         if (needslegacy && !legacyicons) {
             void loadlegacyicons().then(() => {if (iscurrent(loadid)) updatelegacyicons(list)});
         }
@@ -298,7 +299,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
                 if (!iscurrent(loadid)) return;
                 const batch = document.createDocumentFragment();
                 section.versions.slice(offset, offset + 32).forEach(version => {
-                    batch.appendChild(versionpanel(version, section.fallback, packagelist.includes("com.zeptolab.ctr.ads"), game, section.index));
+                    batch.appendChild(versionpanel(version, section.pkg === "com.zeptolab.ctr.ads", game, section.index));
                 });
                 section.target.appendChild(batch);
                 if (!shown) {

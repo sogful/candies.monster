@@ -77,8 +77,7 @@ export function startsearch(options) {
                 continue;
             }
             const game = record.game;
-            const fallback = Array.isArray(game.icon) ? game.icon[record.index] || game.icon[0] : game.icon;
-            const panel = versionpanel(version, fallback, record.package === "com.zeptolab.ctr.ads", game, record.index);
+            const panel = versionpanel(version, record.package === "com.zeptolab.ctr.ads", game, record.index);
             if (!entry.details) panel.querySelector(".details")?.remove();
             if (entry.downloads) {
                 panel.querySelectorAll(".downloadbutton").forEach((button, index) => {
