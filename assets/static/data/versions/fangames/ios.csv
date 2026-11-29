@@ -1,7 +1,9 @@
 game,package/version,icon,description/url,importance/details,gallery/architectures,gallery/size,gallery/kind,gallery/label,gallery/note,gallery11,gallery12,gallery13,gallery14,gallery15,gallery16,gallery17,gallery18,gallery19,gallery20,gallery21,gallery22,gallery23,gallery24,gallery25,gallery26,gallery27,gallery28,gallery29,gallery30,gallery31
 Community,com.ctrhome.cuttheropecommunity,ctr/communityios10,,1,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.2,ctr/communityios10,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/CommunityPackage1.2/CommunityPackage-iOS-1.2_64bit.ipa,,arm64,205.9mb,,,,,,,,,,,,,,,,,,,,,,,,
+,,,https://archive.org/download/cut-the-rope-fan-projects/CommunityPackage-iOS-1.2_64bit.ipa,,arm64,215.9mb,archive,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.2,,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/CommunityPackage1.2/CommunityPackageiOS-1.2_32Bit.ipa,,armv7,206.3mb,,,,,,,,,,,,,,,,,,,,,,,,
+,,,https://archive.org/download/cut-the-rope-fan-projects/CommunityPackageiOS-1.2_32Bit.ipa,,armv7,216.3mb,archive,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.1,ctr/communityios10,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/CommunityPackage1.1b/Cut.the.Rope.Community.Package.1.1.iOS.64.Bit.ipa,,arm64,206.5mb,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.0,ctr/communityios10,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/CommunityPackage_1.0/Cut.the.Rope.Community.Package.iOS.ipa,,armv7,206.0mb,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.1,,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/CommunityPackage1.1/Cut.the.Rope.Community.Package.iOS.ipa,,armv7,202.0mb,,,,,,,,,,,,,,,,,,,,,,,,
