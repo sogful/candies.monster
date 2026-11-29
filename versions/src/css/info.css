@@ -2,18 +2,32 @@
     position: fixed; top: var(--archiveinset);
     right: var(--archiveinset); z-index: 100000001;
     display: grid; place-items: center;
-    border: 0; padding: 0; background: none;
+    border: 0; padding: 0;
+    color: #fff;
+    font-family: var(--sitefont,"Good Dog"),sans-serif;
+    font-size: calc(var(--archivecontrol) * 0.78); line-height: 1;
     cursor: url("/assets/images/cursors/link.cur"), pointer;
 }
 
-.archiveinfobutton img {
-    width: 100%; height: 100%;
-    object-fit: contain;
+.archiveinfobutton span {
+    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    text-shadow: 0 0.15em #000;
 }
 
 .gameopen .archiveinfobutton, .searchopen .archiveinfobutton {display: none}
 
-.archiveinfodialog.discordmembership {width: 620px}
+.archiveinfodialog.discordmembership {
+    width: 620px; isolation: isolate;
+    border-image-source: none;
+}
+
+.archiveinfodialog::before {
+    content: ""; position: absolute;
+    inset: 0; z-index: -1;
+    border-image: url("/assets/images/coolbox.svg") 100 fill / 32px;
+    filter: brightness(0.68); pointer-events: none;
+}
+
 .archiveinfodialog .membershipactions {display: block}
 
 .archiveinfocontent {
@@ -33,14 +47,15 @@
 .archiveinfocontent h3 {font-weight: normal}
 
 .infoheading {
-    display: flex; align-items: center;
+    display: grid; align-items: start;
+    grid-template-columns: auto minmax(0,1fr);
     gap: 0.75em; margin-bottom: 0.5em;
 }
 
 .infoheading > img {
-    width: 5em; height: 5em;
-    object-fit: contain; flex-shrink: 0;
-    background: url("/assets/images/buttons/pages/button.svg") center / contain no-repeat;
+    width: auto; height: 0;
+    min-height: 100%; object-fit: contain;
+    background: url("/assets/images/buttons/pages/button.svg") center / 110% no-repeat;
 }
 
 .infocopy {min-width: 0}
@@ -52,16 +67,24 @@
 .archivedescription {font-size: 1.3em; margin: 0.25em 0 0}
 .archiveinfocontent .descbutton {
     display: inline-flex; align-items: center;
-    max-width: 100%; padding: 0.35em 0;
+    max-width: 100%; padding: 0.4em 1.05em;
+    box-sizing: border-box;
     font-size: 1.15rem;
 }
+
+.archiveinfocontent .descbutton:any-link {color: #fff}
+
+.archiveinfocontent .descbutton > span {
+    display: flex; align-items: center;
+    min-width: 0;
+}
+
 .archiveinfocontent .joinicon {
     width: 1.25em; height: 1.25em;
     margin-right: 0.25em; border-radius: 5px;
-    object-fit: contain;
+    object-fit: contain; flex-shrink: 0;
 }
 
 @media (max-width: 650px) {
     .archiveinfodialog.discordmembership {padding: 18px}
-    .infoheading > img {width: 3.5em; height: 3.5em}
 }

@@ -176,7 +176,11 @@ function mountplatform(platform) {
             });
             const source = (Array.isArray(game.icon) ? game.icon[0] : game.icon) || "unknown/default";
             image.dataset.source = source;
-            icon.appendChild(image);
+            const name = document.createElement("span");
+            name.className = "gameiconname";
+            name.setAttribute("aria-hidden", "true");
+            name.textContent = image.alt;
+            icon.append(image, name);
             if (game.platformicons?.length) icon.insertAdjacentHTML("beforeend", platformbadges(game.platformicons));
             elements.set(icon, game);
             fragment.appendChild(icon);
@@ -263,12 +267,14 @@ function updatevisibleicons() {
 }
 
 function updatesimplefade(circle) {
+    circle.classList.toggle("simplepast", circle.scrollTop > 1);
     circle.classList.toggle("simplemore", circle.scrollTop + circle.clientHeight < circle.scrollHeight - 1);
 }
 
 function layoutsimplenodes(platform, nodes, width) {
     const gap = 6;
-    const columns = Math.max(1, Math.round((width + gap) / (settings.larger ? 152 : 116))) * 2;
+    const regular = Math.max(1, Math.round((width + gap) / (settings.larger ? 152 : 116)));
+    const columns = Math.round(regular * 1.75) * 2;
     const cell = Math.max(1, (width - (columns - 1) * gap) / columns);
     platform.circle.style.setProperty("--simplecolumns", columns);
     platform.circle.style.setProperty("--simplecell", cell + "px");
@@ -283,13 +289,30 @@ function layoutsimplenodes(platform, nodes, width) {
     updatesimplefade(platform.circle);
 }
 
+function simplefamilies(games) {
+    const families = new Map();
+    for (const game of games) {
+        if (!settings.unavailable && !game.available) continue;
+        const current = families.get(game.familykey);
+        if (!current || (!current.available && game.available) ||
+            (current.available === game.available && current.channel && !game.channel)) {
+            families.set(game.familykey, game);
+        }
+    }
+    return families;
+}
+
 function layoutplatform(platform) {
     if (!platform.nodes) return;
     const nodes = [...platform.nodes];
+    const simple = settings.layout === "simple";
+    const defaultlayout = settings.layout === "default";
+    const families = simple ? simplefamilies(platform.games) : null;
     const visiblecircles = new Set();
     for (const node of nodes) {
         const game = elements.get(node);
-        node.hidden = !settings.unavailable && !game.available;
+        node.hidden = (!settings.unavailable && !game.available) ||
+            (simple && families.get(game.familykey) !== game);
         if (!node.hidden) visiblecircles.add(game.circle);
     }
     platform.visiblecircles = visiblecircles;
@@ -298,9 +321,9 @@ function layoutplatform(platform) {
     const mobile = window.innerWidth <= 650;
     const width = platform.circle.clientWidth;
     const style = getComputedStyle(platform.screen);
-    const simple = settings.layout === "simple";
     const height = Math.max(1, viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
-    const stamp = `${width},${height},${mobile},${settings.layout},${settings.larger}`;
+    const reflow = defaultlayout && settings.larger;
+    const stamp = `${width},${height},${mobile},${settings.layout},${settings.larger},${reflow && settings.unavailable}`;
     if (platform.stamp === stamp) {
         if (simple) updatesimplefade(platform.circle);
         return;
@@ -314,12 +337,24 @@ function layoutplatform(platform) {
         layoutsimplenodes(platform, nodes, width);
         return;
     }
-    const packed = packorbits(nodes.map(node => elements.get(node)), width,
-        height * (settings.larger ? 1.35 : 1), platform.orbits, settings.larger ? 1.23 : 1);
-    platform.circle.style.setProperty("--circleheight", `${packed.height}px`);
-    platform.labelpositions = new Map((packed.labels || []).map(position => [position.key, position]));
-    nodes.forEach((node, index) => {
-        const position = packed.positions[index];
+    const packednodes = reflow ? nodes.filter(node => !node.hidden) : nodes;
+    if (!packednodes.length) {
+        platform.labelpositions = null;
+        platform.circle.style.setProperty("--circleheight", "0px");
+        return;
+    }
+    const packed = packorbits(packednodes.map(node => elements.get(node)), width,
+        height * (settings.larger && !defaultlayout ? 1.35 : 1), platform.orbits, settings.larger ? 1.23 : 1);
+    const fit = defaultlayout ? Math.min(1, height / packed.height) : 1;
+    const left = width * (1 - fit) / 2;
+    platform.circle.style.setProperty("--circleheight", `${packed.height * fit}px`);
+    platform.labelpositions = new Map((packed.labels || []).map(position => [position.key, {
+        ...position, left: left + position.left * fit, top: position.top * fit,
+        width: position.width * fit, scale: position.scale * fit
+    }]));
+    packednodes.forEach((node, index) => {
+        const {size, left: x, top} = packed.positions[index];
+        const position = {size: size * fit, left: left + x * fit, top: top * fit};
         node.style.width = `${position.size}px`;
         node.style.height = `${position.size}px`;
         node.style.left = `${position.left}px`;
@@ -434,6 +469,28 @@ function updateview(view, user) {
     }
 }
 
+function showclusters(game, platform) {
+    const bar = document.querySelector(".archiveclusters");
+    const family = platform.games?.filter(item => item.familykey === game.familykey &&
+        (settings.unavailable || item.available)) || [];
+    bar.replaceChildren();
+    bar.hidden = family.length < 2;
+    if (bar.hidden) return;
+    family.sort((first, second) => Number(Boolean(first.channel)) - Number(Boolean(second.channel)));
+    for (const item of family) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "searchplatform buttonart clickable";
+        button.textContent = platform.orbits.find(([circle]) => circle === item.circle)?.[1] || "main";
+        button.classList.toggle("gold", item === game);
+        button.setAttribute("aria-pressed", String(item === game));
+        button.addEventListener("click", () => {
+            if (item !== currentgame) void selectgame(item);
+        });
+        bar.append(button);
+    }
+}
+
 async function selectgame(game, write = true) {
     if (!settings.unavailable && !game.available) return;
     search?.hide(false);
@@ -442,6 +499,7 @@ async function selectgame(game, write = true) {
     const platform = getplatform(game.layer, game.platform);
     activateplatform(platform);
     currentgame = game;
+    showclusters(game, platform);
     viewport.inert = true;
     document.body.classList.add("gameopen");
     const packages = Array.isArray(game.package) ? game.package : [game.package];

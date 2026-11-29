@@ -148,6 +148,7 @@ function parsegamescsv(text, separateandroid = false) {
     let currentversion = null;
     let currentgroup = null;
     const family = new Map();
+    let familykey = 0;
 
     for (let r = 0; r < rows.length; r++) {
         const line = rows[r];
@@ -174,7 +175,10 @@ function parsegamescsv(text, separateandroid = false) {
             const gameimp = parseInt(c4, 10);
             const pkg = c1;
             let channel = separateandroid ? releasechannel(pkg, c3) : "";
-            if (!grouped) family.clear();
+            if (!grouped) {
+                family.clear();
+                familykey = r;
+            }
             if (grouped && gameimp === 0 && !family.has(channel)) channel = "";
             const base = family.get(channel);
             let verkey = pkg || `__empty_${r}`;
@@ -199,7 +203,7 @@ function parsegamescsv(text, separateandroid = false) {
                 icon: resolvegameicon(pkg, c2),
                 importance: Number.isNaN(gameimp) ? 0 : gameimp,
                 description: c3,
-                channel, pkgIconsList: base ? null : [extras]
+                channel, familykey, pkgIconsList: base ? null : [extras]
             };
             if (base) {
                 appendtogroup(base, entry, line);
