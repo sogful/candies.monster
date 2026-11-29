@@ -188,7 +188,7 @@ export function versionpanel(version, fallback, legacy, game, index) {
     panel.dataset.version = version.version;
     panel.classList.toggle("unavailable", version.unavailable);
     const historical = !version.icon && legacy;
-    const source = version.icon || (historical && legacyicons?.[version.version]) || fallback || "ctr/free";
+    const source = version.icon || (historical && legacyicons?.[version.version]) || fallback || "unknown/default";
     const icon = resolveiconpath(source, iconpixels(50));
     const srcset = resolveiconsrcset(source, iconpixels(50));
     const badges = platformbadges(release.icons);
