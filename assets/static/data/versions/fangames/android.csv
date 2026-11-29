@@ -68,7 +68,7 @@ Cut The Rope 8,com.zeptolab.ctrexperiments.ctr8.google.paid,fangames/ctreight,""
 ,v1.0,fangames/ctreight,https://drive.google.com/file/d/1_nIrOIiz8pM_BP8bBYS3AljtuIySd6OU/view?usp=drive_link,,"armeabi-v7a, x86",58.9mb,,,APK inside ZIP,,,,,,,,,,,,,,,,,,,,,
 CtR: Dorfic Box,com.zeptolab.ctror.fanproj.db,fangames/dorfic,"""Play through 25 levels of DORFic aesthetic themed box!""",3,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v3.30.0,fangames/dorfic,https://www.mediafire.com/file/z1anwpuozt4y2qs/ctrdb.zip/file,,"arm64-v8a, armeabi-v7a, x86, x86_64",80.2mb,,,APK inside ZIP,,,,,,,,,,,,,,,,,,,,,
-Cut the Rope: Magic,com.zeptolab.ctrm,ctrmagic/classic,"""a mod for Cut the Rope Magic that restores the Panda Grove level pack, which was only available to purchase on ios and for a limited time.""",3,route=com.zeptolab.ctrm~Cut the Rope: Magic - Panda Grove Restored,,,,,,,,,,,,,,,,,,,,,,,,,
+Cut the Rope: Magic Panda Grove Restored,com.zeptolab.ctrm,ctrmagic/classic,"""a mod for Cut the Rope Magic that restores the Panda Grove level pack, which was only available to purchase on ios and for a limited time.""",3,route=com.zeptolab.ctrm~Cut the Rope: Magic - Panda Grove Restored,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.12.2,,https://github.com/TheAwesomeBlue/ctrfiles/releases/download/Varied/Cut_the_Rope_Magic_1.12.2_PandaGrove.apk,,,,,,panda grove restored,,,,,,,,,,,,,,,,,,,,,
 Cut the Rope Experiments,com.zeptolab.ctrex.subscr.tier,fangames/experimentsfixed,"""Uses 1.7.3 HD Levels (Formatted and usable in DX, so technically modified? you won't notice.)""",5,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.9.4,,https://cdn.candies.monster/apks/fangames/com.zeptolab.ctrex.subscr.tier/1.9.4.apk,,"arm64-v8a, armeabi-v7a, x86, x86_64",49.6mb,archive,,,,,,,,,,,,,,,,,,,,,,,
