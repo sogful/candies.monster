@@ -165,7 +165,11 @@
 
 .routepending .archivelabels {visibility: hidden}
 .gameopen .archivegesture, .searchopen .archivegesture, .archivegesture[hidden] {display: none}
-.gameopen .archiveviewport, .searchopen .archiveviewport {pointer-events: none}
+.searchopen .archiveviewport {pointer-events: none}
+
+@media (max-width: 650px) {
+    .gameopen .archiveviewport {pointer-events: none}
+}
 
 .gameicon.iconpending::before {
     content: ""; position: absolute;
@@ -204,8 +208,8 @@
 
 .archivesimple .gamecircle {
     display: grid; grid-template-columns: repeat(var(--simplecolumns,2),minmax(0,1fr));
-    grid-auto-rows: var(--simplecell,1px); grid-auto-flow: row dense;
-    place-items: center; align-content: start;
+    grid-auto-rows: calc(var(--simplecell,1px) + 12px); grid-auto-flow: row dense;
+    place-items: start center; align-content: start;
     gap: 6px; width: 100%;
     height: 100%; margin: 0 auto;
     overflow: hidden auto; scrollbar-width: none;
@@ -338,12 +342,15 @@
 .archivesimple .gameiconname {
     display: -webkit-box; -webkit-box-orient: vertical;
     -webkit-line-clamp: 2; overflow: hidden;
-    top: auto; bottom: 0;
+    top: calc(100% + 2px); bottom: auto;
     width: 100%; max-width: none;
-    padding: 2px; font-size: 11px;
+    padding: 0; background: none;
+    font-size: 11px;
 }
 
-.archivesimple .gameicon.unavailable .gameiconname {font-size: 8px}
+.archivesimple .gameicon.unavailable .gameiconname {
+    -webkit-line-clamp: 1; font-size: 8px;
+}
 
 @media (hover: hover) and (pointer: fine) {
     .gameicon:hover {z-index: 2}

@@ -10,22 +10,15 @@
 }
 
 .archiveinfobutton span {
-    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    transform: translateY(-3px);
+    -webkit-text-stroke: 0.12em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em #000;
 }
 
 .gameopen .archiveinfobutton, .searchopen .archiveinfobutton {display: none}
 
 .archiveinfodialog.discordmembership {
-    width: 620px; isolation: isolate;
-    border-image-source: none;
-}
-
-.archiveinfodialog::before {
-    content: ""; position: absolute;
-    inset: 0; z-index: -1;
-    border-image: url("/assets/images/coolbox.svg") 100 fill / 32px;
-    filter: brightness(0.68); pointer-events: none;
+    width: 620px;
 }
 
 .archiveinfodialog .membershipactions {display: block}

@@ -274,7 +274,7 @@ function updatesimplefade(circle) {
 function layoutsimplenodes(platform, nodes, width) {
     const gap = 6;
     const regular = Math.max(1, Math.round((width + gap) / (settings.larger ? 152 : 116)));
-    const columns = Math.round(regular * 1.75) * 2;
+    const columns = Math.round(regular * 1.4) * 2;
     const cell = Math.max(1, (width - (columns - 1) * gap) / columns);
     platform.circle.style.setProperty("--simplecolumns", columns);
     platform.circle.style.setProperty("--simplecell", cell + "px");
@@ -500,7 +500,7 @@ async function selectgame(game, write = true) {
     activateplatform(platform);
     currentgame = game;
     showclusters(game, platform);
-    viewport.inert = true;
+    viewport.inert = window.innerWidth <= 650;
     document.body.classList.add("gameopen");
     const packages = Array.isArray(game.package) ? game.package : [game.package];
     await loadversions(packages, game, loadid, platform.cache, id => id === currentloadid, settings.unavailable);
@@ -558,7 +558,10 @@ viewport.addEventListener("scroll", event => {
     if (settings.layout === "simple" && event.target === activeplatform.circle) updatesimplefade(activeplatform.circle);
     if (latestview && event.target === activeplatform.screen && settings.layout === "default") updateview(latestview, false);
 }, {capture: true, passive: true});
-window.addEventListener("resize", schedulelayout, {passive: true});
+window.addEventListener("resize", () => {
+    viewport.inert = Boolean(currentgame) && window.innerWidth <= 650;
+    schedulelayout();
+}, {passive: true});
 window.visualViewport?.addEventListener("resize", updatevisibleicons, {passive: true});
 const boundsobserver = new ResizeObserver(entries => {
     for (const {target, contentRect} of entries) {
