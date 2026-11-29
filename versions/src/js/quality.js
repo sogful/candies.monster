@@ -20,7 +20,7 @@ function updatequality(image) {
 }
 
 function schedule(image) {
-    if (image instanceof HTMLImageElement) pending.add(image);
+    if (image instanceof HTMLImageElement && !image.closest(".archivecanvas .gameicon")) pending.add(image);
     if (frame || !pending.size) return;
     frame = requestAnimationFrame(() => {
         frame = 0;

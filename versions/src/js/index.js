@@ -32,6 +32,7 @@ let resizeframe = 0;
 let navigation = 0;
 let iconstimer = 0;
 let previousscale = 1;
+let latestview = null;
 let positions = new Map();
 let heading = null;
 let search = null;
@@ -239,6 +240,15 @@ function updateicon(image, size) {
     image.src = source;
 }
 
+function updatevisibleicons() {
+    for (const platform of platforms) {
+        if (!platform.inview) continue;
+        for (const node of platform.nodes || []) {
+            if (!node.hidden) updateicon(node.querySelector("img"), parseFloat(node.style.width));
+        }
+    }
+}
+
 function layoutplatform(platform) {
     if (!platform.nodes) return;
     const nodes = [...platform.nodes];
@@ -306,34 +316,35 @@ function activateplatform(platform, focus = false) {
     void fetchplatform(platform);
 }
 
-function projectlabel(label, view, left, top, width, size) {
+function projectlabel(label, view, raster, left, top, width, size) {
     const x = (left - view.x) * view.scale + view.width / 2;
     const y = (top - view.y) * view.scale + view.height / 2;
     const span = width * view.scale;
-    const font = size * view.scale;
-    const hidden = x + span < 0 || x > view.width || y + font * 1.3 < 0 || y > view.height;
+    const hidden = x + span < 0 || x > view.width || y + size * view.scale * 1.3 < 0 || y > view.height;
     if (label.hidden !== hidden) label.hidden = hidden;
     if (hidden) return;
-    label.style.transform = "translate(" + x + "px," + y + "px)";
-    if (label.style.width !== span + "px") label.style.width = span + "px";
-    if (label.style.fontSize !== font + "px") label.style.fontSize = font + "px";
+    const font = Math.round(size * raster * 100) / 100;
+    if (parseFloat(label.style.fontSize) !== font) label.style.fontSize = font + "px";
+    label.style.transform = "translate(" + (x + span / 2) + "px," + y + "px) scale(" +
+        (view.scale / raster) + ") translateX(-50%)";
 }
 
-function positionlabels({platform, near, bounds}, view) {
+function positionlabels({platform, near, bounds}, view, raster) {
     const {left, top, right, circleleft, circletop} = bounds;
-    if (near) projectlabel(platform.heading, view, left, top + heading.top, right - left, heading.size);
+    if (near) projectlabel(platform.heading, view, raster, left, top + heading.top, right - left, heading.size);
     else if (!platform.heading.hidden) platform.heading.hidden = true;
     for (const [key, label] of platform.orbitlabels || []) {
         const position = platform.labelpositions?.get(key);
         if (near && position && platform.visiblecircles.has(key)) {
             const x = left + circleleft + position.left;
             const y = top + circletop + position.top;
-            projectlabel(label, view, x, y, position.width, 16 * position.scale);
+            projectlabel(label, view, raster, x, y, position.width, 16 * position.scale);
         } else if (!label.hidden) label.hidden = true;
     }
 }
 
 function updateview(view, user) {
+    latestview = view;
     if (!heading || heading.width !== view.width) {
         const style = getComputedStyle(landing.screen);
         heading = {width: view.width, top: parseFloat(style.getPropertyValue("--headingtop")),
@@ -349,7 +360,6 @@ function updateview(view, user) {
         return {platform, bounds, near,
             centered: view.x >= left && view.x < right && view.y >= top && view.y < bottom};
     });
-    visible.forEach(slot => positionlabels(slot, view));
     for (const {platform, near} of visible) {
         const entering = near && !platform.inview;
         platform.inview = near;
@@ -359,14 +369,13 @@ function updateview(view, user) {
         previousscale = view.scale;
         clearTimeout(iconstimer);
         iconstimer = setTimeout(() => {
-            for (const platform of platforms) {
-                if (!platform.inview) continue;
-                for (const node of platform.nodes || []) {
-                    if (!node.hidden) updateicon(node.querySelector("img"), parseFloat(node.style.width));
-                }
-            }
+            iconstimer = 0;
+            updateview(latestview, false);
+            updatevisibleicons();
         }, 200);
     }
+    const raster = iconstimer ? 2 ** (Math.ceil(Math.log2(view.scale) * 4) / 4) : view.scale;
+    visible.forEach(slot => positionlabels(slot, view, raster));
     if (!user || blocked()) return;
     const centered = visible.find(slot => slot.centered)?.platform;
     if (centered && centered !== activeplatform) {
@@ -438,7 +447,13 @@ function schedulelayout() {
 }
 
 window.addEventListener("resize", schedulelayout, {passive: true});
-const boundsobserver = new ResizeObserver(schedulelayout);
+window.visualViewport?.addEventListener("resize", updatevisibleicons, {passive: true});
+const boundsobserver = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+        if (target !== viewport) target.style.setProperty("--layerheight", contentRect.height + "px");
+    }
+    schedulelayout();
+});
 boundsobserver.observe(viewport);
 for (const layer of new Set(platforms.map(platform => platform.element))) boundsobserver.observe(layer);
 

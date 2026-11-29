@@ -23,18 +23,30 @@
     --layerart: url("/assets/images/bgs/original.avif");
 }
 
-.archivelayer::before {
+.archivelayer::before, .archivelayer::after {
     content: ""; position: absolute;
-    inset: calc(0px - var(--blend)) 0;
+    left: 0; right: 0;
     z-index: -1; pointer-events: none;
-    background: var(--layerart) center / 100% 100% no-repeat var(--layercolor);
-    -webkit-mask-image: linear-gradient(transparent, #000 calc(2 * var(--blend)));
-    mask-image: linear-gradient(transparent, #000 calc(2 * var(--blend)));
+    background: var(--layerart) center bottom / 100% calc(100% + 2 * var(--blend)) no-repeat var(--layercolor);
+}
+
+.archivelayer::before {
+    top: var(--blend); bottom: calc(0px - var(--blend));
+}
+
+.archivelayer::after {
+    top: calc(0px - var(--blend)); height: calc(2 * var(--blend));
+    background-position: center top;
+    background-size: 100% calc(var(--layerheight, var(--cellheight)) + 2 * var(--blend));
+    -webkit-mask-image: linear-gradient(transparent, #000);
+    mask-image: linear-gradient(transparent, #000);
 }
 
 .archivelayer:first-child::before {
-    -webkit-mask-image: none; mask-image: none;
+    top: calc(0px - var(--blend)); background-size: 100% 100%;
 }
+
+.archivelayer:first-child::after {content: none}
 
 .archivelayer[data-layer="zeptolab"] {
     --layercolor: #864899;
@@ -64,7 +76,11 @@
     contain: strict;
 }
 .archivelabels [hidden] {display: none}
-.archivelabels > * {left: 0; top: 0}
+.archivelabels > * {
+    left: 0; top: 0;
+    width: max-content; white-space: nowrap;
+    transform-origin: 0 0;
+}
 
 .platformheading {
     position: absolute;
