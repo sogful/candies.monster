@@ -15,6 +15,15 @@
     border-radius: 0.6em; background: rgba(0,0,0,0.5);
 }
 
+.archivesearchhelp {
+    margin: 4px 0 0; padding: 0.35em 0.55em;
+    border-radius: 0.6em; list-style: none;
+    background: rgba(0,0,0,0.5); color: #fff;
+    font-size: 0.95em; line-height: 1.25;
+    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    text-shadow: 0 0.15em #000;
+}
+
 .archivesearch img {
     width: 1.1em; height: 1.1em;
     flex: 0 0 1.1em; object-fit: contain;

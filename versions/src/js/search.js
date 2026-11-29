@@ -4,9 +4,20 @@ import {findresults, searchindex} from "./catalogue.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+const params = ["isteraleak:true", "iszeptoapp:true", "isunlocked:true", "hasdownloads:true", "hasdownloads:false"];
+
 export function startsearch(options) {
     const form = document.querySelector(".archivesearch");
     const input = form.querySelector(".archivequery");
+    const help = document.createElement("ul");
+    help.className = "archivesearchhelp";
+    help.hidden = true;
+    for (const param of params) {
+        const row = document.createElement("li");
+        row.textContent = param;
+        help.append(row);
+    }
+    form.append(help);
     const screen = document.querySelector(".searchresults");
     const status = screen.querySelector(".searchstatus");
     const empty = screen.querySelector(".searchempty");
@@ -20,6 +31,10 @@ export function startsearch(options) {
     let frame = 0;
     let entries = [];
     let offset = 0;
+
+    function showhelp() {
+        help.hidden = document.activeElement !== input || Boolean(input.value.trim());
+    }
 
     function dim(games = new Set()) {
         for (const platform of options.platforms) {
@@ -102,6 +117,7 @@ export function startsearch(options) {
 
     async function run(write = true) {
         const query = input.value.trim();
+        showhelp();
         clear.hidden = !input.value;
         empty.hidden = true;
         if (!query) {
@@ -164,13 +180,16 @@ export function startsearch(options) {
     }
 
     input.addEventListener("input", event => {
+        showhelp();
         if (event.isComposing) return;
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {frame = 0; void run()});
     });
     input.addEventListener("focus", () => {
+        showhelp();
         if (input.value.trim() && !shown) void run();
     });
+    input.addEventListener("blur", () => {help.hidden = true});
     clear.addEventListener("click", () => {
         input.value = "";
         cancelAnimationFrame(frame);
@@ -190,9 +209,14 @@ export function startsearch(options) {
         void options.open(readhash(link.hash));
     });
     document.addEventListener("keydown", event => {
-        if (event.defaultPrevented || event.key !== "Escape" || !shown || document.querySelector(".downloadpopup")?.hidden === false) return;
-        event.preventDefault();
-        hide();
+        if (event.defaultPrevented || event.key !== "Escape" || document.querySelector(".downloadpopup")?.hidden === false) return;
+        if (!help.hidden) {
+            event.preventDefault();
+            input.blur();
+        } else if (shown) {
+            event.preventDefault();
+            hide();
+        }
     });
     screen.addEventListener("scroll", () => {
         if (screen.scrollHeight - screen.scrollTop - screen.clientHeight < 500) append();
