@@ -24,6 +24,17 @@
     text-shadow: 0 0.15em #000;
 }
 
+.searchparam {
+    border: 0; padding: 0;
+    background: none; color: inherit;
+    font: inherit; text-align: left;
+    -webkit-text-stroke: inherit; paint-order: inherit;
+    text-shadow: inherit;
+}
+
+.searchparamvalue {color: #c0c0c0}
+.searchparam:hover, .searchparam:focus-visible {text-decoration: underline}
+
 .archivesearch img {
     width: 1.1em; height: 1.1em;
     flex: 0 0 1.1em; object-fit: contain;

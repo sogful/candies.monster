@@ -1,10 +1,24 @@
 import {gameroute, readhash, routehash} from "./links.js";
 import {packageheader, versionpanel} from "./catalogue/versions.js";
 import {findresults, searchindex} from "./catalogue.js";
+import {setoverlay} from "./overlays.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-const params = ["isteraleak:true", "iszeptoapp:true", "isunlocked:true", "hasdownloads:true", "hasdownloads:false"];
+const params = ["isteraleak", "iszeptoapp", "isunlocked", "hasdownloads"];
+
+function parambutton(param, value, label = "") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "searchparam clickable";
+    button.dataset.query = param + ":" + value;
+    button.append(label);
+    const argument = document.createElement("span");
+    argument.className = "searchparamvalue";
+    argument.textContent = value;
+    button.append(argument);
+    return button;
+}
 
 export function startsearch(options) {
     const form = document.querySelector(".archivesearch");
@@ -14,7 +28,15 @@ export function startsearch(options) {
     help.hidden = true;
     for (const param of params) {
         const row = document.createElement("li");
-        row.textContent = param;
+        row.append(parambutton(param, "true", param + ": "));
+        if (param === "hasdownloads") {
+            const separator = document.createElement("span");
+            separator.className = "searchparamvalue";
+            separator.textContent = "/";
+            const negative = parambutton(param, "false");
+            negative.title = negative.dataset.query;
+            row.append(separator, negative);
+        }
         help.append(row);
     }
     form.append(help);
@@ -32,8 +54,11 @@ export function startsearch(options) {
     let entries = [];
     let offset = 0;
 
-    function showhelp() {
-        help.hidden = document.activeElement !== input || Boolean(input.value.trim());
+    function showhelp(target = document.activeElement) {
+        const visible = (target === input || help.contains(target)) && !input.value.trim();
+        if (help.hidden === !visible) return;
+        help.hidden = !visible;
+        setoverlay(help, visible);
     }
 
     function dim(games = new Set()) {
@@ -186,10 +211,19 @@ export function startsearch(options) {
         frame = requestAnimationFrame(() => {frame = 0; void run()});
     });
     input.addEventListener("focus", () => {
-        showhelp();
         if (input.value.trim() && !shown) void run();
     });
-    input.addEventListener("blur", () => {help.hidden = true});
+    form.addEventListener("focusin", event => showhelp(event.target));
+    form.addEventListener("focusout", event => showhelp(event.relatedTarget));
+    help.addEventListener("mousedown", event => {event.preventDefault()});
+    help.addEventListener("click", event => {
+        const param = event.target.closest(".searchparam");
+        if (!param) return;
+        input.focus();
+        input.value = param.dataset.query;
+        cancelAnimationFrame(frame);
+        void run();
+    });
     clear.addEventListener("click", () => {
         input.value = "";
         cancelAnimationFrame(frame);
@@ -212,7 +246,7 @@ export function startsearch(options) {
         if (event.defaultPrevented || event.key !== "Escape" || document.querySelector(".downloadpopup")?.hidden === false) return;
         if (!help.hidden) {
             event.preventDefault();
-            input.blur();
+            document.activeElement.blur();
         } else if (shown) {
             event.preventDefault();
             hide();

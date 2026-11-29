@@ -83,7 +83,8 @@ function refresh() {
     cancelAnimationFrame(frame);
     frame = 0;
     const panels = [...active].map(measure).filter(Boolean);
-    const targets = new Set([...document.querySelectorAll(".archiveviewport,.versionscreen,.backbutton,.infobutton,.archivesearch,.searchresults"), ...active]);
+    const selector = ".archiveviewport,.versionscreen,.backbutton,.archiveinfobutton,.archivesettings,.archivesearch,.searchresults";
+    const targets = new Set([...document.querySelectorAll(selector), ...active]);
     const changes = new Map();
     if (panels.length) {
         for (const element of targets) {
