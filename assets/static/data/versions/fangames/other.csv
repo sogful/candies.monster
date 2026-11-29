@@ -248,3 +248,6 @@ Cut the Rope RTX,,fangames/ctr-rtx,"""A 3D remake made in 24 hours.""",3,route=c
 ,Windows,,https://nekosharp.itch.io/cut-the-rope-rtx,,,43.0mb,,itch.io,,,,,,,,,,,,,,,,,,,,,,
 Cut the Rope 3D,,fangames/ctr-3d,,3,route=cut-the-rope-3d,,,,,,,,,,,,,,,,,,,,,,,,,
 ,Windows v0.1.0,,https://gamejolt.com/games/cut-the-rope-3D/974264,,,127.7mb,,game jolt,,,,,,,,,,,,,,,,,,,,,,
+Cut the Rope WP7,,fangames/ctr-wp7,a desktop port of the Windows Phone version using MonoGame,3,route=cut-the-rope-wp7,,,,,,,,,,,,,,,,,,,,,,,,,
+,Source,,https://github.com/yell0wsuit/ctr_wp7,,,,,source code,,,,,,,,,,,,,,,,,,,,,,
+,,,https://github.com/yell0wsuit/ctr_wp7/archive/refs/heads/main.zip,,,,,source archive,,,,,,,,,,,,,,,,,,,,,,
