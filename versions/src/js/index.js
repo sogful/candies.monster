@@ -46,7 +46,6 @@ const elements = new WeakMap();
 const landing = platforms.find(platform => platform.layer === "omnom" && platform.name === "android");
 let activeplatform = landing;
 let currentgame = null;
-let selectedgame = null;
 let currentloadid = 0;
 let resizeframe = 0;
 let navigation = 0;
@@ -309,11 +308,11 @@ function simplefamilies(games) {
 }
 
 function markselection(platform) {
-    const selected = selectedgame?.platform === platform.name && selectedgame.layer === platform.layer;
+    const selected = currentgame?.platform === platform.name && currentgame.layer === platform.layer;
     for (const node of platform.nodes || []) {
         const game = elements.get(node);
         const match = settings.layout === "simple"
-            ? game.familykey === selectedgame?.familykey : game === selectedgame;
+            ? game.familykey === currentgame?.familykey : game === currentgame;
         node.classList.toggle("gameselected", Boolean(selected && match && !node.hidden));
     }
 }
@@ -515,8 +514,8 @@ async function selectgame(game, write = true) {
     const loadid = ++currentloadid;
     const platform = getplatform(game.layer, game.platform);
     activateplatform(platform);
-    const previous = selectedgame;
-    currentgame = selectedgame = game;
+    const previous = currentgame;
+    currentgame = game;
     if (previous && (previous.layer !== game.layer || previous.platform !== game.platform)) {
         markselection(getplatform(previous.layer, previous.platform));
     }
@@ -533,7 +532,9 @@ function goback(write = true) {
     currentloadid++;
     document.querySelector("#versionscreen").classList.remove("active");
     document.querySelector(".backbutton").classList.remove("active");
+    const previous = currentgame && getplatform(currentgame.layer, currentgame.platform);
     currentgame = null;
+    if (previous && previous !== activeplatform) markselection(previous);
     viewport.inert = false;
     if (write) links.write({platform: activeplatform.name, layer: activeplatform.layer});
     layoutplatform(activeplatform);
