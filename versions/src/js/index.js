@@ -32,6 +32,7 @@ const info = startinfo((open, write) => {
 });
 const roomdialog = document.querySelector(".secretroom");
 const settings = startsettings(applysettings);
+applysettingclasses();
 const camera = startcamera(viewport, updateview, () => settings.layout !== "map" || blocked());
 const showarrows = startarrows(viewport, platforms, platform => {
     activateplatform(platform, true, true);
@@ -256,7 +257,8 @@ function fetchplatform(platform) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 function updateicon(image, size) {
-    const pixels = size * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    const quality = settings.layout === "simple" ? 1.7 : 1;
+    const pixels = size * quality * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
     const source = resolveiconpath(image.dataset.source, pixels);
     if (image.getAttribute("src") === source) return;
     image.src = source;
@@ -676,12 +678,16 @@ search = startsearch({
     write: (query, replace) => links.write({platform: activeplatform.name, layer: activeplatform.layer, search: query}, replace),
     open: async route => {links.write(route); await restoreview(route)}
 });
-function applysettings(name) {
+function applysettingclasses() {
     viewport.classList.toggle("archivemap", settings.layout === "map");
     viewport.classList.toggle("archivepaged", settings.layout !== "map");
     viewport.classList.toggle("archivesimple", settings.layout === "simple");
     viewport.classList.toggle("archivelarger", settings.larger);
     document.body.classList.toggle("archivestill", settings.reduced);
+}
+
+function applysettings(name) {
+    applysettingclasses();
     if (name === "layout") {
         viewport.classList.remove("archivestepping");
         for (const platform of platforms) {
