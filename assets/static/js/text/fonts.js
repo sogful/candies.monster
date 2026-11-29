@@ -55,13 +55,14 @@
         const x = offsets.length === 1 ? left : "0px";
         const unit = stroke.endsWith("em") ? "em" : "px";
         const radius = width / 2;
-        const ring = [x + " " + top + " #000"];
+        const height = `calc(${top} - 1px)`;
+        const ring = [x + " " + height + " #000"];
         for (let index = 0; index < 8; index++) {
             const angle = index * Math.PI / 4;
             const dx = +(Math.cos(angle) * radius).toFixed(4);
             const dy = +(Math.sin(angle) * radius).toFixed(4);
             const horizontal = dx ? `calc(${x} + ${dx}${unit})` : x;
-            const vertical = dy ? `calc(${top} + ${dy}${unit})` : top;
+            const vertical = dy ? `calc(${top} + ${dy}${unit} - 1px)` : height;
             ring.push(horizontal + " " + vertical + " #000");
         }
         const result = ring.join(",");

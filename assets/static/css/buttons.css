@@ -3,8 +3,15 @@
     border-image-slice: 48 105 fill;
     border-image-width: var(--buttonvertical,16px) var(--buttonhorizontal,35px);
 }
-.buttonart.gold, .descbutton:active {border-image-source: url("/assets/images/buttons/gold.webp")}
+.buttonart.gold, .buttonholdready .descbutton:active {border-image-source: url("/assets/images/buttons/gold.webp")}
 .buttonart.green {border-image-source: url("/assets/images/buttons/green.webp")}
 .buttonart.purple {border-image-source: url("/assets/images/buttons/purple.webp")}
+.roundbutton {background: url("/assets/images/buttons/emptybutton.png") center / contain no-repeat}
+.roundholdready .roundbutton:active:not(:disabled) {background-image: url("/assets/images/buttons/emptybuttongold.webp")}
+:root:not(.buttonholdready) .descbutton:active,
+:root:not(.roundholdready) .roundbutton:active:not(:disabled) {
+    filter: hue-rotate(30deg) brightness(1.12);
+}
+
 .buttondimensions[hidden] {display: none}
 .iconpress:active {scale: 0.96}
