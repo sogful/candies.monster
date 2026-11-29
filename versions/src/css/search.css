@@ -1,6 +1,5 @@
-.archivesearch, .versionhome, .searchresults, .archiveinfo {
+:root {
     --archivecontrol: 36px; --archiveinset: 8px;
-    --availabilityheight: 24px;
 }
 
 .archivesearch {
@@ -15,26 +14,6 @@
     gap: 0.4em; padding: 0 0.55em;
     border-radius: 0.6em; background: rgba(0,0,0,0.5);
 }
-
-.archiveavailability {
-    display: inline-flex; align-items: center;
-    min-height: var(--availabilityheight); gap: 0.3em;
-    padding: 0 0.55em;
-    font-size: 0.85em; color: #fff;
-    -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
-    text-shadow: 0 0.12em 0 #000;
-}
-
-.archiveavailability input {
-    width: 20px; height: 20px;
-    flex: 0 0 20px; margin: 0;
-    padding: 0; border: 0;
-    -webkit-appearance: none; appearance: none;
-    background: url("/assets/images/buttons/unchecked.png") center / contain no-repeat;
-    cursor: inherit;
-}
-
-.archiveavailability input:checked {background-image: url("/assets/images/buttons/checked.png")}
 
 .archivesearch img {
     width: 1.1em; height: 1.1em;
@@ -146,10 +125,10 @@
 .searchmore {height: 1px}
 
 @media (max-width: 650px) {
-    .archivesearch, .versionhome, .searchresults, .archiveinfo {--archivecontrol: 44px}
+    :root {--archivecontrol: 44px}
 
     .archivesearch {
-        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset)));
+        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset) - var(--archivecontrol) - 5px));
         font-size: 1.125rem;
     }
 
@@ -157,18 +136,13 @@
         flex-basis: 28px; height: 32px;
     }
 
-    .archiveinfo .infobutton {
-        width: var(--archivecontrol); height: var(--archivecontrol);
-    }
-
-    .archiveinfo .infobutton img {width: 36px}
     .archiveinfo .infopopup {top: calc(var(--archivecontrol) + 4px)}
 
     .searchresults {
-        width: 100vw; padding-top: calc(var(--archivecontrol) + var(--availabilityheight) + 2 * var(--archiveinset));
+        width: 100vw; padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset));
     }
 
-    .searchempty {top: calc(var(--archivecontrol) + var(--availabilityheight) + 2 * var(--archiveinset))}
+    .searchempty {top: calc(var(--archivecontrol) + 2 * var(--archiveinset))}
     .searchopen .gamepanels {visibility: hidden}
     .searchopen .versionbackdrop {width: 100vw}
 }

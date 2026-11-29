@@ -9,6 +9,8 @@ import {startsearch} from "./search.js";
 import {preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
+import {startsettings} from "./settings.js";
+import {startarrows} from "./arrows.js";
 import {startroom} from "./room.js";
 import "/assets/static/js/images/favicon.js";
 import "./quality.js";
@@ -21,9 +23,13 @@ const viewport = document.querySelector(".archiveviewport");
 const labels = viewport.querySelector(".archivelabels");
 const info = document.querySelector(".archiveinfo");
 const roomdialog = document.querySelector(".secretroom");
-const camera = startcamera(viewport, updateview, blocked);
+const settings = startsettings(applysettings);
+const camera = startcamera(viewport, updateview, () => settings.layout !== "map" || blocked());
+const showarrows = startarrows(viewport, platforms, platform => {
+    activateplatform(platform, true, true);
+    links.write({platform: platform.name, layer: platform.layer});
+}, blocked);
 const elements = new WeakMap();
-const availability = document.querySelector(".archiveavailability input");
 const landing = platforms.find(platform => platform.layer === "omnom" && platform.name === "android");
 let activeplatform = landing;
 let currentgame = null;
@@ -37,7 +43,6 @@ let positions = new Map();
 let heading = null;
 let search = null;
 
-availability.checked = false;
 document.body.classList.add("archivepage");
 document.querySelector(".loading")?.remove();
 
@@ -255,7 +260,7 @@ function layoutplatform(platform) {
     const visiblecircles = new Set();
     for (const node of nodes) {
         const game = elements.get(node);
-        node.hidden = !availability.checked && !game.available;
+        node.hidden = !settings.unavailable && !game.available;
         if (!node.hidden) visiblecircles.add(game.circle);
     }
     platform.visiblecircles = visiblecircles;
@@ -264,15 +269,29 @@ function layoutplatform(platform) {
     const mobile = window.innerWidth <= 650;
     const width = platform.circle.clientWidth;
     const style = getComputedStyle(platform.screen);
+    const simple = settings.layout === "simple";
     const height = Math.max(1, viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
-    const stamp = `${width},${height},${mobile}`;
+    const stamp = `${width},${height},${mobile},${settings.layout},${settings.larger}`;
     if (platform.stamp === stamp) return;
     platform.stamp = stamp;
     if (mobile) nodes.sort((first, second) => Number(elements.get(second).available) - Number(elements.get(first).available));
     nodes.forEach((node, index) => {
         if (platform.circle.children[index] !== node) platform.circle.insertBefore(node, platform.circle.children[index] || null);
     });
-    const packed = packorbits(nodes.map(node => elements.get(node)), width, height, platform.orbits);
+    if (simple) {
+        const size = parseFloat(style.getPropertyValue("--simpleicon"));
+        platform.labelpositions = null;
+        for (const node of nodes) {
+            node.style.cssText = "";
+            node.style.position = "relative";
+            const iconsize = elements.get(node).available ? size : size / 2;
+            node.style.width = node.style.height = iconsize + "px";
+            if (platform === activeplatform) updateicon(node.querySelector("img"), iconsize);
+        }
+        return;
+    }
+    const packed = packorbits(nodes.map(node => elements.get(node)), width,
+        height * (settings.larger ? 1.35 : 1), platform.orbits, settings.larger ? 1.23 : 1);
     platform.circle.style.setProperty("--circleheight", `${packed.height}px`);
     platform.labelpositions = new Map((packed.labels || []).map(position => [position.key, position]));
     nodes.forEach((node, index) => {
@@ -305,9 +324,14 @@ function panelcenter({left, right, top, bottom}) {
     return {x: (left + right) / 2, y: (top + bottom) / 2};
 }
 
-function activateplatform(platform, focus = false) {
+function activateplatform(platform, focus = false, animate = false) {
     activeplatform = platform;
+    const paged = settings.layout !== "map";
+    for (const item of platforms) item.screen.inert = paged && item !== platform;
+    showarrows(platform, paged);
     if (focus) {
+        viewport.classList.toggle("archivestepping", paged && animate && !settings.reduced &&
+            !matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches);
         const bounds = measurepanel(platform);
         const center = panelcenter(bounds);
         positions.set(platform, bounds);
@@ -337,7 +361,8 @@ function positionlabels({platform, near, bounds}, view, raster) {
         const position = platform.labelpositions?.get(key);
         if (near && position && platform.visiblecircles.has(key)) {
             const x = left + circleleft + position.left;
-            const y = top + circletop + position.top;
+            const scroll = settings.layout === "map" ? 0 : platform.screen.scrollTop;
+            const y = top + circletop + position.top - scroll;
             projectlabel(label, view, raster, x, y, position.width, 16 * position.scale);
         } else if (!label.hidden) label.hidden = true;
     }
@@ -355,8 +380,9 @@ function updateview(view, user) {
     const visible = platforms.map(platform => {
         const bounds = positions.get(platform) || measurepanel(platform);
         const {left, right, top, bottom} = bounds;
-        const near = right > view.x - width && left < view.x + width
-            && bottom > view.y - height && top < view.y + height;
+        const near = settings.layout === "map"
+            ? right > view.x - width && left < view.x + width && bottom > view.y - height && top < view.y + height
+            : platform === activeplatform;
         return {platform, bounds, near,
             centered: view.x >= left && view.x < right && view.y >= top && view.y < bottom};
     });
@@ -385,7 +411,7 @@ function updateview(view, user) {
 }
 
 async function selectgame(game, write = true) {
-    if (!availability.checked && !game.available) return;
+    if (!settings.unavailable && !game.available) return;
     search?.hide(false);
     if (write) {navigation++; document.documentElement.classList.remove("routepending"); links.write(gameroute(game))}
     const loadid = ++currentloadid;
@@ -395,7 +421,7 @@ async function selectgame(game, write = true) {
     viewport.inert = true;
     document.body.classList.add("gameopen");
     const packages = Array.isArray(game.package) ? game.package : [game.package];
-    await loadversions(packages, game, loadid, platform.cache, id => id === currentloadid, availability.checked);
+    await loadversions(packages, game, loadid, platform.cache, id => id === currentloadid, settings.unavailable);
 }
 
 function goback(write = true) {
@@ -446,6 +472,9 @@ function schedulelayout() {
     });
 }
 
+viewport.addEventListener("scroll", event => {
+    if (latestview && event.target === activeplatform.screen && settings.layout === "default") updateview(latestview, false);
+}, {capture: true, passive: true});
 window.addEventListener("resize", schedulelayout, {passive: true});
 window.visualViewport?.addEventListener("resize", updatevisibleicons, {passive: true});
 const boundsobserver = new ResizeObserver(entries => {
@@ -505,7 +534,7 @@ async function restoreview(route) {
                 route = {...route, game: game.routekey, package: route.package || (index ? packagekey(game, index) : "")};
             }
         }
-        if (game && (availability.checked || game.available)) {
+        if (game && (settings.unavailable || game.available)) {
             await selectgame(game, false);
             if (request !== navigation) return;
             await revealroute(game, route, () => request === navigation);
@@ -527,7 +556,7 @@ document.querySelector(".archiveinfo").addEventListener("toggle", event => {
 const links = startlinks(restoreview);
 search = startsearch({
     platforms,
-    showunavailable: () => availability.checked,
+    showunavailable: () => settings.unavailable,
     selected: () => activeplatform.name,
     select: name => activateplatform(getplatform(activeplatform.layer, name), true),
     ready: async () => {
@@ -545,15 +574,29 @@ search = startsearch({
     write: (query, replace) => links.write({platform: activeplatform.name, layer: activeplatform.layer, search: query}, replace),
     open: async route => {links.write(route); await restoreview(route)}
 });
-availability.addEventListener("change", () => {
-    for (const platform of platforms) {
-        if (platform === activeplatform && platform.nodes) mountplatform(platform);
-        else layoutplatform(platform);
+function applysettings(name) {
+    viewport.classList.toggle("archivemap", settings.layout === "map");
+    viewport.classList.toggle("archivepaged", settings.layout !== "map");
+    viewport.classList.toggle("archivesimple", settings.layout === "simple");
+    viewport.classList.toggle("archivelarger", settings.larger);
+    document.body.classList.toggle("archivestill", settings.reduced);
+    if (name === "layout") {
+        viewport.classList.remove("archivestepping");
+        for (const platform of platforms) {
+            platform.screen.scrollTop = 0;
+            platform.circle.scrollTop = 0;
+            layoutplatform(platform);
+        }
+        activateplatform(activeplatform, true);
+        schedulelayout();
+    } else if (name === "larger") schedulelayout();
+    else if (name === "unavailable") {
+        for (const platform of platforms) layoutplatform(platform);
+        camera.reflow();
+        if (search.shown) void search.refresh();
+        else if (!currentgame && readhash().game) void links.restore(true);
     }
-    camera.reflow();
-    if (search.shown) void search.refresh();
-    else if (!currentgame && readhash().game) void links.restore(true);
-});
+}
 const initial = new URL(location.href);
 const prefill = initial.searchParams.get("search");
 if (prefill !== null) {

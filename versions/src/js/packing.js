@@ -89,16 +89,16 @@ const widefangameorbits = [puddingorbit, primaryorbit, miscorbit];
 const labelheight = 20;
 const labelwidth = 72;
 
-function packlayout(games, groups, width, height, orbitorder) {
+function packlayout(games, groups, width, height, orbitorder, boost) {
     const primary = groups.get("primary");
-    if (primary.length === games.length) return packcircle(games, width, height, 1.12);
+    if (primary.length === games.length) return packcircle(games, width, height, 1.12 * boost);
 
     const horizontal = width >= height * 1.17;
     const order = horizontal && orbitorder === fangameorbits ? widefangameorbits : orbitorder;
     const span = horizontal ? width : height;
     const gap = Math.min(14, span * 0.025);
     const clusters = order.map(([key, label, headingwidth = labelwidth]) =>
-        ({key, headingwidth, items: groups.get(key), factor: label ? 0.72 : 1}))
+        ({key, headingwidth, items: groups.get(key), factor: (label ? 0.72 : 1) * boost}))
         .filter(cluster => cluster.items.length);
     const weight = cluster => Math.hypot(...cluster.items.map(({game}) => iconsize(game) * cluster.factor));
     const total = clusters.reduce((sum, cluster) => sum + weight(cluster), 0);
@@ -145,12 +145,12 @@ function packlayout(games, groups, width, height, orbitorder) {
     };
 }
 
-export function packorbits(games, width, height, orbitorder = orbits) {
+export function packorbits(games, width, height, orbitorder = orbits, boost = 1) {
     const minimum = 18;
     width = Math.max(minimum, width);
     const groups = new Map(orbitorder.map(([key]) => [key, []]));
     games.forEach((game, index) => (groups.get(game.circle) || groups.get("primary")).push({game, index}));
-    const packed = packlayout(games, groups, width, height, orbitorder);
+    const packed = packlayout(games, groups, width, height, orbitorder, boost);
     if (packed.positions.every(position => position.size >= minimum)) {
         packed.positions = packed.positions.map((position, index) => {
             if (games[index].available !== false) return position;

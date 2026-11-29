@@ -23,31 +23,6 @@
     --layerart: url("/assets/images/bgs/original.avif");
 }
 
-.archivelayer::before, .archivelayer::after {
-    content: ""; position: absolute;
-    left: 0; right: 0;
-    z-index: -1; pointer-events: none;
-    background: var(--layerart) center bottom / 100% calc(100% + 2 * var(--blend)) no-repeat var(--layercolor);
-}
-
-.archivelayer::before {
-    top: var(--blend); bottom: calc(0px - var(--blend));
-}
-
-.archivelayer::after {
-    top: calc(0px - var(--blend)); height: calc(2 * var(--blend));
-    background-position: center top;
-    background-size: 100% calc(var(--layerheight, var(--cellheight)) + 2 * var(--blend));
-    -webkit-mask-image: linear-gradient(transparent, #000);
-    mask-image: linear-gradient(transparent, #000);
-}
-
-.archivelayer:first-child::before {
-    top: calc(0px - var(--blend)); background-size: 100% 100%;
-}
-
-.archivelayer:first-child::after {content: none}
-
 .archivelayer[data-layer="zeptolab"] {
     --layercolor: #864899;
     --layerart: url("/assets/images/bgs/match3.webp");
@@ -56,6 +31,72 @@
 .archivelayer[data-layer="fangames"] {
     --layercolor: #157fbb;
     --layerart: url("/assets/images/bgs/exp.webp");
+}
+
+.layerart {
+    position: absolute; inset: 0;
+    display: grid; grid-template-columns: repeat(3,100vw);
+    z-index: -1; pointer-events: none;
+}
+
+.layerart > span {
+    position: relative;
+    background: var(--layerart) center / cover no-repeat var(--layercolor);
+}
+
+.archivelayer[data-layer="fangames"] .layerart {
+    display: block;
+    background: var(--layerart) left top / auto repeat var(--layercolor);
+}
+
+.archivelayer[data-layer="fangames"] .layerart > span {display: none}
+
+.archivemap .layerart {
+    --artbox: calc(var(--layerheight,var(--cellheight)) + 2 * var(--blend));
+    --artwidth: max(100vw,calc(var(--artbox) * 16 / 9));
+    --artheight: max(56.25vw,var(--artbox));
+    --arttop: calc((var(--artbox) - var(--artheight)) / 2);
+    inset: calc(0px - var(--blend)) 0;
+}
+
+.archivemap .layerart > span {background: none}
+.archivemap .layerart > span:is(:first-child,:last-child) {transform: scaleX(-1)}
+
+.archivemap .layerart > span::before, .archivemap .layerart > span::after {
+    content: ""; position: absolute;
+    left: 0; right: 0;
+    background: var(--layerart) center var(--arttop) / var(--artwidth) var(--artheight) no-repeat var(--layercolor);
+}
+
+.archivemap .layerart > span::before {
+    top: calc(2 * var(--blend)); bottom: 0;
+    background-position: center calc(var(--arttop) - 2 * var(--blend));
+}
+
+.archivemap .layerart > span::after {
+    top: 0; height: calc(2 * var(--blend));
+    -webkit-mask-image: linear-gradient(transparent,#000);
+    mask-image: linear-gradient(transparent,#000);
+}
+
+.archivemap .archivelayer:first-child .layerart > span::before {
+    top: 0;
+    background-position: center var(--arttop);
+}
+
+.archivemap .archivelayer:first-child .layerart > span::after {content: none}
+
+.archivemap .archivelayer[data-layer="fangames"] .layerart {background: none}
+.archivemap .archivelayer[data-layer="fangames"] .layerart > span:first-child {
+    display: block; height: 100%;
+    transform: none;
+}
+.archivemap .archivelayer[data-layer="fangames"] .layerart > span::before,
+.archivemap .archivelayer[data-layer="fangames"] .layerart > span::after {
+    background: var(--layerart) left top / auto repeat var(--layercolor);
+}
+.archivemap .archivelayer[data-layer="fangames"] .layerart > span::before {
+    background-position: left calc(0px - 2 * var(--blend));
 }
 
 .gamepanels {
@@ -143,4 +184,120 @@
     margin: 1em 0; font-size: 1.4em;
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em 0 #000;
+}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.archivepaged {
+    touch-action: pan-y;
+    cursor: auto !important;
+}
+
+.archivepaged .gamescreen {
+    height: var(--cellheight); min-height: 0;
+    overflow: hidden auto; scrollbar-width: none;
+    padding: 64px max(6em,6vw) 54px;
+}
+
+.archivepaged .gamescreen::-webkit-scrollbar {display: none}
+.archivepaged .platformheading {display: none}
+.archivepaged.archivestepping .archivecanvas {transition: transform 0.24s ease}
+.archivepaged ~ .archivegesture {display: none}
+
+.archivesimple {--simpleicon: 116px}
+.archivesimple.archivelarger {--simpleicon: 152px}
+.archivesimple .gamecircle {
+    display: grid; grid-template-columns: repeat(auto-fill,var(--simpleicon));
+    grid-auto-rows: var(--simpleicon); justify-content: center;
+    place-items: center; align-content: start;
+    gap: 6px; width: min(100%,1200px);
+    height: 100%; margin: 0 auto;
+    overflow: hidden auto; scrollbar-width: none;
+    overscroll-behavior: contain;
+}
+
+.archivesimple .gamecircle::-webkit-scrollbar, .archivesimple .orbitlabel {display: none}
+.archivesimple .roomentry {right: 3.4rem}
+.archivesimple .layerempty {grid-column: 1 / -1}
+
+.archivearrows[hidden], .archivearrow[hidden],
+.gameopen .archivearrows, .searchopen .archivearrows {display: none}
+
+.archivearrow {
+    position: fixed; z-index: 1000;
+    display: flex; align-items: center;
+    gap: 0.3em; padding: 0;
+    border: 0; background: none;
+    color: #fff; font: inherit;
+    white-space: nowrap; user-select: none;
+    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    text-shadow: 0 0.15em #000;
+    cursor: url("/assets/images/cursors/link.cur"), pointer;
+}
+
+.archivearrow img {
+    display: block; width: 2.2em;
+    height: 2.2em; object-fit: contain;
+}
+
+.archiveleft, .archiveright {
+    top: 50%; transform: translateY(-50%);
+}
+
+.archiveleft {left: 0.5em}
+.archiveright {right: 0.5em}
+.archiveright img {transform: scaleX(-1)}
+
+.archiveup, .archivedown {
+    left: 50%; transform: translateX(-50%);
+    flex-direction: column; gap: 0.1em;
+}
+
+.archiveup {top: 0.35em}
+.archivedown {bottom: 0.35em}
+.archiveup img {transform: rotate(90deg)}
+.archivedown img {transform: rotate(-90deg)}
+
+.archivesimplearrows .archivearrow {
+    top: auto; bottom: 0.5em;
+    flex-direction: column; gap: 0.1em;
+    transform: none;
+}
+
+.archivesimplearrows .archivearrow span {
+    order: -1; position: static;
+    transform: none;
+}
+
+.archivesimplearrows .archivearrow:disabled {
+    opacity: 0.35; cursor: default;
+}
+
+.archivesimplearrows .archiveup {
+    left: calc(50% - 2.25em); transform: translateX(-50%);
+}
+
+.archivesimplearrows .archivedown {
+    left: calc(50% + 2.25em); transform: translateX(-50%);
+}
+
+.archivestill .archiveviewport *, .archivestill .versionscreen *, .archivestill .searchresults * {
+    animation-duration: 0.001ms !important; transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+@media (max-width: 650px) {
+    .archivepaged .gamescreen {padding: 102px 2.8em 54px}
+    .archiveleft span, .archiveright span {
+        position: absolute; top: 100%;
+        left: 50%; transform: translateX(-50%);
+    }
+    .archiveup {top: 52px}
+    .archivesimple {--simpleicon: 96px}
+    .archivesimple.archivelarger {--simpleicon: 124px}
+}
+
+.archivesimple .gamescreen {
+    padding: calc(var(--archivecontrol) + 20px) 12px 68px;
+    overflow: hidden;
 }
