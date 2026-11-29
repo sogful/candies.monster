@@ -662,11 +662,10 @@ search = startsearch({
     selected: () => activeplatform.name,
     select: name => activateplatform(getplatform(activeplatform.layer, name), true),
     ready: async () => {
-        const selected = platforms.filter(platform => platform.name === activeplatform.name);
-        await Promise.all(selected.map(fetchplatform));
-        selected.forEach(prepareplatform);
-        if (!selected.some(platform => platform.games)) throw selected[0].error;
-        return selected;
+        await Promise.all(platforms.map(fetchplatform));
+        platforms.forEach(prepareplatform);
+        if (!platforms.some(platform => platform.games)) throw activeplatform.error;
+        return platforms;
     },
     close: () => {
         navigation++;

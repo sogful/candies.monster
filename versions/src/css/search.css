@@ -113,6 +113,10 @@
     text-shadow: 0 0.12em 0 #000;
 }
 
+.searchresults .searchplatform:disabled {
+    opacity: 0.4; cursor: inherit;
+}
+
 .searchstatus, .searchempty {
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em 0 #000;

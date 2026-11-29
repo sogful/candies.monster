@@ -29,14 +29,12 @@ export function startsearch(options) {
     for (const param of params) {
         const row = document.createElement("li");
         row.append(parambutton(param, "true", param + ": "));
-        if (param === "hasdownloads") {
-            const separator = document.createElement("span");
-            separator.className = "searchparamvalue";
-            separator.textContent = "/";
-            const negative = parambutton(param, "false");
-            negative.title = negative.dataset.query;
-            row.append(separator, negative);
-        }
+        const separator = document.createElement("span");
+        separator.className = "searchparamvalue";
+        separator.textContent = "/";
+        const negative = parambutton(param, "false");
+        negative.title = negative.dataset.query;
+        row.append(separator, negative);
         help.append(row);
     }
     form.append(help);
@@ -162,6 +160,7 @@ export function startsearch(options) {
         const current = ++request;
         for (const button of platforms) {
             const selected = button.dataset.platform === options.selected();
+            button.disabled = false;
             button.setAttribute("aria-pressed", String(selected));
             button.classList.toggle("gold", selected);
         }
@@ -177,12 +176,15 @@ export function startsearch(options) {
             if (current !== request) return;
             const found = findresults(searchindex(ready), query, options.showunavailable());
             dim(found.games);
-            entries = found.results.flatMap(result => [
+            const matchingplatforms = new Set(found.results.map(result => result.record.platform));
+            for (const button of platforms) button.disabled = !matchingplatforms.has(button.dataset.platform);
+            const results = found.results.filter(result => result.record.platform === options.selected());
+            entries = results.flatMap(result => [
                 {...result, version: null},
                 ...result.versions.map(version => ({record: result.record, ...version}))
             ]);
-            const versions = found.results.reduce((count, result) => count + result.versions.length, 0);
-            const games = found.results.length;
+            const versions = results.reduce((count, result) => count + result.versions.length, 0);
+            const games = results.length;
             status.textContent = games ? `${games} ${games === 1 ? "game" : "games"}, ${versions} ${versions === 1 ? "version" : "versions"}` : "";
             empty.hidden = games > 0;
             append();

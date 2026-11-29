@@ -26,9 +26,9 @@ function searchbranches(query) {
         const flags = [];
         const availability = [];
         for (const token of branch.split(/\s+/).filter(Boolean)) {
-            const flag = token.match(/^is(teraleak|zeptoapp|unlocked):true$/);
+            const flag = token.match(/^is(teraleak|zeptoapp|unlocked):(true|false)$/);
             const downloads = token.match(/^hasdownloads:(true|false)$/);
-            if (flag) flags.push(flag[1]);
+            if (flag) flags.push([flag[1], flag[2] === "true"]);
             else if (downloads) availability.push(downloads[1] === "true");
             else terms.push(token);
         }
@@ -86,7 +86,7 @@ export function findresults(records, query, showunavailable) {
                     all ||= !required.length;
                 }
                 for (const download of item.downloads) {
-                    if (!branch.flags.every(flag => download.flags.has(flag))) continue;
+                    if (!branch.flags.every(([flag, enabled]) => download.flags.has(flag) === enabled)) continue;
                     if (branch.flags.length && !required.every(term => download.text.includes(term))) continue;
                     if (!branch.flags.length && !required.some(term => download.text.includes(term))) continue;
                     downloads.add(download.download);
