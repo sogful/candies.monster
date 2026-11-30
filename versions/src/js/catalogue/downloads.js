@@ -98,7 +98,7 @@ function downloadnote(value, game, symbols, implicit) {
         .join(", ");
 }
 
-function renderdownloadbutton(download, version, description, game) {
+function renderdownloadbutton(download, version, description, game, crowded) {
     const button = downloadbutton(download);
     const magnet = download.url.startsWith("magnet:");
     let url;
@@ -125,7 +125,9 @@ function renderdownloadbutton(download, version, description, game) {
         warning
     };
     const metadata = Object.entries(information).filter(([, value]) => value).map(([key, value]) => `data-download${key}="${downloadattribute(value)}"`).join(" ");
-    const compact = secondarydownload(download, button) ? " smallsource" : "";
+    const secondary = secondarydownload(download, button);
+    const reduced = crowded && url?.hostname !== "cdn.candies.monster" && button !== "ctrhome.webp";
+    const compact = secondary && reduced ? " smallsource extrasmallsource" : secondary || reduced ? " smallsource" : "";
     return `<a class="downloadbutton clickable${compact}${variant ? " labeleddownload" : ""}" href="${downloadattribute(download.url)}"${magnet ? "" : ' target="_blank"'} rel="noopener" aria-label="${downloadattribute([source, version, variant].filter(Boolean).join(" "))}" aria-haspopup="dialog" ${metadata}>
         <img src="/assets/images/buttons/download/${downloadattribute(button)}" alt="" draggable="false" loading="lazy" decoding="async" width="24" height="24">
         ${variant ? `<span class="downloadvariant">${variant}</span>` : ""}
@@ -133,5 +135,6 @@ function renderdownloadbutton(download, version, description, game) {
 }
 
 export function renderdownloads(downloads, version, description, game) {
-    return downloads.map(download => renderdownloadbutton(download, version, description, game)).join("");
+    const crowded = downloads.length >= 6;
+    return downloads.map(download => renderdownloadbutton(download, version, description, game, crowded)).join("");
 }

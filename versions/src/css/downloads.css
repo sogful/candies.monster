@@ -9,6 +9,7 @@
 .versionbuttons {--downloadsize: 24px}
 .versionbuttons .downloadbutton {--sourcesize: var(--downloadsize)}
 .versionbuttons .smallsource {--sourcesize: calc(var(--downloadsize) * 0.75)}
+.versionbuttons .extrasmallsource {--sourcesize: calc(var(--downloadsize) * 0.5)}
 
 .versionbuttons .downloadbutton {
     display: inline-flex; align-items: center;
