@@ -114,8 +114,9 @@ function prepareplatform(platform) {
         const names = titles.map((title, index) =>
             /^(?:unknown(?: game)?|\[unknown title\]|\?+)$/i.test(title) || title === packages[index] ? "[unknown title]" : title);
         game.name = Array.isArray(game.name) ? names : names[0];
-        const icon = [game.icon].flat()[0];
-        if (!game.available || names[0] === "[unknown title]" || !icon || icon === placeholder) game.importance = 0;
+        const icon = [game.icon].flat().find(value => value && value !== placeholder);
+        game.cover = icon || placeholder;
+        if (!game.available || names[0] === "[unknown title]" || !icon) game.importance = 0;
         game.unknown = names.every(name => name === "[unknown title]") &&
             !game.available && [game.icon].flat().every(icon => !icon || icon === placeholder);
         if (game.unknown) game.icon = Array.isArray(game.icon) ? game.icon.map(() => placeholder) : placeholder;
@@ -180,8 +181,7 @@ function mountplatform(platform) {
                 image.dataset.source = "unknown/default";
                 updateicon(image, parseFloat(icon.style.width));
             });
-            const source = (Array.isArray(game.icon) ? game.icon[0] : game.icon) || "unknown/default";
-            image.dataset.source = source;
+            image.dataset.source = game.cover;
             const name = document.createElement("span");
             name.className = "gameiconname";
             name.setAttribute("aria-hidden", "true");
@@ -257,8 +257,11 @@ function fetchplatform(platform) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 function updateicon(image, size) {
-    const quality = settings.layout === "simple" ? 1.7 : 1;
-    const pixels = size * quality * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    let pixels = size * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    if (settings.layout === "simple") {
+        const minimum = image.parentElement.classList.contains("unavailable") ? 128 : 256;
+        pixels = Math.max(minimum, pixels * 1.7);
+    }
     const source = resolveiconpath(image.dataset.source, pixels);
     if (image.getAttribute("src") === source) return;
     image.src = source;
@@ -634,7 +637,22 @@ async function restoreview(route) {
                 route = {...route, game: game.routekey};
             }
         }
-        if (route.package && ![game?.package].flat().includes(route.package)) {
+        const requestedpackage = route.package || (!game && route.game);
+        if (requestedpackage && route.version) {
+            const candidates = (platform.games || []).filter(item => !game || item !== game && item.familykey === game.familykey);
+            if (game) candidates.unshift(game);
+            for (const candidate of candidates) {
+                const keys = [candidate.verkey].flat();
+                const index = [candidate.package].flat().findIndex((pkg, index) =>
+                    (pkg === requestedpackage || packagekey(candidate, index) === requestedpackage) &&
+                    versionsfor(platform.cache, keys[index]).some(version => version.version === route.version));
+                if (index < 0) continue;
+                game = candidate;
+                route = {...route, game: game.routekey, package: packagekey(game, index)};
+                break;
+            }
+        }
+        if (route.package && (!game || ![game.package].flat().some((_, index) => packagekey(game, index) === route.package))) {
             const satellite = platform.games?.find(item => item.channel && [item.package].flat().some((_, index) => packagekey(item, index) === route.package));
             if (satellite) game = satellite;
         }
