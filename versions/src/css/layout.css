@@ -214,7 +214,15 @@
     margin-right: 5px;
 }
 .versionidentity .versionicon {
-    display: block; margin-right: 0;
+    position: relative; display: block;
+    margin-right: 0;
+}
+.versionstar {
+    position: absolute;
+    top: 1px; right: 1px;
+    width: 38%; height: 38%;
+    background: url("/assets/images/level/star.webp") center / contain no-repeat;
+    pointer-events: none;
 }
 .versionidentity .version, .versionbuttons .downloadvariant {
     position: absolute; inset-inline: 2px;

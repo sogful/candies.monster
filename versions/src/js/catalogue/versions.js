@@ -194,12 +194,15 @@ export function versionpanel(version, legacy, game, index) {
     const srcset = resolveiconsrcset(source, iconpixels(50));
     const badges = platformbadges(release.icons);
     const title = downloadattribute(version.version);
+    const recommended = version.downloads.some(download => /(?:^|\s)recommended(?:\s|$)/i.test(download.flags || ""));
+    const recommendation = recommended ? " (recommended by Cut the Rope Home)" : "";
     const label = downloadattribute(release.label);
     const details = orbitdescription(version.details, game.circle);
     panel.innerHTML = `
         <div class="versionidentity" style="--platformbadges:${release.icons.length}">
-        <a class="versionicon clickable" href="${downloadattribute(resolverawiconpath(source))}" target="_blank" rel="noopener" title="${title}" aria-label="open original icon for ${title}">
+        <a class="versionicon clickable" href="${downloadattribute(resolverawiconpath(source))}" target="_blank" rel="noopener" title="${title}${recommendation}" aria-label="open original icon for ${title}${recommendation}">
             <img src="${icon}" srcset="${srcset}" alt="" draggable="false" loading="lazy" decoding="async" width="60" height="60"${historical ? ` data-legacyversion="${version.version}"` : ""}>
+            ${recommended ? '<span class="versionstar" aria-hidden="true"></span>' : ""}
             ${badges}
         </a>
             <div class="version" style="--versionlength:${release.label.length || 1}">${label}</div>
