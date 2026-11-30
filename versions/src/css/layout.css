@@ -104,6 +104,10 @@
     top: auto; bottom: 0.5em;
 }
 
+.searchopen .versionhome,
+.archiveoverlayopen .versionhome,
+.archiveoverlayopen .backbutton {opacity: 0.4}
+
 .gamecircle .gameicon, .gamecircle .gameicon *,
 .backbutton:hover, .backbutton:hover * {
     cursor: url("/assets/images/cursors/link.cur"), pointer !important;

@@ -83,6 +83,7 @@ function refresh() {
     cancelAnimationFrame(frame);
     frame = 0;
     const panels = [...active].map(measure).filter(Boolean);
+    document.body.classList.toggle("archiveoverlayopen", panels.length > 0);
     const selector = ".archiveviewport,.versionscreen,.backbutton,.archiveinfobutton,.archivesettings,.archivesearch,.searchresults";
     const targets = new Set([...document.querySelectorAll(selector), ...active]);
     const changes = new Map();

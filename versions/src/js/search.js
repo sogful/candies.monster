@@ -6,11 +6,11 @@ import {setoverlay} from "./overlays.js";
 /*//////////////////////////////////////////////////////////////////////*/
 
 const params = {
-    isteraleak: "downloads from the TestFlight teraleak",
-    iszeptoapp: "downloads from ZeptoApp",
-    isunlocked: "downloads with content or currency unlocked",
+    isstarred: "versions recommended by cut the rope home",
     hasdownloads: "versions with available download links",
-    isstarred: "versions recommended by Cut the Rope Home"
+    isteraleak: "links from the testflight teraleak",
+    iszeptoapp: "links from the zeptoapp leak",
+    isunlocked: "links for sketchy infinite money mods"
 };
 
 function parambutton(param, value, label = "") {
@@ -188,10 +188,16 @@ export function startsearch(options) {
             const matchingplatforms = new Set(found.results.map(result => result.record.platform));
             for (const button of platforms) button.disabled = !matchingplatforms.has(button.dataset.platform);
             const results = found.results.filter(result => result.record.platform === options.selected());
-            entries = results.flatMap(result => [
-                {...result, version: null},
-                ...result.versions.map(version => ({record: result.record, ...version}))
-            ]);
+            for (let index = 0; index < results.length; index += 2) {
+                const pair = results.slice(index, index + 2);
+                entries.push(...pair.map(result => ({...result, version: null})));
+                const length = Math.max(...pair.map(result => result.versions.length));
+                for (let position = 0; position < length; position++) {
+                    for (const {record, versions} of pair) {
+                        if (versions[position]) entries.push({record, ...versions[position]});
+                    }
+                }
+            }
             const versions = results.reduce((count, result) => count + result.versions.length, 0);
             const games = results.length;
             status.textContent = games ? `${games} ${games === 1 ? "game" : "games"}, ${versions} ${versions === 1 ? "version" : "versions"}` : "";
