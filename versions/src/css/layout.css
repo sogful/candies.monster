@@ -219,10 +219,10 @@
 }
 .versionstar {
     position: absolute;
-    top: 1px; right: 1px;
-    width: 38%; height: 38%;
+    top: -3px; right: -3px;
+    width: 32%; height: 32%;
     background: url("/assets/images/level/star.webp") center / contain no-repeat;
-    pointer-events: none;
+    filter: drop-shadow(0 1px 2px #000); pointer-events: none;
 }
 .versionidentity .version, .versionbuttons .downloadvariant {
     position: absolute; inset-inline: 2px;
@@ -270,8 +270,8 @@
     fill: #fff; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000);
 }
 .versionidentity > .sharelink {
-    position: absolute; top: 0;
-    left: 0; z-index: 1;
+    position: absolute; top: -9px;
+    left: -9px; z-index: 1;
     width: 22px; height: 22px;
     box-sizing: border-box; padding: 3px;
     margin: 0; filter: drop-shadow(0 1px 2px #000);

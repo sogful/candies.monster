@@ -202,9 +202,9 @@ export function versionpanel(version, legacy, game, index) {
         <div class="versionidentity" style="--platformbadges:${release.icons.length}">
         <a class="versionicon clickable" href="${downloadattribute(resolverawiconpath(source))}" target="_blank" rel="noopener" title="${title}${recommendation}" aria-label="open original icon for ${title}${recommendation}">
             <img src="${icon}" srcset="${srcset}" alt="" draggable="false" loading="lazy" decoding="async" width="60" height="60"${historical ? ` data-legacyversion="${version.version}"` : ""}>
-            ${recommended ? '<span class="versionstar" aria-hidden="true"></span>' : ""}
             ${badges}
         </a>
+            ${recommended ? '<span class="versionstar" aria-hidden="true"></span>' : ""}
             <div class="version" style="--versionlength:${release.label.length || 1}">${label}</div>
         </div>
         <div class="versioninfo">
