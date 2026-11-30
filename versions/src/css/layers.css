@@ -336,23 +336,26 @@
     box-sizing: border-box; background: rgba(0,0,0,0.65);
     color: #fff; text-align: center;
     font-size: 14px; line-height: 1.15;
-    overflow-wrap: anywhere; pointer-events: none;
+    pointer-events: none;
     -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
     text-shadow: 0 0.13em #000;
 }
 
 .archivesimple .gameiconname {
-    display: -webkit-box; -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2; overflow: hidden;
+    display: block;
     top: calc(100% + 2px); bottom: auto;
     width: 100%; max-width: none;
     padding: 0; background: none;
     font-size: 14px;
 }
 
-.archivesimple .gameicon.unavailable .gameiconname {
-    -webkit-line-clamp: 1; font-size: 10px;
+.gameiconname > .gametitletext {
+    display: block; position: relative;
+    left: 50%;
+    transform: translateX(-50%) scale(var(--titlescale,1)); transform-origin: center;
 }
+
+.archivesimple .gameicon.unavailable .gameiconname {font-size: 10px}
 
 @media (hover: hover) and (pointer: fine) {
     .gameicon:hover {z-index: 2}

@@ -25,15 +25,18 @@ function searchbranches(query) {
         const terms = [];
         const flags = [];
         const availability = [];
+        const starred = [];
         for (const token of branch.split(/\s+/).filter(Boolean)) {
             const flag = token.match(/^is(teraleak|zeptoapp|unlocked):(true|false)$/);
             const downloads = token.match(/^hasdownloads:(true|false)$/);
+            const recommendation = token.match(/^isstarred:(true|false)$/);
             if (flag) flags.push([flag[1], flag[2] === "true"]);
             else if (downloads) availability.push(downloads[1] === "true");
+            else if (recommendation) starred.push(recommendation[1] === "true");
             else terms.push(token);
         }
-        return {terms, flags, availability};
-    }).filter(branch => branch.terms.length || branch.flags.length || branch.availability.length);
+        return {terms, flags, availability, starred};
+    }).filter(branch => branch.terms.length || branch.flags.length || branch.availability.length || branch.starred.length);
 }
 
 export function searchindex(platforms) {
@@ -62,7 +65,7 @@ export function searchindex(platforms) {
 export function findresults(records, query, showunavailable) {
     const branches = searchbranches(query);
     const matches = (branch, value) => branch.terms.every(term => value.includes(term));
-    const headingmatches = record => branches.some(branch => !branch.flags.length &&
+    const headingmatches = record => branches.some(branch => !branch.flags.length && !branch.starred.length &&
         (!branch.availability.length || !record.versions.length && branch.availability.every(value => !value)) &&
         matches(branch, record.heading));
     const detailmatches = value => branches.some(branch => branch.terms.length && matches(branch, text([value])));
@@ -79,6 +82,7 @@ export function findresults(records, query, showunavailable) {
             const downloads = new Set();
             for (const branch of branches) {
                 if (!branch.availability.every(value => value === downloadable)) continue;
+                if (!branch.starred.every(value => value === item.version.starred)) continue;
                 if (!matches(branch, item.text)) continue;
                 const required = branch.terms.filter(term => !item.common.includes(term));
                 if (!branch.flags.length) {

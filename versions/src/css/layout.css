@@ -162,7 +162,18 @@
     display: grid; grid-template-columns: minmax(0,1fr) auto;
     align-items: start; column-gap: 0.35rem;
     width: fit-content; max-width: 100%;
-    overflow-wrap: anywhere;
+}
+
+.gametitlefit {
+    display: block; min-width: 0;
+    white-space: nowrap;
+    overflow: hidden; overflow: clip;
+    overflow-clip-margin: 2px;
+}
+
+.gametitletext {
+    display: inline-block; width: max-content;
+    transform: scale(var(--titlescale,1)); transform-origin: left center;
 }
 
 .gamename > .sharelink {

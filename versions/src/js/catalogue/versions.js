@@ -2,6 +2,7 @@ import {packagekey, shareheading} from "../links.js";
 import {downloadattribute, downloadidentity, orbitdescription, renderdownloads, secondarydownload} from "./downloads.js";
 import {hasdownload, resolveiconpath, resolveiconsrcset, resolverawiconpath, resolveversionlabel} from "./load.js";
 import {platformbadges, releaseplatform} from "./platforms.js";
+import {fittitle} from "../titlefit.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -80,6 +81,7 @@ export function versionsfor(cache, key) {
             .sort((first, second) => Number(secondarydownload(first)) - Number(secondarydownload(second)));
         return {
             ...version, downloads,
+            starred: downloads.some(download => /(?:^|\s)recommended(?:\s|$)/i.test(download.flags || "")),
             recordonly: !version.downloads?.length,
             unavailable: !hasdownload(downloads),
             order: version.version.replace(/^v/i, "").split(".").map(value => parseInt(value) || 0)
@@ -136,7 +138,7 @@ export function packageheader(game, index, pkg) {
     header.dataset.routepackage = packagekey(game, index);
     const name = document.createElement("div");
     name.className = "gamename";
-    name.textContent = value("name");
+    name.append(fittitle(value("name")));
     name.classList.toggle("unknowntitle", name.textContent === "[unknown title]");
     shareheading(name, game, index);
     header.appendChild(name);
@@ -194,8 +196,7 @@ export function versionpanel(version, legacy, game, index) {
     const srcset = resolveiconsrcset(source, iconpixels(50));
     const badges = platformbadges(release.icons);
     const title = downloadattribute(version.version);
-    const recommended = version.downloads.some(download => /(?:^|\s)recommended(?:\s|$)/i.test(download.flags || ""));
-    const recommendation = recommended ? " (recommended by Cut the Rope Home)" : "";
+    const recommendation = version.starred ? " (recommended by Cut the Rope Home)" : "";
     const label = downloadattribute(release.label);
     const details = orbitdescription(version.details, game.circle);
     panel.innerHTML = `
@@ -204,7 +205,7 @@ export function versionpanel(version, legacy, game, index) {
             <img src="${icon}" srcset="${srcset}" alt="" draggable="false" loading="lazy" decoding="async" width="60" height="60"${historical ? ` data-legacyversion="${version.version}"` : ""}>
             ${badges}
         </a>
-            ${recommended ? '<span class="versionstar" aria-hidden="true"></span>' : ""}
+            ${version.starred ? '<span class="versionstar" aria-hidden="true"></span>' : ""}
             <div class="version" style="--versionlength:${release.label.length || 1}">${label}</div>
         </div>
         <div class="versioninfo">

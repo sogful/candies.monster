@@ -5,7 +5,13 @@ import {setoverlay} from "./overlays.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-const params = ["isteraleak", "iszeptoapp", "isunlocked", "hasdownloads"];
+const params = {
+    isteraleak: "downloads from the TestFlight teraleak",
+    iszeptoapp: "downloads from ZeptoApp",
+    isunlocked: "downloads with content or currency unlocked",
+    hasdownloads: "versions with available download links",
+    isstarred: "versions recommended by Cut the Rope Home"
+};
 
 function parambutton(param, value, label = "") {
     const button = document.createElement("button");
@@ -26,7 +32,7 @@ export function startsearch(options) {
     const help = document.createElement("ul");
     help.className = "archivesearchhelp";
     help.hidden = true;
-    for (const param of params) {
+    for (const [param, description] of Object.entries(params)) {
         const row = document.createElement("li");
         row.append(parambutton(param, "true", param + ": "));
         const separator = document.createElement("span");
@@ -34,7 +40,10 @@ export function startsearch(options) {
         separator.textContent = "/";
         const negative = parambutton(param, "false");
         negative.title = negative.dataset.query;
-        row.append(separator, negative);
+        const note = document.createElement("small");
+        note.className = "searchparamdescription";
+        note.textContent = description;
+        row.append(separator, negative, note);
         help.append(row);
     }
     form.append(help);
@@ -94,7 +103,7 @@ export function startsearch(options) {
         const heading = packageheader(record.game, record.index, record.package);
         const route = gameroute(record.game, record.index);
         const title = heading.querySelector(".gamename");
-        title.firstChild.replaceWith(jump(record.name, route));
+        title.querySelector(".gametitletext").replaceChildren(jump(record.name, route));
         if (!match.description && !heading.querySelector(".descriptionsource")) heading.querySelector(".description")?.remove();
         const versions = document.createElement("div");
         versions.className = "packageversions searchversions";

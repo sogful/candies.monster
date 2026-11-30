@@ -13,6 +13,7 @@ import {startsettings} from "./settings.js";
 import {startinfo} from "./info.js";
 import {startarrows} from "./arrows.js";
 import {startroom} from "./room.js";
+import {fittitle} from "./titlefit.js";
 import "/assets/static/js/images/favicon.js";
 import "./quality.js";
 
@@ -182,10 +183,9 @@ function mountplatform(platform) {
                 updateicon(image, parseFloat(icon.style.width));
             });
             image.dataset.source = game.cover;
-            const name = document.createElement("span");
-            name.className = "gameiconname";
+            const name = fittitle(image.alt);
+            name.classList.add("gameiconname");
             name.setAttribute("aria-hidden", "true");
-            name.textContent = image.alt;
             icon.append(image, name);
             if (game.platformicons?.length) icon.insertAdjacentHTML("beforeend", platformbadges(game.platformicons));
             elements.set(icon, game);
