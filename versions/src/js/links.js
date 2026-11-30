@@ -13,10 +13,50 @@ function basekey(game) {
 }
 
 export function preparekeys(games) {
-    for (const game of games) {
+    const bases = counts(games.map(basekey));
+    const keys = games.map(game => {
         const key = basekey(game);
-        game.routekey ||= games.filter(other => basekey(other) === key).length > 1 ? `${key}~${values(game.name)[0]}` : key;
-    }
+        return game.routekey ||= bases.get(key) > 1 ? `${key}~${values(game.name)[0]}` : key;
+    });
+    const packages = games.map(game => values(game.package).map((_, index) => packagekey(game, index)));
+    const legacy = games.map(game => [...values(game.package), ...(game.packagelegacyroutes || [])]);
+    const reserved = new Set([...keys, ...packages.flat(), ...legacy.flat(), ...games.map(game => game.legacyroute)]);
+    const gamekeys = compactkeys(keys, reserved);
+    games.forEach((game, index) => {
+        game.linkkey = gamekeys[index];
+        game.linkpackages = compactkeys(packages[index], new Set([...packages[index], ...legacy[index]]));
+    });
+}
+
+function counts(keys) {
+    const totals = new Map();
+    for (const key of keys) totals.set(key, (totals.get(key) || 0) + 1);
+    return totals;
+}
+
+function shortkey(key) {
+    const split = key.indexOf("~");
+    if (split < 0 || key.length - split < 12) return key;
+    let hash = 2166136261;
+    for (let index = split + 1; index < key.length; index++) hash = Math.imul(hash ^ key.charCodeAt(index), 16777619);
+    return `${key.slice(0, split)}~_${(hash >>> 0).toString(36)}`;
+}
+
+function compactkeys(keys, reserved) {
+    const aliases = keys.map(shortkey);
+    const totals = counts(aliases);
+    return keys.map((key, index) => {
+        const alias = aliases[index];
+        return reserved.has(alias) || totals.get(alias) > 1 ? key : alias;
+    });
+}
+
+export function expandroute(route, games) {
+    if (!route.game) return route;
+    const game = games.find(game => game.linkkey === route.game || game.routekey === route.game);
+    if (!game) return route;
+    const index = game.linkpackages.indexOf(route.package);
+    return {...route, game: game.routekey, package: index < 0 ? route.package : packagekey(game, index)};
 }
 
 function packagevariant(description) {
@@ -43,8 +83,8 @@ export function gameroute(game, index = 0, version = "") {
     return {
         platform: game.platform,
         layer: game.layer,
-        game: game.routekey || basekey(game),
-        package: index ? packagekey(game, index) : "",
+        game: game.linkkey || game.routekey || basekey(game),
+        package: index ? game.linkpackages?.[index] || packagekey(game, index) : "",
         version,
         info: false
     };

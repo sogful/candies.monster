@@ -6,7 +6,7 @@ import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
 import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
-import {preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
+import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
 import {startsettings} from "./settings.js";
@@ -618,6 +618,7 @@ async function restoreview(route) {
             await search.restore(route.search);
             return;
         }
+        route = expandroute(route, platform.games || []);
         let game = platform.games?.find(item => item.routekey === route.game);
         if (!game && route.game && !route.package) {
             const migrated = platform.games?.find(item => item.packagelegacyroutes?.includes(route.game));
