@@ -137,7 +137,7 @@
         --headingtop: 78px; --headingsize: 28px;
         padding: 114px 12px 44px;
     }
-    .gameopen .archivelabels {visibility: hidden}
+    .gameopen .archivelabels, .searchopen .archivelabels {display: none}
 }
 
 .archiveviewport.archivemap {cursor: grab !important}
