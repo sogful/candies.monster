@@ -1,6 +1,6 @@
 import {parsegamescsv, hasdownload, resolveiconpath} from "./catalogue/load.js";
 import {loadcataloguedata} from "./catalogue/data.js";
-import {isdownloadbuttonvisible, loadversions, versionsfor} from "./catalogue/versions.js";
+import {isdownloadbuttonvisible, loadversions} from "./catalogue/versions.js";
 import {gameplatformicons, platformbadges} from "./catalogue/platforms.js";
 import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
@@ -167,7 +167,7 @@ function mountplatform(platform) {
             icon.dataset.gameid = Array.isArray(key) ? key[0] : key;
             icon.dataset.circle = game.circle;
             const image = document.createElement("img");
-            image.loading = "lazy";
+            image.loading = index === 0 ? "eager" : "lazy";
             image.decoding = "async";
             image.fetchPriority = index === 0 ? "high" : "low";
             image.draggable = false;
@@ -175,6 +175,7 @@ function mountplatform(platform) {
             image.alt = Array.isArray(game.name) ? game.name[0] : game.name;
             image.addEventListener("load", () => icon.classList.remove("iconpending"), {once: true});
             image.addEventListener("error", () => {
+                if (!image.hasAttribute("src")) return;
                 if (image.dataset.source === "unknown/default") {
                     icon.classList.remove("iconpending");
                     return;
@@ -232,7 +233,7 @@ function fetchplatform(platform) {
     }
     if (platform.inview || platform === activeplatform) platformstatus(platform);
     platform.promise = (async () => {
-        const [response] = await Promise.all([fetch(platform.url), loadcataloguedata()]);
+        const response = await fetch(platform.url);
         if (!response.ok) throw new Error(`${platform.url}: HTTP ${response.status}`);
         platform.text = await response.text();
         platform.error = null;
@@ -256,20 +257,26 @@ function fetchplatform(platform) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+function slowconnection() {
+    const connection = navigator.connection;
+    return connection && (connection.saveData || connection.effectiveType === "2g" ||
+        connection.effectiveType === "slow-2g" || (connection.downlink > 0 && connection.downlink <= 0.7));
+}
+
 function updateicon(image, size) {
     let pixels = size * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
     if (settings.layout === "simple") {
         const minimum = image.parentElement.classList.contains("unavailable") ? 128 : 256;
         pixels = Math.max(minimum, pixels * 1.7);
     }
-    const source = resolveiconpath(image.dataset.source, pixels);
+    const source = resolveiconpath(image.dataset.source, slowconnection() && camera.scale <= 2 ? Math.min(128, pixels) : pixels);
     if (image.getAttribute("src") === source) return;
     image.src = source;
 }
 
 function updatevisibleicons() {
     for (const platform of platforms) {
-        if (!platform.inview) continue;
+        if (settings.layout === "map" ? !platform.inview : platform !== activeplatform) continue;
         for (const node of platform.nodes || []) {
             if (!node.hidden) updateicon(node.querySelector("img"), parseFloat(node.style.width));
         }
@@ -405,8 +412,15 @@ function panelcenter({left, right, top, bottom}) {
 }
 
 function activateplatform(platform, focus = false, animate = false) {
+    const previous = activeplatform;
     activeplatform = platform;
     const paged = settings.layout !== "map";
+    if (paged && previous !== platform && slowconnection()) {
+        for (const node of previous.nodes || []) {
+            const image = node.querySelector("img");
+            if (!image.complete) image.removeAttribute("src");
+        }
+    }
     for (const item of platforms) item.screen.inert = paged && item !== platform;
     showarrows(platform, paged);
     if (focus) {
@@ -416,6 +430,12 @@ function activateplatform(platform, focus = false, animate = false) {
         const center = panelcenter(bounds);
         positions.set(platform, bounds);
         camera.focus(center.x, center.y, settings.layout === "default" ? platform.circle : undefined);
+    }
+    if (paged && previous !== platform) {
+        for (const node of platform.nodes || []) {
+            const image = node.querySelector("img");
+            if (!node.hidden && !image.hasAttribute("src")) updateicon(image, parseFloat(node.style.width));
+        }
     }
     void fetchplatform(platform);
 }
@@ -631,7 +651,7 @@ async function restoreview(route) {
         if (route.game && !route.package && (route.version || !game)) {
             const matches = (platform.games || []).filter(item => item.legacyroute === route.game);
             const migrated = route.version ? matches.find(item => [item.verkey].flat().some(key =>
-                versionsfor(platform.cache, key).some(version => version.version === route.version))) :
+                platform.cache.get(key)?.some(version => version.version === route.version))) :
                 matches.length === 1 ? matches[0] : undefined;
             if (migrated) {
                 game = migrated;
@@ -646,7 +666,7 @@ async function restoreview(route) {
                 const keys = [candidate.verkey].flat();
                 const index = [candidate.package].flat().findIndex((pkg, index) =>
                     (pkg === requestedpackage || packagekey(candidate, index) === requestedpackage) &&
-                    versionsfor(platform.cache, keys[index]).some(version => version.version === route.version));
+                    platform.cache.get(keys[index])?.some(version => version.version === route.version));
                 if (index < 0) continue;
                 game = candidate;
                 route = {...route, game: game.routekey, package: packagekey(game, index)};
@@ -684,7 +704,7 @@ search = startsearch({
     selected: () => activeplatform.name,
     select: name => activateplatform(getplatform(activeplatform.layer, name), true),
     ready: async () => {
-        await Promise.all(platforms.map(fetchplatform));
+        await Promise.all([...platforms.map(fetchplatform), loadcataloguedata()]);
         platforms.forEach(prepareplatform);
         if (!platforms.some(platform => platform.games)) throw activeplatform.error;
         return platforms;

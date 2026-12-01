@@ -3,6 +3,7 @@ import {downloadattribute, downloadidentity, orbitdescription, renderdownloads, 
 import {hasdownload, resolveiconpath, resolveiconsrcset, resolverawiconpath, resolveversionlabel} from "./load.js";
 import {platformbadges, releaseplatform} from "./platforms.js";
 import {fittitle} from "../titlefit.js";
+import {loadcataloguedata} from "./data.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -251,6 +252,8 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
     const view = {game, cache, showunavailable, complete: false};
     lastview = view;
     try {
+        await loadcataloguedata();
+        if (!iscurrent(loadid)) return;
         const packagelist = Array.isArray(packages) ? packages : [packages];
         const sections = packagelist.map((pkg, index) => {
             const key = Array.isArray(game.verkey) ? game.verkey[index] ?? pkg : index === 0 ? game.verkey ?? pkg : pkg;
