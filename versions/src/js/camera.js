@@ -9,6 +9,7 @@ export function startcamera(viewport, onview, blocked) {
     let y = 0;
     let scale = 1;
     let surface;
+    let bounds;
     let centerx = 0;
     let centery = 0;
     let frame = 0;
@@ -26,13 +27,24 @@ export function startcamera(viewport, onview, blocked) {
         worldheight = canvas.offsetHeight;
         if (surface) {
             const {width, height} = viewportbounds;
-            surface.style.transformOrigin = `${width / 2 - surface.offsetLeft}px ${height / 2 - surface.offsetTop}px`;
+            const left = centerx - width / 2 + surface.offsetLeft;
+            const top = centery - height / 2 + surface.offsetTop - surface.parentElement.scrollTop;
+            surface.style.transformOrigin = `${centerx - left}px ${centery - top}px`;
+            bounds = {left: centerx, right: centerx, top: centery, bottom: centery};
+            for (const icon of surface.querySelectorAll(".gameicon:not([hidden])")) {
+                const x = left + icon.offsetLeft;
+                const y = top + icon.offsetTop;
+                bounds.left = Math.min(bounds.left, x);
+                bounds.right = Math.max(bounds.right, x + icon.offsetWidth);
+                bounds.top = Math.min(bounds.top, y);
+                bounds.bottom = Math.max(bounds.bottom, y + icon.offsetHeight);
+            }
         }
     }
     measure();
 
     const minimum = () => Math.max(viewportbounds.width / worldwidth, viewportbounds.height / worldheight);
-    const zoomscale = value => surface ? clamp(value, 1e-6, 1e6) : clamp(value, minimum(), limit);
+    const zoomscale = value => surface ? clamp(value, 0.125, 16) : clamp(value, minimum(), limit);
     const fit = (value, span, size) => span >= size ? size / 2 : clamp(value, span / 2, size - span / 2);
 
     function paint() {
@@ -51,8 +63,10 @@ export function startcamera(viewport, onview, blocked) {
 
     function move(nextx, nexty, nextscale, user = false) {
         scale = zoomscale(nextscale);
-        x = surface ? nextx : fit(nextx, viewportbounds.width / scale, worldwidth);
-        y = surface ? nexty : fit(nexty, viewportbounds.height / scale, worldheight);
+        const width = viewportbounds.width / scale;
+        const height = viewportbounds.height / scale;
+        x = surface ? clamp(nextx, bounds.left - width, bounds.right + width) : fit(nextx, width, worldwidth);
+        y = surface ? clamp(nexty, bounds.top - height, bounds.bottom + height) : fit(nexty, height, worldheight);
         moved ||= user;
         if (!frame) frame = requestAnimationFrame(paint);
     }
