@@ -85,8 +85,9 @@ export const orbits = [
 const primaryorbit = ["primary", ""];
 const puddingorbit = ["pudding", "pudding monsters", 120];
 const miscorbit = ["misc", "misc"];
-export const fangameorbits = [primaryorbit, puddingorbit, miscorbit, regionalorbit];
-const widefangameorbits = [puddingorbit, primaryorbit, miscorbit, regionalorbit];
+const portsorbit = ["ports", "ports"];
+export const fangameorbits = [primaryorbit, portsorbit, puddingorbit, miscorbit, regionalorbit];
+const widefangameorbits = [puddingorbit, primaryorbit, portsorbit, miscorbit, regionalorbit];
 const labelheight = 20;
 const labelwidth = 72;
 
