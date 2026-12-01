@@ -195,6 +195,7 @@
 .archivepaged {
     touch-action: pan-y;
 }
+.archivedefault {touch-action: none}
 
 .archivepaged .gamescreen {
     height: var(--cellheight); min-height: 0;

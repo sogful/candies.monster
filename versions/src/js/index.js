@@ -34,7 +34,7 @@ const info = startinfo((open, write) => {
 const roomdialog = document.querySelector(".secretroom");
 const settings = startsettings(applysettings);
 applysettingclasses();
-const camera = startcamera(viewport, updateview, () => settings.layout !== "map" || blocked());
+const camera = startcamera(viewport, updateview, () => settings.layout === "simple" || blocked());
 const showarrows = startarrows(viewport, platforms, platform => {
     activateplatform(platform, true, true);
     links.write({platform: platform.name, layer: platform.layer});
@@ -415,7 +415,7 @@ function activateplatform(platform, focus = false, animate = false) {
         const bounds = measurepanel(platform);
         const center = panelcenter(bounds);
         positions.set(platform, bounds);
-        camera.focus(center.x, center.y);
+        camera.focus(center.x, center.y, settings.layout === "default" ? platform.circle : undefined);
     }
     void fetchplatform(platform);
 }
@@ -480,9 +480,9 @@ function updateview(view, user) {
             updatevisibleicons();
         }, 200);
     }
-    const raster = iconstimer ? 2 ** (Math.ceil(Math.log2(view.scale) * 4) / 4) : view.scale;
+    const raster = Math.min(8, iconstimer ? 2 ** (Math.ceil(Math.log2(view.scale) * 4) / 4) : view.scale);
     visible.forEach(slot => positionlabels(slot, view, raster));
-    if (!user || blocked()) return;
+    if (!user || settings.layout !== "map" || blocked()) return;
     const centered = visible.find(slot => slot.centered)?.platform;
     if (centered && centered !== activeplatform) {
         activateplatform(centered);
@@ -698,6 +698,7 @@ search = startsearch({
     open: async route => {links.write(route); await restoreview(route)}
 });
 function applysettingclasses() {
+    viewport.classList.toggle("archivedefault", settings.layout === "default");
     viewport.classList.toggle("archivemap", settings.layout === "map");
     viewport.classList.toggle("archivepaged", settings.layout !== "map");
     viewport.classList.toggle("archivesimple", settings.layout === "simple");

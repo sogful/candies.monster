@@ -42,7 +42,8 @@ export function startarrows(viewport, platforms, select, blocked, openroom) {
 
     viewport.addEventListener("pointerdown", event => {
         ignoreclickuntil = 0;
-        if (nav.hidden || blocked() || !event.isPrimary || event.button !== 0 || event.target.closest("a,button")) return;
+        if (nav.hidden || blocked() || viewport.classList.contains("archivedefault") || !event.isPrimary ||
+            event.button !== 0 || event.target.closest("a,button")) return;
         swipe = {id: event.pointerId, x: event.clientX, y: event.clientY};
     });
     viewport.addEventListener("pointerup", event => {

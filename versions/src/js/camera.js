@@ -8,6 +8,9 @@ export function startcamera(viewport, onview, blocked) {
     let x = 0;
     let y = 0;
     let scale = 1;
+    let surface;
+    let centerx = 0;
+    let centery = 0;
     let frame = 0;
     let gesture = false;
     let moved = false;
@@ -21,33 +24,42 @@ export function startcamera(viewport, onview, blocked) {
         viewportbounds = viewport.getBoundingClientRect();
         worldwidth = canvas.offsetWidth;
         worldheight = canvas.offsetHeight;
+        if (surface) {
+            const {width, height} = viewportbounds;
+            surface.style.transformOrigin = `${width / 2 - surface.offsetLeft}px ${height / 2 - surface.offsetTop}px`;
+        }
     }
     measure();
 
     const minimum = () => Math.max(viewportbounds.width / worldwidth, viewportbounds.height / worldheight);
+    const zoomscale = value => surface ? clamp(value, 1e-6, 1e6) : clamp(value, minimum(), limit);
     const fit = (value, span, size) => span >= size ? size / 2 : clamp(value, span / 2, size - span / 2);
 
     function paint() {
         frame = 0;
         const {width, height} = viewportbounds;
-        canvas.style.transform = "translate3d(" + (width / 2 - x * scale) + "px,"
-            + (height / 2 - y * scale) + "px,0) scale(" + scale + ")";
+        const canvasscale = surface ? 1 : scale;
+        canvas.style.transform = "translate3d(" + (width / 2 - (surface ? centerx : x * scale)) + "px,"
+            + (height / 2 - (surface ? centery : y * scale)) + "px,0) scale(" + canvasscale + ")";
+        if (surface) {
+            surface.style.transform = `translate3d(${(centerx - x) * scale}px,${(centery - y) * scale}px,0) scale(${scale})`;
+        }
         const changed = moved;
         moved = false;
         onview({x, y, scale, width, height}, changed);
     }
 
     function move(nextx, nexty, nextscale, user = false) {
-        scale = clamp(nextscale, minimum(), limit);
-        x = fit(nextx, viewportbounds.width / scale, worldwidth);
-        y = fit(nexty, viewportbounds.height / scale, worldheight);
+        scale = zoomscale(nextscale);
+        x = surface ? nextx : fit(nextx, viewportbounds.width / scale, worldwidth);
+        y = surface ? nexty : fit(nexty, viewportbounds.height / scale, worldheight);
         moved ||= user;
         if (!frame) frame = requestAnimationFrame(paint);
     }
 
     function zoom(nextscale, fromx = 0, fromy = 0, tox = fromx, toy = fromy) {
-        const target = clamp(nextscale, minimum(), limit);
-        if (target !== scale) dismisshint();
+        const target = zoomscale(nextscale);
+        if (target !== scale && !surface) dismisshint();
         move(x + fromx / scale - tox / target, y + fromy / scale - toy / target, target, true);
     }
 
@@ -66,7 +78,7 @@ export function startcamera(viewport, onview, blocked) {
         const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportbounds.height : 1;
         const dx = event.deltaX * unit;
         const dy = event.deltaY * unit;
-        if (event.ctrlKey || event.metaKey) {
+        if (surface || event.ctrlKey || event.metaKey) {
             zoom(scale * Math.exp(-dy * 0.002), ...relative(event.clientX, event.clientY));
         } else {
             move(x + (event.shiftKey && !dx ? dy : dx) / scale,
@@ -104,7 +116,7 @@ export function startcamera(viewport, onview, blocked) {
             if (distance(next, pointer.start) < 6) return;
             capture();
         }
-        dismisshint();
+        if (!surface) dismisshint();
         if (pointers.size === 2) {
             const other = [...pointers.values()].find(item => item !== pointer).last;
             const ratio = distance(next, other) / Math.max(1, distance(previous, other));
@@ -135,6 +147,7 @@ export function startcamera(viewport, onview, blocked) {
         if (blocked() || event.altKey || event.ctrlKey || event.metaKey) return;
         const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
         const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+        if (surface && (dx || dy)) return;
         if (dx || dy) move(x + dx * viewportbounds.width * 0.35 / scale,
             y + dy * viewportbounds.height * 0.35 / scale, scale, true);
         else if (["+", "=", "-", "0"].includes(event.key)) {
@@ -144,12 +157,21 @@ export function startcamera(viewport, onview, blocked) {
     });
 
     return {
-        focus(left, top) {
+        focus(left, top, nextsurface) {
+            if (surface && surface !== nextsurface) {
+                surface.style.removeProperty("transform");
+                surface.style.removeProperty("transform-origin");
+            }
+            surface = nextsurface;
+            centerx = left;
+            centery = top;
             measure();
             move(left, top, 1);
         },
         reflow(dx = 0, dy = 0) {
             measure();
+            centerx += dx;
+            centery += dy;
             move(x + dx, y + dy, scale);
         },
         get scale() {return scale}
