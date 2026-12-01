@@ -960,6 +960,7 @@ Cut the Rope,com.zeptolab.timetravel,ctrtt/classic,time travel,10,/assets/images
 ,v1.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.0.3,,https://apps.apple.com/cn/app/id1604347014,,,,store,app store,bug fixes and gameplay improvements,,,,,,,,,,,,,,,,,,,,,
 + 割绳子玩穿越,com.yodo1.cuttheropetimetravel,ctrtt/iosyodo,"chinese edition (yodo1), app store id 636369522",2,route=cut-the-rope-time-travel-yodo1-ios,evidence=https://appstor.io/app/app-636369522,,,,,,,,,,,,,,,,,,,,,,,,
+,v1.3.0,ctrtt/iosyodo,https://web.archive.org/web/20150321163503/https://itunes.apple.com/cn/app/ge-sheng-zi-wan-chuan-yue/id636369522?mt=8,,,,evidence,app store listing,,,,,,,,,,,,,,,,,,,,,,
 ,v1.4.3,ctrtt/iosyodo,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 + 割绳子玩穿越HD,com.yodo1.cuttheropetimetravelhd,ctrtt/iosyodohd,"chinese edition (yodo1), app store id 638720389",2,route=cut-the-rope-time-travel-yodo1-hd-ios,evidence=https://appstor.io/app/app-hd-5wl4a7,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.4.5,ctrtt/iosyodohd,,,,,,,,,,,,,,,,,,,,,,,,,,,,
