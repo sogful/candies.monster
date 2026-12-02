@@ -116,6 +116,10 @@ export function readhash(hash = location.hash) {
         const moved = selected === "zeptolab" && platform === "android" && key === "com.zeptolab.sweetharvest";
         const holiday = selected === "omnom" && platform === "other" && key === "cut-the-rope-holiday-gift";
         const version = parameters.get("version") || "";
+        if (selected === "omnom" && platform === "other" && ["cut-the-rope", "cut-the-rope-web"].includes(key) &&
+            version === "Web 1.3.23 (Famobi)") {
+            return {platform, layer: "fangames", game: "cut-the-rope-famobi-mod", version: "Web (Famobi Mod)", moved: true};
+        }
         const gamehouse = platform === "other" && key === "cut-the-rope" && version === "Windows (2012)";
         return {platform: platformname(platform), layer: moved ? "omnom" : holiday ? "fangames" : selected, moved: moved || gamehouse || holiday,
             game: key, package: parameters.get("package") || "", version: gamehouse ? "Windows GameHouse 1.0.0.24" : version,

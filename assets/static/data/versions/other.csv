@@ -85,7 +85,6 @@ Cut the Rope (Web),,ctr/browser,,8,route=cut-the-rope-web,legacyroute=cut-the-ro
 ,Web (WASM) build 5,,https://ctrhome.github.io/play/wasm/cut-the-rope/,,,,play,play,,,,,,,,,,,,,,,,,,,,,,,
 ,,,https://yell0wsuit.page/assets/games/CutTheRope/index.html,,,,play,play,mirror,,,,,,,,,,,,,,,,,,,,,,
 ,Web,ctr/famobi,https://play.famobi.com/cut-the-rope,,,,play,play,famobi,,,,,,,,,,,,,,,,,,,,,
-,Web 1.3.23 (Famobi),,https://ctrhome.github.io/games/cut-the-rope/play/famobi/,,,,play,play,famobi build,,,,,,,,,,,,,,,,,,,,,
 ,Web,,https://gamesnacks.com/games/1cq84l302hpdg,,,,play,play,gamesnacks,,,,,,,,,,,,,,,,,,,,,
 Cut the Rope (LG NetCast),,ctr/netcast,,4,route=cut-the-rope-lg-netcast,legacyroute=cut-the-rope,system=LG NetCast,,,,,,,,,,,,,,,,,,,,,,,
 ,LG NetCast Lite,ctr/netcast,https://archive.org/download/cut-the-rope-netcast/Cut%20The%20Rope%20NetCast.zip,,,69.6mb,archive,,requires magic remote,,,,,,,,,,,,,,,,,,,,,
