@@ -1,7 +1,7 @@
 export const layers = [
     {name: "zeptolab", label: "Zeptolab"},
     {name: "omnom", label: "Om Nom"},
-    {name: "fangames", label: "Fangames"}
+    {name: "fangames", label: "Fan Projects"}
 ];
 
 export const platformlabels = {other: "Other", android: "Android", ios: "iOS"};
