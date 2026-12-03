@@ -65,6 +65,9 @@
     "fallback": "other.webp",
     "mirrors": [
         {"prefix": "https://cdn.candies.monster/apks/", "contains": "/4pda/", "button": "4pda.webp"},
+        {"prefix": "https://mega.nz/file/mdi1giab#", "contains": "", "button": "4pda.webp"},
+        {"prefix": "https://mega.nz/file/2bweyltl#", "contains": "", "button": "4pda.webp"},
+        {"prefix": "https://pixeldrain.com/u/63xolb6h", "contains": "", "button": "4pda.webp"},
         {"prefix": "https://github.com/ctrhome/", "contains": "", "button": "ctrhome.webp"},
         {"prefix": "https://github.com/theawesomeblue/ctrfiles/", "contains": "", "button": "ctrhome.webp"},
         {"prefix": "https://raw.githubusercontent.com/ctrhome/", "contains": "", "button": "ctrhome.webp"},
