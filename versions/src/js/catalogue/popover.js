@@ -180,11 +180,29 @@ document.addEventListener("focusout", event => {
 });
 
 document.addEventListener("pointerdown", event => {
-    if (popup?.hidden === false && !popup.contains(event.target) && !trigger?.contains(event.target)) {
+    if (popup?.hidden !== false) return;
+    const target = event.pointerType === "touch" ? document.elementFromPoint(event.clientX, event.clientY) : event.target;
+    if (!popup.contains(target) && !trigger?.contains(target)) {
         lasttap = null;
         closepopup();
     }
 });
+
+document.addEventListener("touchend", event => {
+    if (!event.cancelable || event.touches.length || event.changedTouches.length !== 1) return;
+    const adjusted = downloadbutton(event.target);
+    if (!adjusted) return;
+    const {clientX, clientY} = event.changedTouches[0];
+    const button = downloadbutton(document.elementFromPoint(clientX, clientY));
+    if (button === adjusted) return;
+    event.preventDefault();
+    if (!button) return;
+    const click = window.PointerEvent || MouseEvent;
+    button.dispatchEvent(new click("click", {
+        bubbles: true, cancelable: true, detail: 1,
+        pointerType: "touch", clientX, clientY
+    }));
+}, {capture: true, passive: false});
 
 document.addEventListener("click", event => {
     const button = downloadbutton(event.target);
