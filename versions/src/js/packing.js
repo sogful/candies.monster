@@ -160,6 +160,7 @@ function orbitclusters(groups, order, width, boost, density) {
 
 function orbitposition(cluster, placed, bounds, width, height, angle, constrained) {
     const {width: span, height: depth} = cluster;
+    const ovalwidth = height * Math.max(0.76, Math.min(1.48, width / height));
     const directionx = Math.cos(angle);
     const directiony = Math.sin(angle);
     const xs = new Set([-span / 2, (bounds.left + bounds.right - span) / 2]);
@@ -175,7 +176,9 @@ function orbitposition(cluster, placed, bounds, width, height, angle, constraine
     let best;
     for (const left of xs) {
         const right = left + span;
-        const xspan = Math.max(bounds.right, right) - Math.min(bounds.left, left);
+        const leftedge = Math.min(bounds.left, left);
+        const xspan = Math.max(bounds.right, right) - leftedge;
+        const centerx = leftedge + xspan / 2;
         if (constrained && xspan > width + 0.001) continue;
         for (const top of ys) {
             const bottom = top + depth;
@@ -184,17 +187,33 @@ function orbitposition(cluster, placed, bounds, width, height, angle, constraine
                 bottom + orbitgap > item.top + 0.001)) continue;
             const x = (left + span / 2) / width;
             const y = (top + depth / 2) / height;
-            const yspan = Math.max(bounds.bottom, bottom) - Math.min(bounds.top, top);
+            const topedge = Math.min(bounds.top, top);
+            const yspan = Math.max(bounds.bottom, bottom) - topedge;
+            const centery = topedge + yspan / 2;
+            const oval = ovalextent(placed, centerx, centery, ovalwidth, height,
+                {left, top, width: span, height: depth});
             const relativewidth = xspan / width;
             const relativeheight = yspan / height;
             const extent = Math.max(relativewidth, relativeheight);
             const alignment = (x * directionx + y * directiony) / Math.max(0.001, Math.hypot(x, y));
             const stagger = Math.min(1, Math.min(Math.abs(x * width), Math.abs(y * height)) / 48);
-            const score = extent * (1.24 - 0.14 * alignment - 0.16 * stagger) + 0.16 * (relativewidth + relativeheight);
+            const score = extent * (1 - 0.12 * alignment - 0.12 * stagger) +
+                0.8 * oval + 0.12 * (relativewidth + relativeheight);
             if (!best || score < best.score) best = {left, top, score};
         }
     }
     return best;
+}
+
+function ovalextent(placed, centerx, centery, width, height, candidate) {
+    function corner({left, top, width: span, height: depth}) {
+        const x = (Math.abs(left + span / 2 - centerx) + span / 2) / width;
+        const y = (Math.abs(top + depth / 2 - centery) + depth / 2) / height;
+        return x * x + y * y;
+    }
+    let radius = corner(candidate);
+    for (const item of placed) radius = Math.max(radius, corner(item));
+    return Math.sqrt(radius);
 }
 
 function packlayout(clusters, count, width, height, seed, constrained) {
