@@ -27,15 +27,40 @@ function placeicon(placed, ordered, size, width, stretch, gap) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+function seedrows(sizes) {
+    const ranked = sizes.slice(0, 4).map((size, index) => ({size, index}))
+        .sort((first, second) => second.size - first.size);
+    return [[ranked[0], ranked[3]], [ranked[2], ranked[1]]];
+}
+
+function seedwidth(sizes) {
+    return Math.max(...seedrows(sizes).map(([first, second]) => first.size + second.size));
+}
+
+function seedicons(sizes, width, gap) {
+    const rows = seedrows(sizes);
+    const spans = rows.map(([first, second]) => first.size + second.size + gap);
+    if (Math.max(...spans) > width) return [];
+    const positions = [];
+    rows.forEach(([first, second], index) => {
+        const span = spans[index];
+        const depth = Math.max(first.size, second.size);
+        const centery = (depth + gap) / 2 * (index === 0 ? -1 : 1);
+        positions[first.index] = {left: -span / 2, top: centery - first.size / 2, size: first.size};
+        positions[second.index] = {left: span / 2 - second.size, top: centery - second.size / 2, size: second.size};
+    });
+    return positions;
+}
+
 function packicons(sizes, width, height, gap) {
     const area = sizes.reduce((total, size) => total + (size + gap) ** 2, 0);
     const diameter = Math.sqrt(area * 4 / (Math.PI * 0.85));
     const ellipsewidth = Math.min(width, diameter);
     const ellipseheight = Math.min(height, diameter ** 2 / ellipsewidth);
     const stretch = ellipseheight / ellipsewidth;
-    const positions = [];
-    const ordered = [];
-    for (const size of sizes) {
+    const positions = sizes.length > 3 ? seedicons(sizes, width, gap) : [];
+    const ordered = positions.slice().sort((first, second) => first.left - second.left);
+    for (const size of sizes.slice(positions.length)) {
         const position = placeicon(positions, ordered, size, width, stretch, gap);
         positions.push(position);
         let index = ordered.findIndex(other => other.left > position.left);
@@ -65,7 +90,8 @@ export function packcircle(games, width, height = Infinity, factor = 1) {
     const gap = Math.min(4 * factor, Math.sqrt(width * height / (games.length * 4)));
     const sizes = games.map(game => iconsize(game) * factor);
     const area = sizes.reduce((total, size) => total + (size + gap) ** 2, 0);
-    const scale = Math.min(1, width / Math.max(...sizes), Math.sqrt(width * height * Math.PI * 0.85 / (4 * area)));
+    const widest = sizes.length > 3 ? seedwidth(sizes) : Math.max(...sizes);
+    const scale = Math.min(1, (sizes.length > 3 && width > gap ? width - gap : width) / widest, Math.sqrt(width * height * Math.PI * 0.85 / (4 * area)));
     const packed = packicons(sizes.map(size => size * scale), width, height, gap);
     if (packed.height <= height) return packed;
     const fit = height / packed.height;
@@ -117,7 +143,8 @@ function orbitclusters(groups, order, width, boost, density) {
         const gap = Math.min(4, 4 * density);
         const area = sizes.reduce((sum, size) => sum + (size + gap) ** 2, 0);
         const labelspan = label ? Math.min(width, headingwidth) : 0;
-        const wrap = Math.min(width, Math.max(labelspan, Math.max(...sizes), Math.sqrt(area * 1.25)));
+        const iconspan = sizes.length > 3 ? seedwidth(sizes) + gap : Math.max(...sizes);
+        const wrap = Math.min(width, Math.max(labelspan, iconspan, Math.sqrt(area * 1.25)));
         const packed = packicons(sizes, wrap, Infinity, gap);
         const bounds = orbitbounds(packed.positions);
         const iconwidth = bounds.right - bounds.left;
