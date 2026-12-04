@@ -112,11 +112,12 @@ const primaryorbit = ["primary", ""];
 const puddingorbit = ["pudding", "pudding monsters", 120];
 const otherorbit = ["other", "other"];
 const portsorbit = ["ports", "ports"];
+const discordorbit = ["discord", "discord ports", 106];
 const toolsorbit = ["tools", "tools"];
 const protoplayorbit = ["protoplay", "protoplay", 84];
 const enhancementorbit = ["enhancement", "enhancement", 99];
 export const fangameorbits = [
-    primaryorbit, enhancementorbit, protoplayorbit, portsorbit, toolsorbit, puddingorbit, otherorbit, regionalorbit
+    primaryorbit, enhancementorbit, protoplayorbit, portsorbit, discordorbit, toolsorbit, puddingorbit, otherorbit, regionalorbit
 ];
 const labelheight = 20;
 const labelwidth = 72;
@@ -138,7 +139,8 @@ function orbitclusters(groups, order, width, boost, density) {
     for (const [key, label, headingwidth = labelwidth] of order) {
         const items = groups.get(key);
         if (!items.length) continue;
-        const factor = (label ? 0.72 : 1) * boost * density;
+        const scale = key === "discord" ? 0.58 : label ? 0.72 : 1;
+        const factor = scale * boost * density;
         const sizes = items.map(({game}) => game.available === false ? minimum : Math.max(minimum, iconsize(game) * factor));
         const gap = Math.min(4, 4 * density);
         const area = sizes.reduce((sum, size) => sum + (size + gap) ** 2, 0);
@@ -154,11 +156,18 @@ function orbitclusters(groups, order, width, boost, density) {
             width: Math.max(iconwidth, labelspan), height: bounds.bottom - bounds.top + labelspace
         });
     }
-    return clusters.sort((first, second) => Number(second.key === "primary") - Number(first.key === "primary") ||
+    clusters.sort((first, second) => Number(second.key === "primary") - Number(first.key === "primary") ||
         second.width * second.height - first.width * first.height);
+    const ports = clusters.find(cluster => cluster.key === "ports");
+    const discord = clusters.find(cluster => cluster.key === "discord");
+    if (!ports || !discord) return clusters;
+    const remaining = clusters.filter(cluster => cluster !== ports && cluster !== discord);
+    remaining.splice(clusters[0] === ports ? 0 : 1, 0, ports, discord);
+    return remaining;
 }
 
 function orbitposition(cluster, placed, bounds, width, height, angle, constrained) {
+    const neighbor = cluster.key === "discord" ? placed.find(({key}) => key === "ports") : null;
     const {width: span, height: depth} = cluster;
     const ovalwidth = height * Math.max(0.76, Math.min(1.48, width / height));
     const directionx = Math.cos(angle);
@@ -197,8 +206,12 @@ function orbitposition(cluster, placed, bounds, width, height, angle, constraine
             const extent = Math.max(relativewidth, relativeheight);
             const alignment = (x * directionx + y * directiony) / Math.max(0.001, Math.hypot(x, y));
             const stagger = Math.min(1, Math.min(Math.abs(x * width), Math.abs(y * height)) / 48);
+            const separation = neighbor ? Math.hypot(
+                Math.max(0, neighbor.left - right, left - neighbor.left - neighbor.width),
+                Math.max(0, neighbor.top - bottom, top - neighbor.top - neighbor.height)
+            ) / Math.min(width, height) : 0;
             const score = extent * (1 - 0.12 * alignment - 0.12 * stagger) +
-                0.8 * oval + 0.12 * (relativewidth + relativeheight);
+                0.8 * oval + 0.12 * (relativewidth + relativeheight) + 5 * separation;
             if (!best || score < best.score) best = {left, top, score};
         }
     }

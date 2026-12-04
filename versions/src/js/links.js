@@ -122,6 +122,9 @@ export function readhash(hash = location.hash) {
             return {platform, layer: "omnom", game: "cut-the-rope-web",
                 version: version ? "Web 1.3.23 (Famobi)" : "", moved: true};
         }
+        if (selected === "fangames" && platform === "other" && key === "cut-the-rope-dx" && version === "Discord Activity") {
+            return {platform, layer: selected, game: "cut-the-rope-dx-discord-activity", version, moved: true};
+        }
         const gamehouse = platform === "other" && key === "cut-the-rope" && version === "Windows (2012)";
         if (selected === "fangames" && platform === "other" && key === "cut-the-rope-candy-feast-multiplayer") {
             return {platform, layer: selected, game: "cut-the-rope-candy-feast",
