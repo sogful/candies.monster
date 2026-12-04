@@ -136,7 +136,7 @@ function prepareplatform(platform) {
 }
 
 function gamecircle(game, downloads) {
-    if (game.layer === "fangames") return game.circle || "primary";
+    if (game.layer === "fangames") return game.circle || "other";
     if (game.layer === "omnom" && game.platform === "other") {
         const name = [game.name].flat()[0];
         return /^Cut the Rope(?: \([^)]+\))?$/i.test(name) ? "primary" : "other";
