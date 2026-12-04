@@ -1,4 +1,5 @@
 import {setoverlay} from "../overlays.js";
+import {discordmd} from "/src/js/browser/detail/markdown.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -110,7 +111,19 @@ function showpopup(button) {
     popup.replaceChildren(heading);
     popup.ariaLabelledByElements = [heading];
     if (data.versiontitle) {
+        if (data.versiondate) {
+            const details = document.createElement("dl");
+            details.className = "downloaddata";
+            details.append(textnode("dt", "downloadlabel", "ZeptoApp date"), textnode("dd", "downloadvalue", data.versiondate),
+                textnode("dt", "downloadlabel", "Listed size"), textnode("dd", "downloadvalue", data.versionsize));
+            popup.appendChild(details);
+        }
         if (data.versionrecommendation) popup.appendChild(textnode("div", "downloadnotes", data.versionrecommendation));
+        if (data.versionmarkdown) {
+            const changelog = discordmd(data.versionmarkdown);
+            changelog.classList.add("downloadchangelog");
+            popup.appendChild(changelog);
+        }
         if (data.versionchangelog) popup.appendChild(textnode("div", "downloadnotes", data.versionchangelog));
         const original = textnode("a", "downloadurl clickable", "open original icon");
         original.href = button.href;

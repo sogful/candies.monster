@@ -69,6 +69,11 @@
     overflow-wrap: anywhere;
 }
 
+.downloadchangelog .mdparagraph, .downloadchangelog .mdlist {
+    margin: 0.3em 0; white-space: pre-wrap;
+}
+.downloadchangelog .mdlist {padding-inline-start: 1.15em}
+
 .downloadurl {
     display: block; margin-top: 2px;
     font-family: inherit; font-size: 0.65em;

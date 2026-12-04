@@ -72,6 +72,8 @@ export function versionsfor(cache, key) {
             const newcount = (item.downloads || []).length;
             existing.downloads = uniquedownloads([...(existing.downloads || []), ...(item.downloads || [])]);
             existing.changelogs = [...new Set([...(existing.changelogs || []), ...(item.changelogs || [])])];
+            existing.changelogmarkdown ||= item.changelogmarkdown;
+            existing.zeptoapp ||= item.zeptoapp;
             if (newcount > oldcount) {
                 if (item.icon) existing.icon = item.icon;
                 if (item.details) existing.details = item.details;
@@ -200,12 +202,16 @@ export function versionpanel(version, legacy, game, index) {
     const title = downloadattribute(version.version);
     const recommendation = version.starred ? "recommended by Cut the Rope Home" : "";
     const changelog = downloadattribute((version.changelogs || []).join("\n\n"));
+    const markdown = downloadattribute(version.changelogmarkdown);
+    const date = downloadattribute(version.zeptoapp?.date);
+    const size = downloadattribute(version.zeptoapp?.size);
     const label = downloadattribute(release.label);
     const details = orbitdescription(version.details, game.circle);
     panel.innerHTML = `
         <div class="versionidentity" style="--platformbadges:${release.icons.length}">
         <a class="versionicon clickable" href="${downloadattribute(resolverawiconpath(source))}" target="_blank" rel="noopener" aria-haspopup="dialog"
-            aria-haspopup="dialog" data-versiontitle="${title}" data-versionrecommendation="${recommendation}" data-versionchangelog="${changelog}">
+            data-versiontitle="${title}" data-versionrecommendation="${recommendation}" data-versionchangelog="${changelog}"
+            data-versionmarkdown="${markdown}" data-versiondate="${date}" data-versionsize="${size}">
             <img src="${icon}" srcset="${srcset}" alt="open original icon for ${title}" draggable="false" loading="lazy" decoding="async" width="60" height="60"${historical ? ` data-legacyversion="${version.version}"` : ""}>
             ${badges}
         </a>

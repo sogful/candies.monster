@@ -253,9 +253,18 @@ function parsegamescsv(text, separateandroid = false) {
         }
         if (!currentversion) continue;
         for (const cell of line.slice(11)) {
-            if (!cell.startsWith("changelog=")) continue;
-            const changelog = cell.slice(10).trim();
-            if (changelog && !currentversion.changelogs.includes(changelog)) currentversion.changelogs.push(changelog);
+            if (cell.startsWith("changelog=")) {
+                const changelog = cell.slice(10).trim();
+                if (changelog && !currentversion.changelogs.includes(changelog)) currentversion.changelogs.push(changelog);
+            } else if (cell.startsWith("changelog-markdown=")) {
+                try {
+                    const markdown = JSON.parse(cell.slice("changelog-markdown=".length));
+                    if (typeof markdown === "string") currentversion.changelogmarkdown = markdown;
+                } catch {}
+            } else if (cell.startsWith("zeptoapp=")) {
+                const [id, date, size] = cell.slice("zeptoapp=".length).split("|");
+                if (id && date && size) currentversion.zeptoapp = {id, date, size};
+            }
         }
         if (c3) currentversion.downloads.push({url: c3, arch: c5, size: c6, kind, label, note, flags, topic});
     }
