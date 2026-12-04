@@ -11,8 +11,8 @@ let restoring = false;
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-function downloadbutton(target) {
-    return target instanceof Element ? target.closest(".versionbuttons .downloadbutton") : null;
+function popupbutton(target) {
+    return target instanceof Element ? target.closest(".versionbuttons .downloadbutton,.versionicon[data-versiontitle]") : null;
 }
 
 function touchinput(event) {
@@ -100,14 +100,27 @@ function showpopup(button) {
         popup = document.createElement("section");
         popup.className = "downloadpopup";
         popup.setAttribute("role", "dialog");
-        popup.setAttribute("aria-label", "Download information");
         document.body.appendChild(popup);
     }
     trigger?.setAttribute("aria-expanded", "false");
     trigger = button;
     button.setAttribute("aria-expanded", "true");
     const data = button.dataset;
-    popup.replaceChildren(textnode("div", "downloadheading", data.downloadversion));
+    const heading = textnode("div", "downloadheading", data.versiontitle || data.downloadversion);
+    popup.replaceChildren(heading);
+    popup.ariaLabelledByElements = [heading];
+    if (data.versiontitle) {
+        if (data.versionrecommendation) popup.appendChild(textnode("div", "downloadnotes", data.versionrecommendation));
+        if (data.versionchangelog) popup.appendChild(textnode("div", "downloadnotes", data.versionchangelog));
+        const original = textnode("a", "downloadurl clickable", "open original icon");
+        original.href = button.href;
+        original.target = "_blank";
+        original.rel = "noopener";
+        popup.appendChild(original);
+        popup.hidden = false;
+        positionpopup();
+        return;
+    }
     const details = document.createElement("dl");
     details.className = "downloaddata";
     for (const [label, value] of [["Size", data.downloadsize], ["Architecture", data.downloadarch]]) {
@@ -157,8 +170,8 @@ function choosemirror(button) {
 document.addEventListener("pointerover", event => {
     if (touchinput(event)) return;
     if (popup?.contains(event.target)) return keepopen();
-    const button = downloadbutton(event.target);
-    if (button && button !== downloadbutton(event.relatedTarget)) showpopup(button);
+    const button = popupbutton(event.target);
+    if (button && button !== popupbutton(event.relatedTarget)) showpopup(button);
 });
 
 document.addEventListener("pointerout", event => {
@@ -168,7 +181,7 @@ document.addEventListener("pointerout", event => {
 });
 
 document.addEventListener("focusin", event => {
-    const button = downloadbutton(event.target);
+    const button = popupbutton(event.target);
     if (button && !restoring && !touchinput()) showpopup(button);
     else if (popup && !popup.hidden && !popup.contains(event.target)) closepopup();
 });
@@ -190,10 +203,10 @@ document.addEventListener("pointerdown", event => {
 
 document.addEventListener("touchend", event => {
     if (!event.cancelable || event.touches.length || event.changedTouches.length !== 1) return;
-    const adjusted = downloadbutton(event.target);
+    const adjusted = popupbutton(event.target);
     if (!adjusted) return;
     const {clientX, clientY} = event.changedTouches[0];
-    const button = downloadbutton(document.elementFromPoint(clientX, clientY));
+    const button = popupbutton(document.elementFromPoint(clientX, clientY));
     if (button === adjusted) return;
     event.preventDefault();
     if (!button) return;
@@ -205,7 +218,7 @@ document.addEventListener("touchend", event => {
 }, {capture: true, passive: false});
 
 document.addEventListener("click", event => {
-    const button = downloadbutton(event.target);
+    const button = popupbutton(event.target);
     if (!button) {
         if (popup?.contains(event.target) && event.target.closest("a")) closepopup();
         return;
@@ -228,7 +241,7 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("auxclick", event => {
-    const button = downloadbutton(event.target);
+    const button = popupbutton(event.target);
     if (button && event.button === 1) choosemirror(button);
 });
 
@@ -237,7 +250,7 @@ document.addEventListener("keydown", event => {
         event.preventDefault();
         closepopup(true);
     } else if (event.key === "ArrowDown") {
-        const button = downloadbutton(event.target);
+        const button = popupbutton(event.target);
         if (!button) return;
         event.preventDefault();
         showpopup(button);

@@ -110,6 +110,9 @@ function renderdownloadbutton(download, version, description, game, crowded) {
         .map(value => value?.match(/(?:^|[,;/]\s*)(rc|dev|ptc)(?=$|[\s,;/])/i)?.[1].toLowerCase())
         .find(Boolean);
     const implicit = implicitdownloadlabels(download, button, url);
+    const origins = game.platform === "ios" && [game.package].flat().some(pkg =>
+        pkg === "com.zeptolab.ctrorigins" || pkg === "com.zeptolab.cuttheropehd1");
+    if (variant && origins) implicit.add(variant);
     const notes = [zeptoapp, description, symbols ? "" : download.label, download.note]
         .map(value => downloadnote(value, game, symbols, implicit));
     const note = [...new Set(notes.filter(Boolean))].join("\n");

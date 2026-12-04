@@ -238,7 +238,7 @@ function parsegamescsv(text, separateandroid = false) {
             const normalizedversion = resolveversionlabel(c1);
             let entry = versions.find(v => (v.version || "").toLowerCase() === normalizedversion.toLowerCase());
             if (!entry) {
-                entry = {version: normalizedversion, icon: resolveiconpath(c2), details: "", downloads: []};
+                entry = {version: normalizedversion, icon: resolveiconpath(c2), details: "", changelogs: [], downloads: []};
                 versions.push(entry);
             } else {
                 if (!entry.icon && c2) entry.icon = resolveiconpath(c2);
@@ -250,14 +250,14 @@ function parsegamescsv(text, separateandroid = false) {
             if (!Number.isNaN(rowimportance)) {
                 currentgroup.importance = Math.max(currentgroup.importance, rowimportance);
             }
-            if (c3) {
-                currentversion.downloads.push({url: c3, arch: c5, size: c6, kind, label, note, flags, topic});
-            }
-            continue;
         }
-        if (currentversion && c3) {
-            currentversion.downloads.push({url: c3, arch: c5, size: c6, kind, label, note, flags, topic});
+        if (!currentversion) continue;
+        for (const cell of line.slice(11)) {
+            if (!cell.startsWith("changelog=")) continue;
+            const changelog = cell.slice(10).trim();
+            if (changelog && !currentversion.changelogs.includes(changelog)) currentversion.changelogs.push(changelog);
         }
+        if (c3) currentversion.downloads.push({url: c3, arch: c5, size: c6, kind, label, note, flags, topic});
     }
     return {games: parsedgames, versionscache: bypackage};
 }

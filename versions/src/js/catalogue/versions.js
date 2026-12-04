@@ -71,6 +71,7 @@ export function versionsfor(cache, key) {
             const oldcount = (existing.downloads || []).length;
             const newcount = (item.downloads || []).length;
             existing.downloads = uniquedownloads([...(existing.downloads || []), ...(item.downloads || [])]);
+            existing.changelogs = [...new Set([...(existing.changelogs || []), ...(item.changelogs || [])])];
             if (newcount > oldcount) {
                 if (item.icon) existing.icon = item.icon;
                 if (item.details) existing.details = item.details;
@@ -197,13 +198,15 @@ export function versionpanel(version, legacy, game, index) {
     const srcset = resolveiconsrcset(source, iconpixels(50));
     const badges = platformbadges(release.icons);
     const title = downloadattribute(version.version);
-    const recommendation = version.starred ? " (recommended by Cut the Rope Home)" : "";
+    const recommendation = version.starred ? "recommended by Cut the Rope Home" : "";
+    const changelog = downloadattribute((version.changelogs || []).join("\n\n"));
     const label = downloadattribute(release.label);
     const details = orbitdescription(version.details, game.circle);
     panel.innerHTML = `
         <div class="versionidentity" style="--platformbadges:${release.icons.length}">
-        <a class="versionicon clickable" href="${downloadattribute(resolverawiconpath(source))}" target="_blank" rel="noopener" title="${title}${recommendation}" aria-label="open original icon for ${title}${recommendation}">
-            <img src="${icon}" srcset="${srcset}" alt="" draggable="false" loading="lazy" decoding="async" width="60" height="60"${historical ? ` data-legacyversion="${version.version}"` : ""}>
+        <a class="versionicon clickable" href="${downloadattribute(resolverawiconpath(source))}" target="_blank" rel="noopener" aria-haspopup="dialog"
+            aria-haspopup="dialog" data-versiontitle="${title}" data-versionrecommendation="${recommendation}" data-versionchangelog="${changelog}">
+            <img src="${icon}" srcset="${srcset}" alt="open original icon for ${title}" draggable="false" loading="lazy" decoding="async" width="60" height="60"${historical ? ` data-legacyversion="${version.version}"` : ""}>
             ${badges}
         </a>
             ${version.starred ? '<span class="versionstar" aria-hidden="true"></span>' : ""}
