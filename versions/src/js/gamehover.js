@@ -3,8 +3,6 @@ export function startgamehover(viewport, labels) {
     tooltip.className = "archivegametooltip";
     tooltip.hidden = true;
     tooltip.setAttribute("aria-hidden", "true");
-    tooltip.hidden = true;
-    tooltip.setAttribute("aria-hidden", "true");
     const title = tooltip.appendChild(document.createElement("span"));
     labels.appendChild(tooltip);
     let icon = null;
