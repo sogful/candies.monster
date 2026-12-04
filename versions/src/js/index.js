@@ -372,7 +372,7 @@ function layoutplatform(platform) {
         return;
     }
     const packed = packorbits(packednodes.map(node => elements.get(node)), width,
-        height * (settings.larger && !defaultlayout ? 1.35 : 1), platform.orbits, settings.larger ? 1.23 : 1);
+        height * (settings.larger && !defaultlayout ? 1.35 : 1), platform.orbits, settings.larger ? 1.23 : 1, platform.layer + "/" + platform.name);
     const fit = defaultlayout ? Math.min(1, height / packed.height) : 1;
     const left = width * (1 - fit) / 2;
     platform.circle.style.setProperty("--circleheight", `${packed.height * fit}px`);

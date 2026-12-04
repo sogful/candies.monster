@@ -92,110 +92,143 @@ const enhancementorbit = ["enhancement", "enhancement", 99];
 export const fangameorbits = [
     primaryorbit, enhancementorbit, protoplayorbit, portsorbit, toolsorbit, puddingorbit, otherorbit, regionalorbit
 ];
-const widefangameorbits = [
-    puddingorbit, protoplayorbit, primaryorbit, enhancementorbit, portsorbit, toolsorbit, otherorbit, regionalorbit
-];
 const labelheight = 20;
 const labelwidth = 72;
+const minimum = 18;
+const orbitgap = 14;
 
-function packlayout(games, groups, width, height, orbitorder, boost) {
-    const primary = groups.get("primary");
-    if (primary.length === games.length) return packcircle(games, width, height, 1.12 * boost);
+/*//////////////////////////////////////////////////////////////////////*/
 
-    const horizontal = width >= height * 1.17;
-    const order = horizontal && orbitorder === fangameorbits ? widefangameorbits : orbitorder;
-    const span = horizontal ? width : height;
-    const gap = Math.min(14, span * 0.025);
-    const clusters = order.map(([key, label, headingwidth = labelwidth]) =>
-        ({key, headingwidth, items: groups.get(key), factor: (label ? 0.72 : 1) * boost}))
-        .filter(cluster => cluster.items.length);
-    const weight = cluster => Math.hypot(...cluster.items.map(({game}) => iconsize(game) * cluster.factor));
-    const total = clusters.reduce((sum, cluster) => sum + weight(cluster), 0);
-    const reserved = horizontal ? 0 : labelheight * (clusters.length - Number(primary.length > 0));
-    const available = Math.max(1, span - (clusters.length - 1) * gap - reserved);
-    const positions = new Array(games.length);
-    const labels = [];
-    let start = 0;
-
-    for (const cluster of clusters) {
-        const {key, headingwidth, items, factor} = cluster;
-        const satellite = key !== "primary";
-        const labelspace = satellite ? labelheight : 0;
-        const extent = available * weight(cluster) / total;
-        const boxwidth = horizontal ? extent : width;
-        const boxheight = horizontal ? height - labelspace : extent;
-        const packed = packcircle(items.map(({game}) => game), boxwidth, boxheight, factor);
-        const bounds = orbitbounds(packed.positions);
-        const iconwidth = bounds.right - bounds.left;
-        const clusterwidth = Math.max(iconwidth, satellite ? headingwidth : 0);
-        const clusterheight = bounds.bottom - bounds.top + labelspace;
-        const left = horizontal ? start : (width - clusterwidth) / 2;
-        const top = horizontal ? (height - clusterheight) / 2 : start;
-        const shiftleft = left + (clusterwidth - iconwidth) / 2 - bounds.left;
-        const shifttop = top + labelspace - bounds.top;
-        items.forEach(({index}, position) => {
-            const icon = packed.positions[position];
-            positions[index] = {left: icon.left + shiftleft, top: icon.top + shifttop, size: icon.size};
-        });
-        if (satellite) labels.push({key, left: left + (clusterwidth - headingwidth) / 2, top, width: headingwidth, height: labelheight});
-        start += (horizontal ? clusterwidth : clusterheight) + gap;
-    }
-
-    const layout = orbitbounds([...positions, ...labels]);
-    const layoutwidth = layout.right - layout.left;
-    const layoutheight = layout.bottom - layout.top;
-    const scale = Math.min(1.3, width / layoutwidth, height / layoutheight);
-    const left = (width - layoutwidth * scale) / 2 - layout.left * scale;
-    const top = (height - layoutheight * scale) / 2 - layout.top * scale;
-    return {
-        positions: positions.map(icon => ({left: icon.left * scale + left, top: icon.top * scale + top, size: icon.size * scale})),
-        labels: labels.map(label => ({key: label.key, left: label.left * scale + left, top: label.top * scale + top, width: label.width * scale, scale})),
-        height
-    };
+function orbitangle(seed, key) {
+    let hash = 2166136261;
+    for (const character of seed + "/" + key) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+    hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d);
+    hash = Math.imul(hash ^ (hash >>> 15), 0x846ca68b);
+    return ((hash ^ (hash >>> 16)) >>> 0) * (Math.PI * 2 / 4294967296);
 }
 
-export function packorbits(games, width, height, orbitorder = orbits, boost = 1) {
-    const minimum = 18;
-    width = Math.max(minimum, width);
-    const groups = new Map(orbitorder.map(([key]) => [key, []]));
-    games.forEach((game, index) => (groups.get(game.circle) || groups.get("primary")).push({game, index}));
-    const packed = packlayout(games, groups, width, height, orbitorder, boost);
-    if (packed.positions.every(position => position.size >= minimum)) {
-        packed.positions = packed.positions.map((position, index) => {
-            if (games[index].available !== false) return position;
-            const inset = (position.size - minimum) / 2;
-            return {left: position.left + inset, top: position.top + inset, size: minimum};
-        });
-        return packed;
-    }
-
-    const positions = new Array(games.length);
-    const labels = [];
-    let top = 0;
-    for (const [key, label, headingwidth = labelwidth] of orbitorder) {
+function orbitclusters(groups, order, width, boost, density) {
+    const clusters = [];
+    for (const [key, label, headingwidth = labelwidth] of order) {
         const items = groups.get(key);
         if (!items.length) continue;
-        if (top) top += 14;
-        if (label) {
-            labels.push({key, left: Math.max(0, (width - headingwidth) / 2), top, width: Math.min(width, headingwidth), scale: 1});
-            top += labelheight;
-        }
-        const sizes = items.map(({game, index}) => game.available === false ? minimum :
-            Math.min(width, Math.max(minimum, packed.positions[index].size)));
-        const gap = 4;
-        const area = sizes.reduce((total, size) => total + (size + gap) ** 2, 0);
-        const targetheight = Math.max(...sizes, area / (width * 0.75));
-        const cluster = packicons(sizes, width, targetheight, gap);
-        const bounds = orbitbounds(cluster.positions);
-        items.forEach(({index}, offset) => {
-            const position = cluster.positions[offset];
-            positions[index] = {...position, top: position.top + top - bounds.top};
+        const factor = (label ? 0.72 : 1) * boost * density;
+        const sizes = items.map(({game}) => game.available === false ? minimum : Math.max(minimum, iconsize(game) * factor));
+        const gap = Math.min(4, 4 * density);
+        const area = sizes.reduce((sum, size) => sum + (size + gap) ** 2, 0);
+        const labelspan = label ? Math.min(width, headingwidth) : 0;
+        const wrap = Math.min(width, Math.max(labelspan, Math.max(...sizes), Math.sqrt(area * 1.25)));
+        const packed = packicons(sizes, wrap, Infinity, gap);
+        const bounds = orbitbounds(packed.positions);
+        const iconwidth = bounds.right - bounds.left;
+        const labelspace = label ? labelheight : 0;
+        clusters.push({
+            key, items, labelspan, bounds, icons: packed.positions,
+            width: Math.max(iconwidth, labelspan), height: bounds.bottom - bounds.top + labelspace
         });
-        top += bounds.bottom - bounds.top;
     }
-    const center = Math.max(0, (height - top) / 2);
-    for (const item of [...positions, ...labels]) item.top += center;
-    return {positions, labels, height: Math.max(height, top)};
+    return clusters.sort((first, second) => Number(second.key === "primary") - Number(first.key === "primary") ||
+        second.width * second.height - first.width * first.height);
+}
+
+function orbitposition(cluster, placed, bounds, width, height, angle, constrained) {
+    const {width: span, height: depth} = cluster;
+    const directionx = Math.cos(angle);
+    const directiony = Math.sin(angle);
+    const xs = new Set([-span / 2, (bounds.left + bounds.right - span) / 2]);
+    const ys = new Set([-depth / 2, bounds.top - depth - orbitgap, bounds.bottom + orbitgap]);
+    for (const item of placed) {
+        const centerx = item.left + (item.width - span) / 2;
+        const centery = item.top + (item.height - depth) / 2;
+        const dx = Math.max(28, Math.min(item.width, span)) * (0.42 + Math.abs(directionx) * 0.32);
+        const dy = Math.max(28, Math.min(item.height, depth)) * (0.42 + Math.abs(directiony) * 0.32);
+        xs.add(item.left - span - orbitgap).add(item.left + item.width + orbitgap).add(centerx - dx).add(centerx + dx);
+        ys.add(item.top - depth - orbitgap).add(item.top + item.height + orbitgap).add(centery - dy).add(centery + dy);
+    }
+    let best;
+    for (const left of xs) {
+        const right = left + span;
+        const xspan = Math.max(bounds.right, right) - Math.min(bounds.left, left);
+        if (constrained && xspan > width + 0.001) continue;
+        for (const top of ys) {
+            const bottom = top + depth;
+            if (placed.some(item => left < item.left + item.width + orbitgap - 0.001 &&
+                right + orbitgap > item.left + 0.001 && top < item.top + item.height + orbitgap - 0.001 &&
+                bottom + orbitgap > item.top + 0.001)) continue;
+            const x = (left + span / 2) / width;
+            const y = (top + depth / 2) / height;
+            const yspan = Math.max(bounds.bottom, bottom) - Math.min(bounds.top, top);
+            const relativewidth = xspan / width;
+            const relativeheight = yspan / height;
+            const extent = Math.max(relativewidth, relativeheight);
+            const alignment = (x * directionx + y * directiony) / Math.max(0.001, Math.hypot(x, y));
+            const stagger = Math.min(1, Math.min(Math.abs(x * width), Math.abs(y * height)) / 48);
+            const score = extent * (1.24 - 0.14 * alignment - 0.16 * stagger) + 0.16 * (relativewidth + relativeheight);
+            if (!best || score < best.score) best = {left, top, score};
+        }
+    }
+    return best;
+}
+
+function packlayout(clusters, count, width, height, seed, constrained) {
+    const [main, ...satellites] = clusters;
+    const placed = [{...main, left: -main.width / 2, top: -main.height / 2}];
+    for (const cluster of satellites) {
+        const bounds = orbitbounds(placed);
+        const angle = orbitangle(seed, cluster.key);
+        placed.push({...cluster, ...orbitposition(cluster, placed, bounds, width, height, angle, constrained)});
+    }
+
+    const bounds = orbitbounds(placed);
+    const span = bounds.right - bounds.left;
+    const depth = bounds.bottom - bounds.top;
+    const scale = Math.min(1.3, width / span, (constrained ? Math.max(height, depth) : height) / depth);
+    const fullheight = Math.max(height, depth * scale);
+    const left = (width - span * scale) / 2 - bounds.left * scale;
+    const top = (fullheight - depth * scale) / 2 - bounds.top * scale;
+    const positions = new Array(count);
+    const labels = [];
+    for (const cluster of placed) {
+        const {key, items, icons, labelspan, bounds: inner} = cluster;
+        const labelspace = labelspan ? labelheight : 0;
+        const shiftleft = cluster.left + (cluster.width - (inner.right - inner.left)) / 2 - inner.left;
+        const shifttop = cluster.top + labelspace - inner.top;
+        items.forEach(({index}, position) => {
+            const icon = icons[position];
+            positions[index] = {left: (shiftleft + icon.left) * scale + left, top: (shifttop + icon.top) * scale + top, size: icon.size * scale};
+        });
+        if (labelspace) labels.push({
+            key, left: (cluster.left + (cluster.width - labelspan) / 2) * scale + left,
+            top: cluster.top * scale + top, width: labelspan * scale, scale
+        });
+    }
+    return {positions, labels, height: fullheight, scale};
+}
+
+export function packorbits(games, width, height, orbitorder = orbits, boost = 1, seed = "") {
+    if (!games.length) return {positions: [], labels: [], height};
+    width = Math.max(minimum, width);
+    height = Math.max(1, height);
+    const groups = new Map(orbitorder.map(([key]) => [key, []]));
+    games.forEach((game, index) => (groups.get(game.circle) || groups.get("primary")).push({game, index}));
+    if (groups.get("primary").length === games.length) {
+        const packed = packcircle(games, width, height, 1.12 * boost);
+        if (packed.positions.every(position => position.size >= minimum)) return centerunavailable(packed, games);
+    }
+    const initial = packlayout(orbitclusters(groups, orbitorder, width, boost, 1), games.length, width, height, seed, false);
+    if (initial.positions.every(position => position.size >= minimum)) return centerunavailable(initial, games);
+    const density = Math.min(1, initial.scale);
+    const compact = orbitclusters(groups, orbitorder, width, boost, density);
+    return centerunavailable(packlayout(compact, games.length, width, height, seed, true), games);
+}
+
+function centerunavailable(packed, games) {
+    packed.positions = packed.positions.map((position, index) => {
+        if (games[index].available !== false) return position;
+        const inset = (position.size - minimum) / 2;
+        return {left: position.left + inset, top: position.top + inset, size: minimum};
+    });
+    return packed;
 }
 
 function orbitbounds(items) {
