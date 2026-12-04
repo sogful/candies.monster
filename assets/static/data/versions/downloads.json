@@ -32,7 +32,7 @@
         
         {"domain": "famobi.com", "icon": "famobi"},
         {"domain": "gamesnacks.com", "icon": "gamesnacks"},
-        {"domain": "discord.com", "icon": "discord"},
+        {"domain": "discord.com", "icon": "other"},
 
         {"domain": "ctrhome.github.io", "icon": "ctrhome"},
         {"domain": "github.com", "icon": "github"},
