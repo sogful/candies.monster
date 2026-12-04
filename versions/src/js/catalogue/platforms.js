@@ -49,5 +49,5 @@ export function gameplatformicons(versions, system) {
 
 export function platformbadges(icons) {
     if (!icons.length) return "";
-    return `<span class="platformbadges">${icons.map(name => `<svg class="platformbadge" width="16" height="16" aria-hidden="true"><use href="/assets/images/icons/platforms/releases.svg#${name}"></use></svg>`).join("")}</span>`;
+    return `<span class="platformbadges" style="--badgecount:${icons.length}">${icons.map(name => `<svg class="platformbadge" width="16" height="16" aria-hidden="true"><use href="/assets/images/icons/platforms/releases.svg#${name}"></use></svg>`).join("")}</span>`;
 }

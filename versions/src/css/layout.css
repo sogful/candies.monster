@@ -275,8 +275,14 @@
     gap: 1px; pointer-events: none;
 }
 .gameicon > .platformbadges {
-    max-width: 100%; flex-wrap: wrap;
-    justify-content: flex-end;
+    right: -4px; bottom: -4px;
+    width: min(88%,calc(var(--badgecount) * 17px - 1px)); gap: min(1px,3%);
+    flex-wrap: nowrap;
+}
+.gameicon > .platformbadges > .platformbadge {
+    flex: 1 1 0; min-width: 0;
+    width: auto; height: auto;
+    aspect-ratio: 1;
 }
 .platformbadge {
     width: 16px; height: 16px;
