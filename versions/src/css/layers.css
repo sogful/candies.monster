@@ -325,6 +325,25 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+.archivelabels > .archivegametooltip {
+    position: absolute; z-index: 1;
+    transform: translateX(-50%); white-space: normal;
+    max-width: min(16em,80vw); box-sizing: border-box;
+    padding: 0.15em 0.35em; border-radius: 0.3em;
+    background: rgba(0,0,0,0.65); color: #fff;
+    text-align: center; line-height: 1.15;
+    overflow-wrap: anywhere; text-shadow: none;
+}
+
+.archivegametooltip > span {
+    -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
+    filter: drop-shadow(0 max(1px,calc(0.15em - 1px)) #000);
+}
+
+.archivesimple .archivegametooltip, .dragging .archivegametooltip {display: none}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
 .gameicon.gameselected {z-index: 1}
 .gameicon.gameselected > img {box-shadow: 0 0 0 2px #000,0 0 0 4px #fff}
 
@@ -360,5 +379,4 @@
 
 @media (hover: hover) and (pointer: fine) {
     .gameicon:hover {z-index: 2}
-    .gameicon:hover .gameiconname {display: block}
 }

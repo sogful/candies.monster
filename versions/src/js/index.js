@@ -14,6 +14,7 @@ import {startinfo} from "./info.js";
 import {startarrows} from "./arrows.js";
 import {startroom} from "./room.js";
 import {fittitle} from "./titlefit.js";
+import {startgamehover} from "./gamehover.js";
 import "/assets/static/js/images/favicon.js";
 import "./quality.js";
 
@@ -23,6 +24,7 @@ const platforms = startlayers();
 const room = startroom(platforms.find(platform => platform.layer === "fangames" && platform.name === "ios").screen);
 const viewport = document.querySelector(".archiveviewport");
 const labels = viewport.querySelector(".archivelabels");
+const positionhover = startgamehover(viewport, labels);
 const info = startinfo((open, write) => {
     if (open) {
         for (const platform of platforms) {
@@ -502,6 +504,7 @@ function updateview(view, user) {
     }
     const raster = Math.min(8, iconstimer ? 2 ** (Math.ceil(Math.log2(view.scale) * 4) / 4) : view.scale);
     visible.forEach(slot => positionlabels(slot, view, raster));
+    positionhover(view.scale);
     if (!user || settings.layout !== "map" || blocked()) return;
     const centered = visible.find(slot => slot.centered)?.platform;
     if (centered && centered !== activeplatform) {

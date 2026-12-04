@@ -95,7 +95,8 @@
     color: #fff; text-align: center;
     line-height: 1.25; white-space: nowrap;
     -webkit-text-stroke: 0.12em #000; paint-order: stroke fill;
-    text-shadow: 0 2px #000; pointer-events: none;
+    text-shadow: none; pointer-events: none;
+    filter: drop-shadow(0 max(1px,calc(0.15em - 1px)) #000);
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
