@@ -123,6 +123,10 @@ export function readhash(hash = location.hash) {
                 version: version ? "Web 1.3.23 (Famobi)" : "", moved: true};
         }
         const gamehouse = platform === "other" && key === "cut-the-rope" && version === "Windows (2012)";
+        if (selected === "fangames" && platform === "other" && key === "cut-the-rope-candy-feast-multiplayer") {
+            return {platform, layer: selected, game: "cut-the-rope-candy-feast",
+                version: version ? "Web (Multiplayer)" : "", moved: true};
+        }
         return {platform: platformname(platform), layer: moved ? "omnom" : holiday ? "fangames" : selected, moved: moved || gamehouse || holiday,
             game: key, package: parameters.get("package") || "", version: gamehouse ? "Windows GameHouse 1.0.0.24" : version,
             info: parameters.get("info") === "1", search: parameters.get("search") || "",
