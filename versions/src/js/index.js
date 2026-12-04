@@ -123,7 +123,7 @@ function prepareplatform(platform) {
         game.unknown = names.every(name => name === "[unknown title]") &&
             !game.available && [game.icon].flat().every(icon => !icon || icon === placeholder);
         if (game.unknown) game.icon = Array.isArray(game.icon) ? game.icon.map(() => placeholder) : placeholder;
-        game.circle = game.channel || gamecircle(game, downloads);
+        game.circle = game.channel || game.circle || gamecircle(game, downloads);
     });
     platform.games.sort((first, second) => {
         const importance = second.importance - first.importance;

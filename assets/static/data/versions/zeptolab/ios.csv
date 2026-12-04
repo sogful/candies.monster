@@ -441,3 +441,5 @@ Street Riots,com.zeptolab.crimeland,streetriots/iosstore,,3,evidence=https://app
 ,v0.0.1,streetriots/iosstore,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 Overcrowded: Tycoon Universe,,overcrowded/iosuniverse,app store id 6446314701,2,route=overcrowded-tycoon-universe,evidence=https://app.sensortower.com/overview/6446314701?country=CA,,,,,,,,,,,,,,,,,,,,,,,,
 ,v3.1.0,overcrowded/iosuniverse,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+ZeptoApp,com.zeptolab.zeptoapp.enterprise,zeptoapp/enterprise/ios,"build 1, iOS 12.4+, arm64, 9.3mb",2,circle=zeptoapp,,,,,,,,,,,,,,,,,,,,,,,,,
+,v0.2.0,zeptoapp/enterprise/ios,,,,,,,,,,,,,,,,,,,,,,,,,,,,
