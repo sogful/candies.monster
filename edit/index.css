@@ -61,7 +61,6 @@
     margin: 0.45em 0 0; text-align: center;
     font-size: 0.82em;
 }
-.editorpage:has(.editor:not([hidden])) .intakegithub {display: none}
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -158,12 +157,15 @@ label {min-width: 0}
 .editorpage .editorsearch {
     position: static; z-index: auto;
     width: auto; flex: 1 1 138px;
-    height: 34px;
+    display: flex; align-items: center;
+    height: 34px; box-sizing: border-box;
+    gap: 0.4em; padding: 0 0.55em;
+    border-radius: 0.6em; background: rgba(0,0,0,0.5);
 }
+.editorpage .editorsearch[hidden] {display: none}
 .editorpage .editorsearch .archivequery {
     background: transparent; padding: 0;
 }
-.editorpage .editorsearch:focus-within {background: rgba(0,0,0,0.5)}
 .resultstatus, .status {margin: 2px 0; overflow-wrap: anywhere}
 .status {
     position: fixed; inset: auto auto max(12px,env(safe-area-inset-bottom)) 50%;
