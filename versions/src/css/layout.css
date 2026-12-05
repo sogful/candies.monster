@@ -97,7 +97,9 @@
 }
 
 .archiveoverlayopen .versionhome,
-.archiveoverlayopen .backbutton {opacity: 0.4}
+.archiveoverlayopen .backbutton {
+    opacity: 0.4; pointer-events: none;
+}
 
 .gamecircle .gameicon, .gamecircle .gameicon *,
 .backbutton:hover, .backbutton:hover * {
