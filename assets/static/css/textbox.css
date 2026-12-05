@@ -1,0 +1,13 @@
+.textbox {
+    background: rgba(0,0,0,0.75); color: #fff;
+    overflow: auto; padding: 1em;
+    text-align: left; text-shadow: none;
+    white-space: pre-wrap; border-radius: 1em;
+    border: 0; outline: none;
+    -webkit-text-stroke: 0; user-select: text;
+}
+
+.textbox:focus {outline: none !important; box-shadow: none !important}
+.textbox::selection {background-color: #264f78; color: inherit}
+
+.previewpage .tiny, .sitetiny {font-size: 0.5em !important}

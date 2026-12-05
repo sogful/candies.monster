@@ -20,11 +20,12 @@ export function feedback(logo) {
     const label = document.createElement("label");
     label.append("If you don't use either but still want to suggest additions/changes, you can do so here:");
     const message = document.createElement("textarea");
+    message.className = "textbox";
     message.maxLength = 2000;
     message.required = true;
     label.append(message);
     const note = document.createElement("small");
-    note.className = "feedbacknote";
+    note.className = "feedbacknote sitetiny";
     note.textContent = "Note that this website's Cut the Rope DX copy and raw2png converter already anonymously send error logs, so you don't have to mirror them here.";
     const submit = document.createElement("button");
     submit.className = "membershipbutton buttonart clickable";

@@ -78,6 +78,7 @@
 .sidebarlogo {
     position: relative; width: var(--fullnavigationwidth);
     flex-shrink: 0; line-height: 0;
+    padding-bottom: 23px;
 }
 
 .sidebarlogo img {
@@ -271,6 +272,7 @@
     }
     .sidebarlogo {
         width: clamp(49px,17.5vw,98px); align-self: center;
+        padding-bottom: 0;
     }
     .bignav {
         display: grid; gap: 2px;

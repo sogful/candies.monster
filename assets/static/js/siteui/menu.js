@@ -38,11 +38,16 @@ async function initialize() {
 
     const logo = document.querySelector(".sitemaplogo") || element("button", "sitemaplogo innerlogo clickable");
     if (!homepage) {
+        const picture = element("picture");
+        const source = element("source");
+        source.media = "(min-width: 800px)";
+        source.srcset = "/assets/images/branding/logolight.webp";
         const image = element("img");
         image.src = "/assets/images/branding/logotiny.webp";
         image.alt = "candies.monster";
         image.draggable = false;
-        logo.append(image);
+        picture.append(source, image);
+        logo.append(picture);
         const back = document.querySelector(".pageback");
         if (!back) logo.classList.add("logowithoutback");
         document.body.append(logo);
@@ -105,6 +110,21 @@ async function initialize() {
         close();
         document.dispatchEvent(new Event("showsitebuttons"));
     });
+    if (!homepage) {
+        for (const [control, view] of [[docs, "documentation"], [credits, "credits"]]) {
+            control.addEventListener("click", async event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                close();
+                await Promise.all([
+                    stylesheet("/src/css/browser/discord.css"),
+                    stylesheet("/src/css/site/documents.css"),
+                ]);
+                const {opendocument} = await import("./documentoverlay.js");
+                opendocument(logo, view);
+            });
+        }
+    }
     if (offline) return;
 
     let opening = false;

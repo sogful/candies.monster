@@ -54,12 +54,12 @@ if (old) {
     exit.className = "legacyexit clickable";
     reload(exit, "");
     document.querySelector(".site").append(exit);
-    const logo = document.querySelector(".homelink img");
+    const logo = document.querySelector(".homelink source");
+    logo.media = "all";
     function render() {
         const home = !location.hash || location.hash === "#";
         document.documentElement.classList.toggle("oldhome", home);
         back.hidden = !location.hash.startsWith("#levels");
-        logo.src = "/assets/images/branding/logo.svg";
         window.dispatchEvent(new Event("resize"));
     }
     window.addEventListener("hashchange", render);

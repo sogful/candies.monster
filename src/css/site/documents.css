@@ -14,15 +14,15 @@
 
 .documentopen.documentdocumentation .homepage::before {opacity: 1}
 
-.levelcontent > .main, .morestuff, .github, .effects, .shadow {
+.homepage .levelcontent > .main, .homepage .morestuff, .homepage .github, .homepage .effects, .homepage .shadow {
     opacity: 1; transition: opacity 300ms ease;
 }
 
-.documentopen.documentdocumentation .levelcontent > .main,
-.documentopen.documentdocumentation .morestuff,
-.documentopen.documentdocumentation .github,
-.documentopen.documentdocumentation .effects,
-.documentopen.documentdocumentation .shadow {
+.documentopen.documentdocumentation .homepage .levelcontent > .main,
+.documentopen.documentdocumentation .homepage .morestuff,
+.documentopen.documentdocumentation .homepage .github,
+.documentopen.documentdocumentation .homepage .effects,
+.documentopen.documentdocumentation .homepage .shadow {
     opacity: 0; pointer-events: none;
 }
 
@@ -222,8 +222,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .homepage::before, .documentviews, .levelcontent > .main,
-    .morestuff, .github, .effects, .shadow {transition: none}
+    .homepage::before, .documentviews, .homepage .levelcontent > .main,
+    .homepage .morestuff, .homepage .github, .homepage .effects, .homepage .shadow {transition: none}
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -232,3 +232,26 @@
     display: flex; align-items: center;
     justify-content: center; min-height: 96px;
 }
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.sitedocument.discordmembership {
+    width: min(760px,calc(100vw - 32px)); padding: 20px;
+    text-align: left;
+}
+
+.sitedocument .membershipactions {display: block}
+
+.sitedocument .documentscroll {
+    max-height: min(75vh,680px); padding: 3px 10px;
+    box-sizing: border-box;
+}
+
+.sitedocument .documentpage {
+    display: block; width: 100%;
+    padding: 0;
+}
+
+.sitedocument .documentpage a {color: #8feeff}
+.sitedocument .creditssequence {padding-block: 0.75em}
+.sitedocument .documenttitle {font-size: 2em}

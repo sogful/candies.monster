@@ -1,3 +1,4 @@
+@import url("/assets/static/css/textbox.css");
 @import url("/assets/static/css/sharing.css");
 
 @font-face {
@@ -93,9 +94,6 @@ a, .button {
     -webkit-text-stroke: 0.15em black;
     text-shadow: 0 0.1em 0 black;
     paint-order: stroke fill;
-}
-.tiny {
-    font-size: 0.5em !important;
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -355,14 +353,12 @@ body.shareonly .back {display: inline}
     width: min(90vw, 700px); 
     gap: 1em; justify-content: center;
 }
-.input {
-    background: rgba(0,0,0,0.75); color: #fff;
+.input, .xml {
     font-size: 0.5em; font-family: "JetBrains Mono";
-    overflow: auto; width: 100%; max-width: 350px; height: 300px;
-    text-shadow: none; padding: 1em; margin: 0.5em 0;
-    min-height: 10vh; max-height: 30vh; text-align: left !important;
-    white-space: pre-wrap; border-radius: 1em;
-    border: none; outline: none;
+    width: 100%; max-width: 350px;
+    height: 300px; margin: 0.5em 0;
+    min-height: 10vh; max-height: 30vh;
+    resize: none;
 }
 .paste, .upload {
     display: flex; flex-direction: column;
@@ -378,17 +374,6 @@ body.shareonly .back {display: inline}
 }
 .uploadinput a {font-size: 2em; padding: 1em}
 
-.xml {
-    background: rgba(0,0,0,0.75); color: #fff;
-    font-size: 0.5em; font-family: "JetBrains Mono";
-    overflow: auto; width: 100%; max-width: 350px; height: 300px;
-    text-shadow: none; padding: 1em; margin: 0.5em 0;
-    min-height: 10vh; max-height: 30vh; text-align: left !important;
-    white-space: pre-wrap; border-radius: 1em;
-    border: none; outline: none; resize: none;
-}
-.xml:focus {outline: none !important; box-shadow: none !important}
-.xml::selection {background-color: #264f78 !important; color: inherit !important}
 .xml:empty:before {
     content: attr(placeholder);
     color: rgba(255,255,255,0.4);

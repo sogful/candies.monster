@@ -106,15 +106,10 @@
                 <div class="sidebarlogo">
                     <h1 class="homeheading">
                         <button class="homelink sitemaplogo clickable" type="button" aria-expanded="false">
-                            <img width="600" height="400" alt="candies.monster, a site for Cut the Rope resources!" draggable="false" fetchpriority="high" src="/assets/images/branding/logotiny.webp">
-                            <script>
-                                if (document.documentElement.classList.contains("oldmode")) {
-                                    const logo = document.currentScript.previousElementSibling;
-                                    logo.width = 4717;
-                                    logo.height = 2362;
-                                    logo.src = "/assets/images/branding/logo.svg";
-                                }
-                            </script>
+                            <picture>
+                                <source media="(min-width: 701px), (max-height: 500px)" srcset="/assets/images/branding/logolight.webp" width="1250" height="250">
+                                <img width="600" height="400" alt="candies.monster, a site for Cut the Rope resources!" draggable="false" fetchpriority="high" src="/assets/images/branding/logotiny.webp">
+                            </picture>
                         </button>
                     </h1>
                     <div class="fun"></div>

@@ -1,3 +1,4 @@
+const documentpath = "/index.html";
 const assettype = /\.(?:avif|css|csv|cur|eot|gif|glb|ico|jpe?g|js|json|mjs|mp3|mp4|ogg|otf|png|svg|ttf|wasm|wav|webm|webp|woff2?|xml|zip)$/i;
 const fonttype = /\.(?:eot|otf|ttf|woff2?)$/i;
 const datatype = /\.(?:csv|glb|json|wasm|xml|zip)$/i;
@@ -77,8 +78,9 @@ export async function downloadpage(report = () => {}) {
 
     function asset(value, base = start, role = "") {
         const url = urlfor(value, base);
-        if (!url || url.origin !== page.origin || !assettype.test(url.pathname) || url.pathname.startsWith("/preview/") && !url.pathname.startsWith("/preview/src/")) return null;
+        if (!url || url.origin !== page.origin || (url.pathname !== documentpath && !assettype.test(url.pathname)) || url.pathname.startsWith("/preview/") && !url.pathname.startsWith("/preview/src/")) return null;
         const path = url.pathname;
+        if (path === documentpath && ["/", documentpath].includes(start.pathname)) return null;
         if (/(?:^|\/)\.[$\w-]|%2f|%5c/i.test(path) || path.endsWith("/siteui/offline.js") || path.endsWith("/siteui/offlineruntime.js")) return null;
         if (role === "module") modules.add(path);
         if (!queued.has(path)) {
@@ -92,7 +94,7 @@ export async function downloadpage(report = () => {}) {
         for (const match of source.matchAll(importpattern)) asset(match[3], base, "module");
         for (const match of source.matchAll(quotepaths)) {
             const url = urlfor(match[2], base);
-            if (url && staticroute.test(url.pathname)) asset(match[2], base);
+            if (url && (url.pathname === documentpath || staticroute.test(url.pathname))) asset(match[2], base);
         }
     }
 
@@ -154,7 +156,18 @@ export async function downloadpage(report = () => {}) {
         const url = queued.get(path);
         try {
             const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
-            if (!response.ok || response.headers.get("content-type")?.includes("text/html")) return;
+            if (!response.ok || path !== documentpath && response.headers.get("content-type")?.includes("text/html")) return;
+            if (path === documentpath) {
+                const source = new DOMParser().parseFromString(await response.text(), "text/html");
+                const articles = [...source.querySelectorAll(".documentpage")];
+                if (!articles.length) return;
+                for (const article of articles) {
+                    for (const image of article.querySelectorAll("img[src]")) asset(image.getAttribute("src"), url);
+                }
+                const text = articles.map(article => article.outerHTML).join("");
+                found.set(path, {text, type: "text/html"});
+                return;
+            }
             const type = response.headers.get("content-type") || "application/octet-stream";
             if (/\.(?:css|js|mjs|json|csv|xml)$/i.test(path)) {
                 const text = await response.text();
@@ -264,7 +277,7 @@ export async function downloadpage(report = () => {}) {
             if (path === "/versions/src/js/catalogue/data.js") text = text.replace(/\blocation\.origin\b/g, JSON.stringify(page.origin));
             if (modules.has(path)) data.modules[path] = text;
             zip.file(output, text);
-        } else if (datatype.test(path) || path === roomaudio) {
+        } else if (datatype.test(path) || path === documentpath || path === roomaudio) {
             data.data[path] = [file.type, file.text ?? base64(file.bytes), file.text === undefined];
         } else {
             zip.file(output, file.bytes, {compression: "STORE"});
