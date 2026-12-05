@@ -1,5 +1,5 @@
 {
-  "version": "c6d7d7b4d99b01f6",
+  "version": "5159ac7e68ef46f9",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -334,7 +334,7 @@
     "/src/css/browser/comments.css": "d1e17cfb5d6250ff",
     "/src/css/browser/community.css": "4b22febcd7a8b8f8",
     "/src/css/browser/detail.css": "35d7964c8a77f315",
-    "/src/css/browser/discord.css": "c85b046ba62a9381",
+    "/src/css/browser/discord.css": "6af37772ffbaaad4",
     "/src/css/browser/discordmd.css": "bf9595879a7eac4a",
     "/src/css/browser/editor.css": "ef16dd8dbd7585e8",
     "/src/css/browser/filters.css": "c176637fa0d1273d",
@@ -346,9 +346,9 @@
     "/src/css/site/documents.css": "fb1045b5c4070bad",
     "/src/css/site/effects.css": "6974865ff2b4beca",
     "/src/css/site/home.css": "72515721a89171c0",
-    "/src/css/site/legacy.css": "12f074bb3386ab7b",
+    "/src/css/site/legacy.css": "81f8b100a207416a",
     "/src/css/site/morestuff.css": "2f0f1c083d81e7e5",
-    "/src/effects.js": "090eed60200042a2",
+    "/src/effects.js": "160d09b1fbc169c5",
     "/src/js/browser/candylist/data.js": "d699b58b827d7900",
     "/src/js/browser/candylist/filters.js": "c81fdee54c8c0d13",
     "/src/js/browser/candylist/view.js": "084d6bc11b67db35",
@@ -403,7 +403,7 @@
     "/src/js/browser/renderer/water.js": "54103276274f819f",
     "/src/js/site/credits.js": "75d22038720dfab5",
     "/src/js/site/documents.js": "39ed87615ad2cc08",
-    "/src/js/site/effects.js": "1d66c9ad1b284245",
+    "/src/js/site/effects.js": "0aa30edb7e35cf14",
     "/src/js/site/legacy.js": "4ad81a07421af725",
     "/src/js/site/offlineworker.js": "5475a4d68b0d2457",
     "/src/js/site/rope/index.js": "3392052b5be1c6fa",
@@ -411,5 +411,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "0b1f7eb99ceb3b2d"
   },
-  "bytes": 11444091
+  "bytes": 11444111
 }

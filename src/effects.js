@@ -1,5 +1,6 @@
 import {startfavicon} from "/assets/static/js/images/favicon.js";
-// import "./js/site/effects.js";
+
+if (document.documentElement.classList.contains("oldhome")) void import("./js/site/effects.js");
 
 startfavicon({onimage(image) {
     window.sheetimg = image;

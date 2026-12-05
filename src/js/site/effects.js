@@ -95,9 +95,9 @@ function tick(now) {
 
 function resume() {
     stop();
-    const covered = document.documentElement.matches(".documentopen.documentdocumentation, .gameloading, .gameopen, .levelopen");
-    shadow?.classList.toggle("paused", document.hidden || suspended || covered);
-    if (document.hidden || suspended || covered || !canvas?.isConnected) return;
+    const hidden = document.hidden || suspended || !document.documentElement.classList.contains("oldhome");
+    shadow?.classList.toggle("paused", hidden);
+    if (hidden || !canvas?.isConnected) return;
     loadrain();
     frame = requestAnimationFrame(tick);
 }

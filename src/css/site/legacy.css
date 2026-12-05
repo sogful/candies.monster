@@ -72,12 +72,13 @@
 .oldhome .buttonlabel {
     position: absolute; bottom: -0.5em;
     left: 50%; transform: translateX(-50%);
-    display: block; max-width: 95%;
-    padding: 0 0.45em; box-sizing: border-box;
+    display: inline-flex; justify-content: center;
+    width: max-content; max-width: 70%;
+    padding: 0 0.5em; z-index: 2;
     color: #fff; font-size: 0.55em;
-    text-align: center; line-height: 1.1;
+    white-space: nowrap; line-height: 1;
     background: rgba(0,0,0,0.5); border-radius: 0 0 0.75em 0.75em;
-    overflow-wrap: anywhere; pointer-events: none;
+    pointer-events: none;
 }
 
 .oldhome .smallnav .buttonlabel {font-size: 0.5em}
