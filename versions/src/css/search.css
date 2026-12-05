@@ -4,8 +4,8 @@
 
 .archivesearch {
     position: fixed; top: var(--archiveinset);
-    left: calc(var(--archivecontrol) + 2 * var(--archiveinset)); z-index: 100000002;
-    width: min(18rem, calc(50vw - var(--archivecontrol) - 3 * var(--archiveinset)));
+    left: calc(var(--archivecontrol) + 2 * var(--archiveinset) + var(--sitelogospace, 0px)); z-index: 100000002;
+    width: min(18rem, calc(50vw - var(--archivecontrol) - 3 * var(--archiveinset) - var(--sitelogospace, 0px)));
 }
 
 .archivesearchfield {
@@ -164,7 +164,7 @@
     :root {--archivecontrol: 44px}
 
     .archivesearch {
-        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset) - var(--archivecontrol) - 5px));
+        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset) - var(--archivecontrol) - 5px - var(--sitelogospace, 0px)));
         font-size: 1.125rem;
     }
 

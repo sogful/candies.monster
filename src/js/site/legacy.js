@@ -1,6 +1,6 @@
 let old = false;
 try {old = localStorage.getItem("homeversion") === "old"} catch {}
-const footer = document.querySelector(".sidelinks");
+const footer = document.querySelector(".sitemap");
 const switcher = document.createElement("a");
 switcher.href = location.pathname;
 switcher.textContent = old ? "new" : "old";
@@ -20,7 +20,7 @@ if (old) {
     document.documentElement.classList.add("oldmode");
     function reload(anchor, view) {
         anchor.addEventListener("click", event => {
-            if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             const destination = new URL(location.href);
             destination.hash = view;
@@ -35,11 +35,9 @@ if (old) {
     const image = document.createElement("img");
     image.className = "button clickable";
     image.src = "/assets/images/buttons/pages/levels.webp";
-    image.alt = "";
-    const label = document.createElement("span");
-    label.className = "buttonlabel";
-    label.textContent = "levels";
-    levels.append(image, label);
+    image.alt = "levels";
+    levels.title = "browse custom Cut the Rope levels";
+    levels.append(image);
     const buttons = document.querySelector(".bignav");
     buttons.prepend(levels);
     const back = document.createElement("a");
@@ -60,7 +58,6 @@ if (old) {
         const home = !location.hash || location.hash === "#";
         document.documentElement.classList.toggle("oldhome", home);
         back.hidden = !location.hash.startsWith("#levels");
-        document.querySelector(".buttondrawer").hidden = !home;
         logo.src = "/assets/images/branding/logo.svg";
         window.dispatchEvent(new Event("resize"));
     }

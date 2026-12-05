@@ -201,3 +201,7 @@ else document.addEventListener("DOMContentLoaded", slinit, {once: true});
     emoji.src = "/assets/static/js/text/emoji.js";
     document.head.append(emoji);
 })();
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+import("./siteui/menu.js");

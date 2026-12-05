@@ -1,0 +1,15 @@
+.downloadpopup {
+    position: fixed; z-index: 100000000;
+    width: 320px; box-sizing: border-box;
+    padding: 12px; border-radius: 12px;
+    background: rgba(0,0,0,0.5); color: #fff;
+    overflow: auto; overscroll-behavior: contain;
+    font-size: 1rem; line-height: 1.2;
+    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    text-shadow: 0 0.15em 0 #000; user-select: text;
+}
+
+.downloadpopup[hidden] {display: none}
+
+.downloadheading {font-size: 1.4em}
+

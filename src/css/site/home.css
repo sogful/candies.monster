@@ -4,7 +4,7 @@
 }
 
 .homepage {
-    --navigationwidth: 88px;
+    --fullnavigationwidth: 110px; --navigationwidth: var(--fullnavigationwidth);
     margin: 0; padding: 0;
     height: 100vh; height: 100dvh;
     overflow: hidden; background-color: #e9a856;
@@ -58,7 +58,7 @@
     position: relative;
     display: flex; flex-direction: column;
     align-items: center; gap: 6px;
-    width: 88px; flex: 0 0 88px;
+    width: var(--fullnavigationwidth); flex: 0 0 var(--fullnavigationwidth);
     height: 100%; box-sizing: border-box;
     padding: 6px 0; overflow: hidden;
     overscroll-behavior: contain; pointer-events: auto;
@@ -76,7 +76,7 @@
 }
 
 .sidebarlogo {
-    position: relative; width: 88px;
+    position: relative; width: var(--fullnavigationwidth);
     flex-shrink: 0; line-height: 0;
 }
 
@@ -106,7 +106,7 @@
 .navlink {
     position: relative; display: inline-flex;
     align-items: center; justify-content: center;
-    flex-direction: column; width: 88px;
+    flex-direction: column; width: var(--fullnavigationwidth);
     height: auto;
 }
 
@@ -119,53 +119,20 @@
 }
 
 .smallnav {
-    grid-template-columns: repeat(2,43px); gap: 2px;
+    grid-template-columns: repeat(2,54px); gap: 2px;
 }
 
 .smallnav .navlink {
-    width: 43px; height: auto;
+    width: 54px; height: auto;
 }
 
-.buttonlabel {
-    display: block; box-sizing: border-box;
-    width: max-content; max-width: 100%;
-    padding: 1px 3px 2px; border-radius: 4px;
-    overflow-wrap: anywhere;
-    background: rgba(0,0,0,0.5); color: #fff;
-    font-size: 11px; line-height: 1.1;
-    text-align: center; pointer-events: none;
-    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
-    text-shadow: 0 0.175em 0 #000;
-    position: relative; margin-top: -5px;
-}
-
-.smallnav .buttonlabel {font-size: 9px}
-.smallnav .buttonlabel {
-    position: absolute; bottom: -3px;
-    margin-top: 0;
-}
 .buttons [fun] {display: none}
 
 .resourceblurb {
     margin: 0; text-align: center;
-    padding: 0 3px; box-sizing: border-box;
-    font-size: 14px; line-height: 1.05;
-}
-
-.sidelinks {
-    display: flex; flex-direction: column;
-    flex-shrink: 0; align-items: center;
-    width: 88px; padding: 3px 0;
-    font-size: 14px; line-height: 1.15;
-    white-space: nowrap; text-align: center;
-}
-
-.buttonstoggle {
-    border: 0; padding: 0;
-    background: none; color: #8feeff;
-    font: inherit; line-height: inherit;
-    -webkit-text-stroke: inherit; paint-order: inherit;
-    text-shadow: inherit;
+    box-sizing: border-box;
+    font-size: 14px; line-height: 1.1;
+    flex-shrink: 0; padding: 0 8px 0 16px;
 }
 
 .sidebartoggle {
@@ -185,14 +152,14 @@
 }
 
 .navigationhidden .homepage {--navigationwidth: 0px}
-.navigationhidden .sidebar {margin-left: -88px}
+.navigationhidden .sidebar {margin-left: calc(-1 * var(--fullnavigationwidth))}
 .navigationhidden .sidebartoggle {
     top: 0; bottom: auto;
     left: 0; right: auto;
     border-radius: 0 100% 100% 0;
     background: rgba(0,0,0,0.5);
 }
-.navigationhidden .sitenavigation, .navigationhidden .sidelinks {visibility: hidden}
+.navigationhidden .sitenavigation, .navigationhidden .resourceblurb {visibility: hidden}
 .navigationhidden .sidebartoggle img {transform: scaleX(-1)}
 
 .documentcredits .sidebartoggle {visibility: hidden}
@@ -268,12 +235,12 @@
     .site {flex-direction: column}
     .middleclick {display: none}
     .sidebar {
-        --topbar-height: 76px;
-        --navunit: clamp(18px,calc((100vw - 194px) / 6),33px);
+        --topbar-height: 95px;
+        --navunit: clamp(21px,calc((100vw - 94px) / 8),34px);
         --navlarge: calc(var(--navunit) * 2 + 2px);
-        flex-direction: row; align-items: center;
+        flex-direction: column; align-items: center;
         width: 100%; height: var(--topbar-height);
-        flex: 0 0 var(--topbar-height); padding: 4px 0;
+        flex: 0 0 var(--topbar-height); padding: 3px 0;
         gap: 3px; overflow-x: hidden;
         overflow-y: hidden; white-space: nowrap;
         pointer-events: none;
@@ -284,17 +251,16 @@
         margin-left: 0; margin-top: calc(-1 * var(--topbar-height));
     }
     .sidebartoggle {
-        top: 50%; bottom: auto;
+        top: auto; bottom: 0;
         left: 0; right: auto;
         width: 19px; height: 18px;
         padding: 0; border-radius: 8px 0 0;
-        transform: translateY(-50%);
         transition: top 260ms ease;
     }
     .sidebartoggle img {transform: rotate(90deg)}
     .navigationhidden .sidebartoggle {
         top: 0; left: 0;
-        right: auto; transform: none;
+        right: auto; bottom: auto;
         border-radius: 0 0 100% 100%;
     }
     .navigationhidden .sidebartoggle img {transform: rotate(-90deg)}
@@ -344,19 +310,9 @@
     }
     html:not(.oldmode) .navminimal .bignav,
     html:not(.oldmode) .navminimal .smallnav {display: contents}
-    .buttonlabel {display: none}
-    html:not(.oldmode) .resourceblurb {display: none}
-    html:not(.oldmode) .sidelinks {
-        order: 4; margin-left: auto;
-        position: relative; display: grid;
-        grid-template-rows: repeat(4,auto); grid-auto-flow: column;
-        gap: 2px 5px; align-items: center;
-        font-size: 13.5px; line-height: 1;
-        padding: 0 4px 0 19px; width: auto;
-        box-sizing: border-box;
-    }
-    html:not(.oldmode) .sidelinks > :is(a,.buttonstoggle) {
-        text-align: right;
+    html:not(.oldmode) .resourceblurb {
+        width: 100%; padding: 0 20px;
+        font-size: 13px; white-space: normal;
     }
     .buttondrawer {
         border-radius: 8px;
@@ -373,19 +329,15 @@
     50% {transform: translate(5px,5px) rotate(0.1deg)}
 }
 
-.resourceblurb[hidden], .ctrhomefooter[hidden] {display: none}
 @media (min-width: 701px), (max-height: 500px) {
     .bignav {
-        grid-template-columns: repeat(2,43px); column-gap: 2px;
+        grid-template-columns: repeat(2,54px); column-gap: 2px;
     }
     .bignav .navlink {grid-column: span 2}
     .bignav .navcompact {
-        grid-column: span 1; width: 43px;
+        grid-column: span 1; width: 54px;
     }
-    .bignav .navcompact .buttonlabel {
-        position: absolute; bottom: -3px;
-        font-size: 9px; margin-top: 0;
-    }
+
 }
 
 /*//////////////////////////////////////////////////////////////////////*/

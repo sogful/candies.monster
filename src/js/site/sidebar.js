@@ -1,11 +1,12 @@
+import {pagetips} from "./pagetips.js";
+
 const navigation = document.querySelector(".sidebar");
 const logo = navigation.querySelector(".sidebarlogo");
-const footer = navigation.querySelector(".sidelinks");
 const compact = matchMedia("(max-width: 700px) and (min-height: 501px)");
 const toggle = document.createElement("button");
 toggle.type = "button";
 toggle.className = "sidebartoggle clickable";
-toggle.setAttribute("aria-label", "hide navigation");
+toggle.title = "hide navigation";
 toggle.setAttribute("aria-expanded", "true");
 const arrow = document.createElement("img");
 arrow.src = "/assets/images/buttons/back.png";
@@ -15,73 +16,61 @@ toggle.append(arrow);
 
 function placetoggle() {
     if (document.documentElement.classList.contains("navigationhidden")) navigation.after(toggle);
-    else if (compact.matches) footer.prepend(toggle);
+    else if (compact.matches) navigation.prepend(toggle);
     else logo.append(toggle);
 }
 
 placetoggle();
 compact.addEventListener("change", placetoggle);
 
-const homelink = document.querySelector(".homelink");
-homelink.addEventListener("click", event => {
-    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const oldurl = location.href;
-    const url = new URL(location.href);
-    url.hash = "";
-    url.searchParams.delete("revision");
-    history.pushState(null, "", url);
-    window.dispatchEvent(new HashChangeEvent("hashchange", {oldURL: oldurl, newURL: location.href}));
-});
-
 toggle.addEventListener("click", () => {
     const hidden = document.documentElement.classList.toggle("navigationhidden");
     placetoggle();
     toggle.setAttribute("aria-expanded", String(!hidden));
-    toggle.setAttribute("aria-label", hidden ? "show navigation" : "hide navigation");
-    for (const section of navigation.querySelectorAll(".sitenavigation, .sidelinks")) {
+    toggle.title = hidden ? "show navigation" : "hide navigation";
+    for (const section of navigation.querySelectorAll(".sitenavigation, .resourceblurb")) {
         section.inert = hidden;
         section.setAttribute("aria-hidden", String(hidden));
     }
-    if (hidden) closebuttons();
+    if (hidden) {
+        closebuttons();
+        document.dispatchEvent(new Event("closesitemap"));
+    }
 });
 
-const buttonstoggle = document.querySelector(".buttonstoggle");
+const homelink = document.querySelector(".homelink");
 const drawer = document.querySelector(".buttondrawer");
 
 function positionbuttons() {
     if (drawer.hidden) return;
-    if (document.documentElement.classList.contains("oldhome")) {
-        drawer.style.removeProperty("left");
-        drawer.style.removeProperty("top");
-        return;
-    }
-    const bounds = buttonstoggle.getBoundingClientRect();
+    const bounds = homelink.getBoundingClientRect();
     const side = navigation.getBoundingClientRect();
-    drawer.style.left = Math.max(4, Math.min(side.right, innerWidth - drawer.offsetWidth - 4)) + "px";
-    const top = side.height < 100 && side.width > side.height ? side.bottom + 4 : bounds.bottom - drawer.offsetHeight;
+    const below = compact.matches || document.documentElement.classList.contains("oldhome");
+    const left = below ? bounds.left : side.right + 4;
+    const top = below ? bounds.bottom + 4 : bounds.top;
+    drawer.style.left = Math.max(4, Math.min(left, innerWidth - drawer.offsetWidth - 4)) + "px";
     drawer.style.top = Math.max(4, Math.min(top, innerHeight - drawer.offsetHeight - 4)) + "px";
 }
 
 function closebuttons() {
     drawer.hidden = true;
-    buttonstoggle.setAttribute("aria-expanded", "false");
 }
 
-buttonstoggle.addEventListener("click", () => {
-    drawer.hidden = !drawer.hidden;
-    buttonstoggle.setAttribute("aria-expanded", String(!drawer.hidden));
+document.addEventListener("closesitebuttons", closebuttons);
+document.addEventListener("showsitebuttons", () => {
+    drawer.hidden = false;
     positionbuttons();
 });
 document.addEventListener("pointerdown", event => {
-    if (!drawer.contains(event.target) && !buttonstoggle.contains(event.target)) closebuttons();
+    if (!drawer.contains(event.target) && !event.target.closest(".sitemapbuttons")) closebuttons();
 });
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !drawer.hidden) {
         closebuttons();
-        buttonstoggle.focus({preventScroll: true});
+        homelink.focus({preventScroll: true});
     }
 });
+
 window.addEventListener("resize", positionbuttons, {passive: true});
 navigation.addEventListener("scroll", positionbuttons, {passive: true});
 document.addEventListener("homeviewchange", closebuttons);
@@ -93,26 +82,22 @@ const items = [...scroller.querySelectorAll(".bignav .navlink:not([fun])")];
 
 function fitnavigation() {
     if (document.documentElement.classList.contains("oldmode")) return;
-    const blurb = scroller.querySelector(".resourceblurb");
-    const footer = document.querySelector(".ctrhomefooter");
     for (const item of items) item.classList.remove("navcompact");
     scroller.classList.remove("navminimal");
-    const topbar = compact.matches;
-    blurb.hidden = topbar;
-    footer.hidden = !topbar;
     const exceeds = () => compact.matches ? scroller.scrollWidth > scroller.clientWidth + 1 : scroller.scrollHeight > scroller.clientHeight + 1;
     for (let index = items.length - 1; index >= 0 && exceeds(); index -= 2) {
         items[index].classList.add("navcompact");
         items[index - 1]?.classList.add("navcompact");
     }
     if (items.every(item => item.classList.contains("navcompact"))) scroller.classList.add("navminimal");
-    if (!topbar && exceeds()) {blurb.hidden = true; footer.hidden = false}
 }
 
 window.addEventListener("resize", fitnavigation, {passive: true});
 if (window.ResizeObserver) new ResizeObserver(fitnavigation).observe(scroller);
 for (const image of scroller.querySelectorAll("img")) image.addEventListener("load", fitnavigation, {once: true});
 fitnavigation();
+pagetips(scroller);
+if (new URLSearchParams(location.search).has("buttons")) document.dispatchEvent(new Event("showsitebuttons"));
 
 /*//////////////////////////////////////////////////////////////////////*/
 

@@ -1,0 +1,126 @@
+@import url("/assets/static/css/downloadpopover.css");
+
+@font-face {
+    font-family: "Good Dog"; font-display: swap;
+    src: url("/assets/fonts/gooddog.woff2") format("woff2");
+}
+
+.sitemaplogo {
+    display: block; width: 100%;
+    padding: 0; border: 0;
+    background: none; line-height: 0;
+    cursor: url("/assets/images/cursors/link.cur"),pointer;
+}
+
+.innerlogo {
+    position: fixed; z-index: 100000001;
+    top: 8px; left: 55px;
+    width: 64px; height: 38px;
+}
+
+.innerlogo.logowithoutback {left: 8px}
+
+.innerlogo img {
+    width: 100%; height: 100%;
+    object-fit: contain; pointer-events: none;
+}
+
+:root.sitehaslogo {--sitelogospace: 72px}
+
+.sitemap {
+    position: fixed; z-index: 100000004;
+    display: grid; min-width: 104px;
+    max-width: calc(100vw - 10px); box-sizing: border-box;
+    gap: 3px; padding: 8px 12px;
+    border-radius: 9px; background: rgba(0,0,0,0.7);
+    font: 21px/1.1 var(--sitefont,"Good Dog"),sans-serif;
+    color: #fff; text-align: left;
+    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    text-shadow: 0 0.15em 0 #000;
+}
+
+.sitemap[hidden], .sitemapstatus:empty {display: none}
+
+.sitemap a, .sitemap button {
+    display: block; padding: 1px 3px;
+    border: 0; border-radius: 4px;
+    color: #fff; text-align: left;
+    text-decoration: none; background: none;
+    font: inherit; -webkit-text-stroke: inherit;
+    paint-order: inherit; text-shadow: inherit;
+    cursor: url("/assets/images/cursors/link.cur"),pointer;
+}
+
+.sitemap a:hover, .sitemap button:hover {background: rgba(255,255,255,0.2)}
+.sitemap button:disabled {opacity: 0.55}
+.sitemapstatus {font-size: 0.76em}
+
+@media (max-width: 450px) {
+    .innerlogo {width: 48px}
+    :root.sitehaslogo {--sitelogospace: 58px}
+}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.sitepagetip {
+    width: max-content; max-width: min(320px,calc(100vw - 16px));
+    pointer-events: none; user-select: none;
+}
+
+.sitepagetip.tapped {pointer-events: auto}
+
+.sitepagetip .downloadnotes {
+    margin-top: 2px; white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.sitepagetip .sitevisit {
+    display: grid; place-items: center;
+    width: 80px; height: 33px;
+    margin: 8px 0 0 auto; color: #fff;
+    text-decoration: none;
+}
+
+.sitepagetip .sitevisit[hidden] {display: none}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.feedbackdialog {width: min(490px,calc(100vw - 32px))}
+.feedbackdialog .membershipquestion {font-size: 1.15em}
+
+.feedbackdialog .membershipactions {
+    gap: 6px; font-size: 19px;
+    line-height: 1.22; max-height: calc(100vh - 104px);
+    overflow-y: auto;
+}
+
+.feedbackdialog p {margin: 0}
+.feedbackdialog a {color: #8feeff}
+
+.feedbackdialog form, .feedbackdialog label {
+    display: grid; justify-items: center;
+    width: 100%; gap: 7px;
+}
+
+.feedbackdialog textarea {
+    width: min(210px,30vh,100%); height: min(210px,30vh);
+    max-width: 100%; padding: 8px;
+    border: 1px solid #000; border-radius: 7px;
+    background: rgba(0,0,0,0.45); color: #fff;
+    box-sizing: border-box; font: inherit;
+    resize: none; user-select: text;
+}
+
+.feedbacknote, .feedbackstatus {
+    font-size: 0.8em; text-align: center;
+}
+
+.feedbackstatus:empty {display: none}
+.feedbackdialog .membershipbutton {
+    border-image-source: url("/assets/images/buttons/red.webp");
+    border-image-slice: 48 105 fill;
+    border-image-width: var(--buttonvertical,16px) var(--buttonhorizontal,35px);
+}
+
+.feedbackdialog button:disabled {opacity: 0.5}
+
