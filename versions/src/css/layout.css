@@ -44,14 +44,18 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-.packagecompact {
-    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr));
-    align-items: start; column-gap: 0.5em;
-}
-
 .packagecolumn {min-width: 0}
-.packagecompact .gameinfo {overflow-wrap: anywhere}
-.packagecompact .packageversions {grid-template-columns: minmax(0,1fr)}
+.versionslist > .versionstatus {grid-column: 1 / -1}
+.versionslist.multipackage > .packagecolumn {
+    grid-column: span var(--packagecolumns,1);
+    align-self: start;
+}
+.versionslist.multipackage > .packagecolumn > .gameinfo {
+    overflow-wrap: anywhere; padding-inline-end: 0.3em;
+}
+.versionslist.multipackage > .packagecolumn > .packageversions {
+    grid-template-columns: repeat(var(--packagecolumns,1),minmax(0,1fr));
+}
 .packageversions .versionstatus.versionempty {
     position: static; transform: none;
     grid-column: 1 / -1; width: 100%;

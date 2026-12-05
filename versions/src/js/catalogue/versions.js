@@ -233,9 +233,27 @@ export function versionpanel(version, legacy, game, index) {
     return panel;
 }
 
-function showversions() {
+function fitpackagegrid(list, width, rebuild = false) {
+    if (!width) return;
+    const cell = parseFloat(getComputedStyle(list).getPropertyValue("--versioncell"));
+    const columns = Math.max(1, Math.floor(width / cell));
+    if (!rebuild && list.style.getPropertyValue("--versioncolumns") === String(columns)) return;
+    list.style.setProperty("--versioncolumns", columns);
+    for (const section of list.children) {
+        if (!section.classList.contains("packagecolumn")) continue;
+        const count = Number(section.dataset.versioncount);
+        section.style.setProperty("--packagecolumns", Math.max(1, Math.min(columns, count)));
+    }
+}
+
+const packagegrid = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) fitpackagegrid(target, contentRect.width);
+});
+
+function showversions(list) {
     document.querySelector("#versionscreen").classList.add("active");
     document.querySelector(".backbutton").classList.add("active");
+    if (list.classList.contains("multipackage")) fitpackagegrid(list, list.getBoundingClientRect().width, true);
 }
 
 function versionempty() {
@@ -256,7 +274,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
     const status = document.querySelector(".detailstatus");
     if (lastview?.game === game && lastview.cache === cache && lastview.showunavailable === showunavailable && lastview.complete) {
         updatelegacyicons(list);
-        showversions();
+        showversions(list);
         return;
     }
     const view = {game, cache, showunavailable, complete: false};
@@ -273,6 +291,8 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         status.textContent = formatversioncounts(sections.length, sections.reduce((count, section) => count + section.versions.length, 0));
         const grouped = sections.length > 1;
         list.classList.toggle("multipackage", grouped);
+        if (grouped) packagegrid.observe(list);
+        else packagegrid.unobserve(list);
         info.replaceChildren();
         info.dataset.routepackage = packagekey(game, sections[0]?.index);
         info.style.display = grouped ? "none" : "";
@@ -288,25 +308,15 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         scroll.classList.remove("fadeabove");
         const fragment = document.createDocumentFragment();
         if (grouped) {
-            let compact;
             for (const section of sections) {
                 const column = document.createElement("div");
                 column.className = "packagecolumn";
+                column.dataset.versioncount = section.versions.length;
                 column.appendChild(packageheader(game, section.index, section.pkg));
                 section.target = document.createElement("div");
                 section.target.className = "packageversions";
                 column.appendChild(section.target);
-                if (section.versions.length > 1) {
-                    compact = null;
-                    fragment.appendChild(column);
-                    continue;
-                }
-                if (!compact) {
-                    compact = document.createElement("div");
-                    compact.className = "packagecompact";
-                    fragment.appendChild(compact);
-                }
-                compact.appendChild(column);
+                fragment.appendChild(column);
             }
             list.appendChild(fragment);
         }
@@ -325,7 +335,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
                 });
                 section.target.appendChild(batch);
                 if (!shown) {
-                    showversions();
+                    showversions(list);
                     shown = true;
                 }
                 if (offset + 32 < section.versions.length) await new Promise(resolve => setTimeout(resolve, 0));
@@ -334,7 +344,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         }
         if (!iscurrent(loadid)) return;
         if (!grouped && !sections[0]?.versions.length) list.appendChild(versionempty());
-        if (!shown) showversions();
+        if (!shown) showversions(list);
         view.complete = true;
     } catch (error) {
         if (!iscurrent(loadid)) return;
@@ -345,6 +355,6 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         message.setAttribute("role", "alert");
         message.textContent = "showing versions failed?! please report this to cv";
         list.replaceChildren(message);
-        showversions();
+        showversions(list);
     }
 }
