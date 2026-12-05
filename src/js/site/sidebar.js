@@ -34,21 +34,13 @@ toggle.addEventListener("click", () => {
     }
 });
 
-const homelink = document.querySelector(".homelink");
 const drawer = document.querySelector(".buttondrawer");
 
-function positionbuttons() {
-    if (drawer.hidden || !document.documentElement.classList.contains("oldhome")) return;
-    const bounds = homelink.getBoundingClientRect();
-    drawer.style.left = Math.max(4, Math.min(bounds.left, innerWidth - drawer.offsetWidth - 4)) + "px";
-    drawer.style.top = Math.max(4, Math.min(bounds.bottom + 4, innerHeight - drawer.offsetHeight - 4)) + "px";
-}
-
 function showbuttons(visible) {
+    if (document.documentElement.classList.contains("oldhome")) return;
     drawer.hidden = !visible;
     drawer.closest(".siteattachments")?.classList.toggle("draweropen", visible);
     document.querySelector(".sitemapbuttons")?.setAttribute("aria-expanded", String(visible));
-    if (visible) positionbuttons();
 }
 
 function closebuttons() {
@@ -58,7 +50,7 @@ function closebuttons() {
 document.addEventListener("closesitebuttons", closebuttons);
 document.addEventListener("showsitebuttons", () => showbuttons(true));
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !drawer.hidden) {
+    if (event.key === "Escape" && !drawer.hidden && !document.documentElement.classList.contains("oldhome")) {
         const opener = document.querySelector(".sitemap:not([hidden]) .sitemapbuttons") || document.querySelector(".sitesettings");
         closebuttons();
         opener?.focus({preventScroll: true});
@@ -66,8 +58,6 @@ document.addEventListener("keydown", event => {
     }
 });
 
-window.addEventListener("resize", positionbuttons, {passive: true});
-navigation.addEventListener("scroll", positionbuttons, {passive: true});
 document.addEventListener("homeviewchange", closebuttons);
 
 /*//////////////////////////////////////////////////////////////////////*/

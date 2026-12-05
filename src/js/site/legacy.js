@@ -30,35 +30,68 @@ if (old) {
         });
     }
     const levels = document.createElement("a");
-    levels.className = "navlink legacylevels";
+    levels.className = "clickable";
     levels.href = "#levels";
+    levels.textContent = "levels";
     reload(levels, "levels");
-    const image = document.createElement("img");
-    image.className = "button clickable";
-    image.src = "/assets/images/buttons/pages/levels.webp";
-    image.alt = "levels";
-    levels.title = "browse custom Cut the Rope levels";
-    levels.append(image);
     const site = document.querySelector(".site");
-    document.querySelector(".bignav").prepend(levels);
+    const links = new Map([...document.querySelectorAll(".navlink")].map(link => [new URL(link.href).pathname, link]));
+    const big = ["/raw2png/", "/versions/", "/music/", "/split/", "/fonts/"];
+    const small = ["/preview/", "/cards.html", "/comics.html", "/snow.html", "/merch/", "/xml2json/"];
+    document.querySelector(".bignav").replaceChildren(...big.map(path => links.get(path)));
+    document.querySelector(".smallnav").replaceChildren(...small.map(path => links.get(path)));
     const labels = new Map([
-        ["/versions/", "game versions"], ["/preview/", "preview"], ["/split/", "splitter"],
-        ["/fonts/", "font gen"], ["/leaderboards/", "scores"], ["/music/", "music"],
+        ["/versions/", "game versions"], ["/preview/", "preview"], ["/split/", "sheet splitter"],
+        ["/fonts/", "font generator"], ["/music/", "music player"],
         ["/cards.html", "cards"], ["/comics.html", "comics"], ["/snow.html", "snow!"]
     ]);
     for (const link of document.querySelectorAll(".navlink")) {
         const icon = link.querySelector("img");
         const name = labels.get(new URL(link.href).pathname) || icon?.alt;
         if (!name) continue;
-        if (icon) icon.alt = "";
+        if (icon) icon.alt = name;
         const label = document.createElement("span");
         label.className = "buttonlabel";
+        label.setAttribute("aria-hidden", "true");
         label.textContent = name;
         link.append(label);
     }
+    for (const [path, label] of [["/edit/", "package editor"], ["/leaderboards/", "leaderboards"]]) {
+        const link = links.get(path);
+        link.className = "clickable";
+        link.textContent = label;
+        footer.append(link);
+    }
+    footer.append(levels);
     const bottom = document.createElement("footer");
     bottom.className = "legacyfooter";
+    const badges = document.querySelector(".buttondrawer");
+    bottom.append(badges);
     site.append(bottom);
+    const song = new Audio();
+    song.preload = "none";
+    song.src = "/assets/audio/music/theme.opus";
+    song.loop = true;
+    const music = document.createElement("button");
+    music.type = "button";
+    music.className = "legacymusic clickable";
+    const musicicon = document.createElement("img");
+    musicicon.draggable = false;
+    music.append(musicicon);
+    bottom.append(music);
+    function updatemusic() {
+        const playing = !song.paused;
+        musicicon.src = playing ? "/assets/images/misc/music.png" : "/assets/images/misc/nomusic.png";
+        musicicon.alt = playing ? "pause theme music" : "play theme music";
+        music.setAttribute("aria-pressed", String(playing));
+    }
+    music.addEventListener("click", () => {
+        if (song.paused) void song.play().catch(updatemusic);
+        else song.pause();
+    });
+    song.addEventListener("play", updatemusic);
+    song.addEventListener("pause", updatemusic);
+    updatemusic();
     const back = document.createElement("a");
     back.className = "legacyback clickable";
     back.href = "#";
@@ -78,6 +111,8 @@ if (old) {
         const home = !location.hash || location.hash === "#";
         document.documentElement.classList.toggle("oldhome", home);
         bottom.hidden = !home;
+        badges.hidden = !home;
+        if (!home) song.pause();
         if (home && footer.parentElement !== bottom) bottom.append(footer);
         if (!home && footer.parentElement === bottom) document.body.append(footer);
         footer.hidden = !home;
