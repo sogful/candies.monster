@@ -7,7 +7,7 @@ import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
 import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
-import {isregionalgame, relatedgametabs, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
+import {gamecluster, relatedgametabs, updateversiontabs, versionscroller} from "./versiontabs.js";
 import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
@@ -63,8 +63,11 @@ let positions = new Map();
 let heading = null;
 let search = null;
 let detailtabs = new Map();
+let detailanchor = null;
+const detailchoices = new Map();
 const detailscreen = document.querySelector(".versionscreen");
-const detailbuttons = [...detailscreen.querySelectorAll(".archiveclusters .searchplatform")];
+const detailbuttons = [...detailscreen.querySelectorAll(".detailplatforms .searchplatform")];
+const clusterbuttons = detailscreen.querySelector(".detailclusters");
 versionscroller(detailscreen);
 
 document.body.classList.add("archivepage");
@@ -531,18 +534,37 @@ function updateview(view, user) {
     }
 }
 
-async function updatedetailtabs(game, home, loadid) {
-    const regional = isregionalgame(game);
-    const related = platforms.filter(platform => platform.layer === game.layer);
+function showdetailclusters(game, platform) {
+    const clusters = detailtabs.get(game.platform) || new Map();
+    clusterbuttons.hidden = !clusters.size || (clusters.size === 1 && clusters.has("primary"));
+    const labels = new Map([["primary", "main"], ...platform.orbits.filter(([key]) => key !== "primary")]);
+    const order = [...new Set([...labels.keys(), ...clusters.keys()])].filter(key => clusters.has(key));
+    if (order.length !== clusterbuttons.children.length ||
+        order.some((key, index) => clusterbuttons.children[index].dataset.cluster !== key)) {
+        clusterbuttons.replaceChildren(...order.map(key => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "searchplatform buttonart clickable";
+            button.dataset.cluster = key;
+            button.textContent = labels.get(key) || key;
+            return button;
+        }));
+    }
+    for (const button of clusterbuttons.children) {
+        const selected = button.dataset.cluster === gamecluster(game);
+        button.classList.toggle("gold", selected);
+        button.setAttribute("aria-pressed", String(selected));
+    }
+}
+
+async function updatedetailtabs(game, platform, loadid) {
+    const anchor = detailanchor;
+    const home = getplatform(anchor.layer, anchor.platform);
+    const related = platforms.filter(item => item.layer === anchor.layer);
     function update() {
-        const matches = relatedgametabs(game, home, related, settings.unavailable);
-        detailtabs = new Map();
-        for (const button of detailbuttons) {
-            const tab = button.dataset.platform;
-            const key = tab === "regional" ? versiontab(game.platform, !regional) : versiontab(tab, regional);
-            if (matches.has(key)) detailtabs.set(tab, matches.get(key));
-        }
-        updateversiontabs(detailbuttons, game.platform, detailtabs, regional);
+        detailtabs = relatedgametabs(anchor, home, related, settings.unavailable);
+        updateversiontabs(detailbuttons, game.platform, detailtabs);
+        showdetailclusters(game, platform);
     }
     update();
     const pending = related.filter(platform => !platform.games && !platform.error);
@@ -561,14 +583,32 @@ async function updatedetailtabs(game, home, loadid) {
 
 for (const button of detailbuttons) {
     button.addEventListener("click", () => {
-        const game = detailtabs.get(button.dataset.platform);
-        if (game && game !== currentgame) void selectgame(game);
+        if (!currentgame) return;
+        const name = button.dataset.platform;
+        const clusters = detailtabs.get(name);
+        if (!clusters) return;
+        const last = detailchoices.get(name);
+        const game = (last && clusters.get(gamecluster(last))) || clusters.get(gamecluster(currentgame)) ||
+            clusters.get("primary") || clusters.values().next().value;
+        if (game && game !== currentgame) void selectgame(game, true, true);
     });
 }
 
-async function selectgame(game, write = true) {
+clusterbuttons.addEventListener("click", event => {
+    const button = event.target.closest("[data-cluster]");
+    if (!button || !currentgame) return;
+    const game = detailtabs.get(currentgame.platform)?.get(button.dataset.cluster);
+    if (game && game !== currentgame) void selectgame(game, true, true);
+});
+
+async function selectgame(game, write = true, keeptabs = false) {
     if (!settings.unavailable && !game.available) return;
     search?.hide(false);
+    if (!keeptabs || !detailanchor) {
+        detailanchor = game;
+        detailchoices.clear();
+    }
+    detailchoices.set(game.platform, game);
     if (write) {navigation++; document.documentElement.classList.remove("routepending"); links.write(gameroute(game))}
     const loadid = ++currentloadid;
     const platform = getplatform(game.layer, game.platform);
@@ -592,6 +632,8 @@ function goback(write = true) {
     document.querySelector(".backbutton").classList.remove("active");
     const previous = currentgame && getplatform(currentgame.layer, currentgame.platform);
     currentgame = null;
+    detailanchor = null;
+    detailchoices.clear();
     if (previous && previous !== activeplatform) markselection(previous);
     if (write) links.write({platform: activeplatform.name, layer: activeplatform.layer});
     layoutplatform(activeplatform);
@@ -775,7 +817,7 @@ function applysettings(name) {
         for (const platform of platforms) layoutplatform(platform);
         camera.reflow();
         if (search.shown) void search.refresh();
-        else if (currentgame?.available || currentgame && settings.unavailable) void selectgame(currentgame, false);
+        else if (currentgame?.available || currentgame && settings.unavailable) void selectgame(currentgame, false, true);
         else if (readhash().game) void links.restore(true);
     }
 }

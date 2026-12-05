@@ -9,6 +9,10 @@ export function versiontab(platform, regional) {
     return regional ? platform + "/regional" : platform;
 }
 
+export function gamecluster(game) {
+    return game.circle || game.channel || "primary";
+}
+
 export function updateversiontabs(buttons, selected, available, regional = false) {
     for (const button of buttons) {
         const tab = button.dataset.platform;
@@ -72,26 +76,28 @@ function familymatch(left, right, sharedart) {
 }
 
 export function relatedgametabs(game, home, platforms, showunavailable) {
-    const selected = versiontab(game.platform, isregionalgame(game));
-    const matches = new Map([[selected, game]]);
-    const scores = new Map();
+    const tabs = new Map();
     const homefamily = home.games.find(candidate => candidate.familykey === game.familykey && !candidate.channel);
     const identity = familyprofile(homefamily || game);
     const related = platforms.filter(platform => platform.layer === game.layer && platform.games);
     const sharedart = new Set(related.flatMap(platform => [...platformart(platform.games)]));
     for (const platform of related) {
+        const matches = new Map();
+        const scores = new Map();
         const families = new Map(platform.games.filter(candidate => !candidate.channel).map(candidate => [candidate.familykey, candidate]));
         for (const candidate of platform.games) {
-            const tab = versiontab(candidate.platform, isregionalgame(candidate));
-            if (tab === selected || !showunavailable && !candidate.available) continue;
-            const local = platform === home && candidate.familykey === game.familykey;
-            const similarity = local ? 5 : familymatch(identity, familyprofile(families.get(candidate.familykey) || candidate), sharedart);
+            if (!showunavailable && !candidate.available) continue;
+            if (platform === home && candidate.familykey !== game.familykey) continue;
+            const cluster = gamecluster(candidate);
+            const similarity = platform === home ? 5 : familymatch(identity, familyprofile(families.get(candidate.familykey) || candidate), sharedart);
             if (!similarity) continue;
-            const score = similarity * 100 + (platform === home ? 20 : 0) + candidate.importance;
-            if (score <= (scores.get(tab) || 0)) continue;
-            scores.set(tab, score);
-            matches.set(tab, candidate);
+            const score = similarity * 100 + candidate.importance;
+            if (score <= (scores.get(cluster) || 0)) continue;
+            scores.set(cluster, score);
+            matches.set(cluster, candidate);
         }
+        if (platform === home && (showunavailable || game.available)) matches.set(gamecluster(game), game);
+        if (matches.size) tabs.set(platform.name, matches);
     }
-    return matches;
+    return tabs;
 }

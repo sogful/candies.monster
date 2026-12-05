@@ -210,9 +210,19 @@
 
 .versionscreen {padding: var(--archiveinset) 0 0}
 .versionscreen .archiveclusters {
-    min-height: var(--archivecontrol);
+    min-height: var(--archivecontrol); flex-wrap: wrap;
     padding-inline: calc(var(--archivecontrol) + 2 * var(--archiveinset)) var(--archiveinset);
 }
+.detailplatforms, .detailclusters {
+    display: flex; justify-content: center;
+    gap: inherit; min-width: 0;
+}
+.detailplatforms {flex: 1 0 11em; max-width: 20em}
+.detailclusters {
+    flex: 1 1 12em; flex-wrap: wrap;
+    padding-inline-start: 0.35em; border-inline-start: 2px solid #ffffff80;
+}
+.detailclusters[hidden] {display: none}
 .versionscreen .archivescroll {padding: 0.1em 0.7em 0.65em}
 .gameinfo .gamename {
     font-size: 2.3em; line-height: 1;
