@@ -13,6 +13,12 @@ const params = {
     isunlocked: "links for sketchy infinite money mods"
 };
 
+const examples = [
+    ["size", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
+    ["arch", ["arm64"], "download architecture, such as arm64, x64 or x86"],
+    ["platform", ["android", "mega.webp"], "release platform or download source (URL, domain or button filename)"]
+];
+
 function parambutton(param, value, label = "") {
     const button = document.createElement("button");
     button.type = "button";
@@ -32,18 +38,24 @@ export function startsearch(options) {
     const help = document.createElement("ul");
     help.className = "archivesearchhelp";
     help.hidden = true;
-    for (const [param, description] of Object.entries(params)) {
+    const filters = [...Object.entries(params).map(([param, description]) => [param, ["true", "false"], description]), ...examples];
+    for (const [param, values, description] of filters) {
         const row = document.createElement("li");
-        row.append(parambutton(param, "true", param + ": "));
-        const separator = document.createElement("span");
-        separator.className = "searchparamvalue";
-        separator.textContent = "/";
-        const negative = parambutton(param, "false");
-        negative.title = negative.dataset.query;
+        values.forEach((value, index) => {
+            if (index) {
+                const separator = document.createElement("span");
+                separator.className = "searchparamvalue";
+                separator.textContent = "/";
+                row.append(separator);
+            }
+            const button = parambutton(param, value, index ? "" : param + ": ");
+            button.title = button.dataset.query;
+            row.append(button);
+        });
         const note = document.createElement("small");
         note.className = "searchparamdescription";
         note.textContent = description;
-        row.append(separator, negative, note);
+        row.append(note);
         help.append(row);
     }
     form.append(help);
@@ -167,12 +179,7 @@ export function startsearch(options) {
         document.querySelector(".backbutton").classList.add("active");
         if (write) options.write(query, replace);
         const current = ++request;
-        for (const button of platforms) {
-            const selected = button.dataset.platform === options.selected();
-            button.disabled = false;
-            button.setAttribute("aria-pressed", String(selected));
-            button.classList.toggle("gold", selected);
-        }
+        for (const button of platforms) button.disabled = false;
         entries = [];
         offset = 0;
         columns.clear();
@@ -186,7 +193,16 @@ export function startsearch(options) {
             const found = findresults(searchindex(ready), query, options.showunavailable());
             dim(found.games);
             const matchingplatforms = new Set(found.results.map(result => result.record.platform));
-            for (const button of platforms) button.disabled = !matchingplatforms.has(button.dataset.platform);
+            if (matchingplatforms.size === 1 && !matchingplatforms.has(options.selected()) && /(?:^|\s)platform:/i.test(query)) {
+                options.select(matchingplatforms.values().next().value);
+                if (write) options.write(query, true);
+            }
+            for (const button of platforms) {
+                const selected = button.dataset.platform === options.selected();
+                button.setAttribute("aria-pressed", String(selected));
+                button.classList.toggle("gold", selected);
+                button.disabled = !matchingplatforms.has(button.dataset.platform);
+            }
             const results = found.results.filter(result => result.record.platform === options.selected());
             for (let index = 0; index < results.length; index += 2) {
                 const pair = results.slice(index, index + 2);

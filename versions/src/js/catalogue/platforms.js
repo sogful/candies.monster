@@ -34,6 +34,8 @@ const platforms = [
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+export const releaseplatformkeys = new Set(platforms.flatMap(([, icons]) => icons));
+
 export function releaseplatform(version) {
     const platform = platforms.find(([name]) => version === name || version.startsWith(name + " "));
     if (!platform) return {label: version, icons: []};

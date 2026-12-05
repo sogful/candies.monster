@@ -12,10 +12,21 @@ function downloadsize(value) {
     return match ? `${(Math.round(Number(match[1]) * 10) / 10).toFixed(1)}mb` : value;
 }
 
+export function architecturekey(value) {
+    const key = value.replaceAll("\\_", "_").toLowerCase();
+    return downloadbuttons.architectures[key] || key;
+}
+
+export function downloadarchitectures(value) {
+    const raw = String(value || "").toLowerCase().replaceAll("\\_", "_").split(/[,;\s/]+/).filter(Boolean);
+    const architectures = new Set(raw.map(architecturekey));
+    if (downloadbuttons.universal.every(arch => raw.includes(arch))) architectures.add("universal");
+    return architectures;
+}
+
 function downloadarch(value) {
-    const architectures = new Set(String(value || "").toLowerCase().split(/[,;\s/]+/));
-    if (downloadbuttons.universal.every(arch => architectures.has(arch))) return "universal";
-    return [...new Set([...architectures].filter(Boolean).map(arch => downloadbuttons.architectures[arch] || arch))].join(",");
+    const architectures = downloadarchitectures(value);
+    return architectures.has("universal") ? "universal" : [...architectures].join(",");
 }
 
 function downloaddomain(url) {
@@ -25,7 +36,7 @@ function downloaddomain(url) {
     return downloadbuttons.domains.find(item => hostname === item.domain || hostname.endsWith(`.${item.domain}`));
 }
 
-function downloadbutton(download) {
+export function downloadbutton(download) {
     const url = download.url.toLowerCase();
     const mirror = downloadbuttons.mirrors.find(item => url.startsWith(item.prefix) && url.includes(item.contains));
     if (download.kind !== "symbols" && mirror) return mirror.button;
