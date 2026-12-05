@@ -110,7 +110,7 @@ export async function downloadpage(report = () => {}) {
     const template = new DOMParser().parseFromString(markup, "text/html");
     const elements = containsnode(template);
     for (const node of elements) {
-        if (node.matches("base,link[rel=modulepreload],link[rel=preconnect],link[rel=dns-prefetch],link[rel=prefetch]")) {
+        if (node.matches("base,link[rel=modulepreload],link[rel=preconnect],link[rel=dns-prefetch],link[rel=prefetch],link[rel=preload][as=font],link[rel=preload][as=fetch]")) {
             node.remove();
             continue;
         }
@@ -303,10 +303,10 @@ export async function downloadpage(report = () => {}) {
     }
 
     const runtime = await fetch("/assets/static/js/siteui/offlineruntime.js");
-    if (!runtime.ok) throw new Error("couldn't load the offline page tools");
-    zip.file("offline.js", "window.cdmarchivedata = " + serialized(data) + ";\n" + await runtime.text());
+    const boot = runtime.ok ? await runtime.text() : "";
+    if (!boot.trim()) throw new Error("couldn't load the offline page tools");
     const loader = template.createElement("script");
-    loader.src = "offline.js";
+    loader.textContent = "window.cdmarchivedata = " + serialized(data) + ";\n" + boot;
     const charset = template.head.querySelector("meta[charset]");
     if (charset) {
         template.head.prepend(charset);
