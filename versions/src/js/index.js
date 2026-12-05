@@ -42,7 +42,7 @@ const camera = startcamera(viewport, updateview, () => settings.layout === "simp
 const showarrows = startarrows(viewport, platforms, platform => {
     activateplatform(platform, true, true);
     if (search?.shown) void search.scenechange();
-    else links.write({platform: platform.name, layer: platform.layer});
+    else if (!currentgame) links.write({platform: platform.name, layer: platform.layer});
 }, blocked, () => {
     room.prepare();
     const route = {platform: "ios", layer: "fangames", room: true};
@@ -404,7 +404,7 @@ function layoutplatform(platform) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 function blocked() {
-    return currentgame || info.open || roomdialog.open
+    return info.open || roomdialog.open
         || document.documentElement.classList.contains("routepending");
 }
 
@@ -521,7 +521,7 @@ function updateview(view, user) {
     if (centered && centered !== activeplatform) {
         activateplatform(centered);
         if (search?.shown) void search.scenechange();
-        else links.write({platform: centered.name, layer: centered.layer}, true);
+        else if (!currentgame) links.write({platform: centered.name, layer: centered.layer}, true);
     }
 }
 
@@ -574,7 +574,6 @@ async function selectgame(game, write = true) {
     }
     markselection(platform);
     void updatedetailtabs(game, platform, loadid);
-    viewport.inert = window.innerWidth <= 650;
     document.body.classList.add("gameopen");
     const packages = Array.isArray(game.package) ? game.package : [game.package];
     await loadversions(packages, game, loadid, platform.cache, id => id === currentloadid, settings.unavailable);
@@ -588,7 +587,6 @@ function goback(write = true) {
     const previous = currentgame && getplatform(currentgame.layer, currentgame.platform);
     currentgame = null;
     if (previous && previous !== activeplatform) markselection(previous);
-    viewport.inert = false;
     if (write) links.write({platform: activeplatform.name, layer: activeplatform.layer});
     layoutplatform(activeplatform);
     document.body.classList.remove("gameopen");
@@ -633,10 +631,7 @@ viewport.addEventListener("scroll", event => {
     if (settings.layout === "simple" && event.target === activeplatform.circle) updatesimplefade(activeplatform.circle);
     if (latestview && event.target === activeplatform.screen && settings.layout === "default") updateview(latestview, false);
 }, {capture: true, passive: true});
-window.addEventListener("resize", () => {
-    viewport.inert = Boolean(currentgame) && window.innerWidth <= 650;
-    schedulelayout();
-}, {passive: true});
+window.addEventListener("resize", schedulelayout, {passive: true});
 window.visualViewport?.addEventListener("resize", updatevisibleicons, {passive: true});
 const boundsobserver = new ResizeObserver(entries => {
     for (const {target, contentRect} of entries) {

@@ -15,10 +15,12 @@
     text-shadow: 0 0.15em #000;
 }
 
-.archivepage:not(.gameopen) > .sitesettings {
+.archivepage > .sitesettings {
     right: calc(var(--archivesceneright) + var(--archiveinset) + var(--archivecontrol) + 5px);
 }
-.gameopen .archiveinfobutton {display: none}
+.archivepage > .sitemap {
+    right: calc(var(--archivesceneright) + var(--archiveinset));
+}
 
 .archiveinfodialog.discordmembership {
     width: 620px;

@@ -8,6 +8,9 @@
     left: var(--archivesearchleft); z-index: 100000002;
     width: min(18rem, calc(50vw - var(--archivecontrol) - 3 * var(--archiveinset)));
 }
+:is(.searchopen,.gameopen) .archivesearch {
+    width: min(18rem,calc(var(--archivescenewidth) - var(--archivesearchleft) - 2 * var(--archivecontrol) - 2 * var(--archiveinset) - 5px));
+}
 
 .archivesearchfield {
     display: flex; align-items: center;
@@ -101,14 +104,12 @@
     cursor: url("/assets/images/cursors/link.cur"), pointer !important;
 }
 
-.gameopen .archivesearch {display: none}
 .versionhome.pageback {
     top: var(--archiveinset); left: var(--archiveinset);
     width: var(--archivecontrol); height: var(--archivecontrol);
     z-index: 100000003;
 }
 .gameopen .versionhome, .searchopen .versionhome,
-
 .gameicon.searchdim {opacity: 0.25}
 .gameicon[hidden], .orbitlabel[hidden] {display: none}
 
@@ -119,8 +120,10 @@
     right: 0; width: 50vw;
     height: 100vh; height: 100dvh;
     z-index: 99999; box-sizing: border-box;
-    display: flex; flex-direction: column;
-    padding: calc(var(--archivecontrol) + 2 * var(--archiveinset)) 0 0; overflow: hidden;
+    display: grid; grid-template-rows: var(--archivecontrol) minmax(0,1fr);
+    grid-template-columns: calc(var(--archivecontrol) + 2 * var(--archiveinset)) fit-content(7em) minmax(0,1fr);
+    padding: var(--archiveinset) var(--archiveinset) 0 0; overflow: hidden;
+    row-gap: 0.35em;
     color: #fff;
 }
 
@@ -133,6 +136,10 @@
     display: flex; justify-content: center;
     align-items: center; flex-shrink: 0;
     gap: clamp(0.12em,0.65vw,0.35em); margin-bottom: 0.35em;
+}
+.searchresults .searchplatforms {
+    grid-column: 3; grid-row: 1;
+    margin: 0; padding-left: 4px;
 }
 
 .platformdivider {
@@ -148,7 +155,9 @@
     scroll-padding-top: 12px;
 }
 
-.searchresults .archivescroll {padding: 0.1em 0.8em 0.65em}
+.searchresults .archivescroll {
+    grid-column: 1 / -1; padding: 0.1em 0.45em 0.65em 0.8em;
+}
 
 .searchplatform {
     --buttonvertical: 15px; --buttonhorizontal: 26px;
@@ -169,12 +178,12 @@
     text-shadow: 0 0.15em 0 #000;
 }
 .searchstatus {
-    position: absolute; top: var(--archiveinset);
-    left: calc(var(--archivecontrol) + 2 * var(--archiveinset));
-    min-height: var(--archivecontrol); display: grid;
-    align-content: center; white-space: pre-line;
-    font-size: 0.94rem; line-height: 1;
+    grid-column: 2; grid-row: 1;
+    display: grid; align-content: center;
+    white-space: pre-line; font-size: clamp(0.77rem,2.5vw,0.94rem);
+    line-height: 1;
 }
+.searchresults .searchplatform {padding-inline: clamp(0.24em,0.95vw,0.85em)}
 .searchresults .package {overflow-wrap: anywhere}
 
 .searchmatches {
@@ -227,7 +236,7 @@
 
 
     .searchresults {
-        width: 100vw; padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset));
+        width: 100vw;
     }
 
     .searchopen .searchresults, .searchopen .versionbackdrop {

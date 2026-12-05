@@ -12,7 +12,7 @@
     display: block; width: 1.75em;
     transform: scaleX(-1);
 }
-.roomentry[hidden], .gameopen .roomentry {display: none}
+.roomentry[hidden] {display: none}
 
 /*//////////////////////////////////////////////////////////////////////*/
 

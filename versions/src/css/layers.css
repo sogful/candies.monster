@@ -8,17 +8,17 @@
     .archivepage {--archivesceneheight: 100dvh}
 }
 
-.archivepage.searchopen {
+.archivepage:is(.searchopen,.gameopen) {
     --archivescenewidth: 50vw; --archivesceneright: 50vw;
 }
 
 @media (max-width: 650px) {
-    .archivepage.searchopen {
+    .archivepage:is(.searchopen,.gameopen) {
         --archivescenewidth: 100vw; --archivesceneright: 0px;
         --archivesceneheight: 44vh; --archivescenebottom: 56vh;
     }
     @supports (height: 100dvh) {
-        .archivepage.searchopen {
+        .archivepage:is(.searchopen,.gameopen) {
             --archivesceneheight: 44dvh; --archivescenebottom: 56dvh;
         }
     }
@@ -160,7 +160,6 @@
         --headingtop: 78px; --headingsize: 28px;
         padding: 114px 12px 44px;
     }
-    .gameopen .archivelabels {display: none}
 }
 
 .archiveviewport.archivemap {cursor: grab !important}
@@ -188,11 +187,7 @@
 }
 
 .routepending .archivelabels {visibility: hidden}
-.gameopen .archivegesture, .archivegesture[hidden] {display: none}
-
-@media (max-width: 650px) {
-    .gameopen .archiveviewport {pointer-events: none}
-}
+.archivegesture[hidden] {display: none}
 
 .gameicon.iconpending::before {
     content: ""; position: absolute;
@@ -263,8 +258,7 @@
 .archivesimple .roomentry {display: none}
 .archivesimple .layerempty {grid-column: 1 / -1}
 
-.archivearrows[hidden], .archivearrow[hidden],
-.gameopen .archivearrows {display: none}
+.archivearrows[hidden], .archivearrow[hidden] {display: none}
 
 .archivearrow {
     position: fixed; z-index: 1000;
@@ -346,7 +340,7 @@
     overflow: hidden;
 }
 
-.searchopen .archivedefault .gamescreen {
+:is(.searchopen,.gameopen) .archivedefault .gamescreen {
     padding-inline: clamp(32px,calc(var(--archivescenewidth) * 0.09),62px);
 }
 

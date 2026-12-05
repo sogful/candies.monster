@@ -35,10 +35,11 @@
 .description .descriptionsource {color: #8feeff}
 
 @media (max-width: 650px) {
-    .versionbackdrop {width: 100vw}
-
-    .gameopen .gamepanels {visibility: hidden}
-
+    .gameopen .versionscreen, .gameopen .versionbackdrop {
+        top: var(--archivesceneheight); bottom: 0;
+        height: auto; width: 100vw;
+    }
+    .gameopen .backbutton {top: calc(var(--archivesceneheight) + var(--archiveinset))}
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -205,7 +206,10 @@
     cursor: text;
 }
 
-.versionscreen {padding: 0.65em 0 0}
+.versionscreen {padding: var(--archiveinset) 0 0}
+.versionscreen .archiveclusters {
+    min-height: var(--archivecontrol); padding-inline-start: calc(var(--archivecontrol) + 2 * var(--archiveinset));
+}
 .versionscreen .archivescroll {padding: 0.1em 0.7em 0.65em}
 .gameinfo .gamename {
     font-size: 2.3em; line-height: 1;
@@ -302,7 +306,6 @@
 }
 
 @media (max-width: 650px) {
-    .versionscreen {padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset))}
     .versionidentity {font-size: 1.125rem}
     .versionidentity .versionicon {
         width: 60px; height: 60px;

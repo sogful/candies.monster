@@ -6,75 +6,10 @@ import {isregionalgame, updateversiontabs, versionscroller, versiontab} from "./
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-const toggles = ["true", "false"];
-const filters = [
-    ["isstarred", "/assets/images/level/star.webp", toggles, "versions recommended by cut the rope home"],
-    ["hasdownloads", "/assets/images/icons/download.svg", toggles, "versions with available download links"],
-    ["isteraleak", "/assets/images/buttons/download/48/appstore.webp", toggles, "links from the testflight teraleak"],
-    ["iszeptoapp", "/assets/images/icons/games/zeptoapp/enterprise/ios/64.webp", toggles, "links from the zeptoapp leak"],
-    ["isdebugsymbols", "/assets/images/buttons/download/48/symbols.webp", toggles, "links for separate or embedded debug symbols"],
-    ["isunlocked", "/assets/images/icons/archive/unlock.webp", toggles, "links for sketchy infinite money mods"],
-    ["size", "/assets/images/icons/archive/emptybox.webp", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
-    ["arch", null, ["arm64", "x64"], "download architecture, such as arm64, x64 or x86"],
-    ["source", "/assets/images/icons/link.svg", ["mega.nz", "mega.webp"], "download source by URL, domain or button filename"]
-];
-
-function parambutton(param, value, label = "") {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "searchparam clickable";
-    button.dataset.query = param + ":" + value;
-    if (label) {
-        const name = document.createElement("span");
-        name.className = "searchparamname";
-        name.textContent = label;
-        button.append(name);
-    }
-    const argument = document.createElement("span");
-    argument.className = "searchparamvalue";
-    argument.textContent = value;
-    button.append(argument);
-    return button;
-}
-
 export function startsearch(options) {
     const form = document.querySelector(".archivesearch");
     const input = form.querySelector(".archivequery");
-    const help = document.createElement("ul");
-    help.className = "archivesearchhelp";
-    help.hidden = true;
-    for (const [param, icon, values, description] of filters) {
-        const row = document.createElement("li");
-        const picture = document.createElement(icon ? "img" : "span");
-        if (icon) {
-            picture.className = "searchparamicon";
-            picture.src = icon;
-            picture.alt = "";
-            picture.decoding = "async";
-            picture.draggable = false;
-        }
-        const content = document.createElement("div");
-        const choices = document.createElement("div");
-        choices.className = "searchparamchoices";
-        values.forEach((value, index) => {
-            if (index) {
-                const separator = document.createElement("span");
-                separator.className = "searchparamvalue";
-                separator.textContent = "/";
-                choices.append(separator);
-            }
-            const button = parambutton(param, value, index ? "" : param + ": ");
-            button.title = button.dataset.query;
-            choices.append(button);
-        });
-        const note = document.createElement("small");
-        note.className = "searchparamdescription";
-        note.textContent = description;
-        content.append(choices, note);
-        row.append(picture, content);
-        help.append(row);
-    }
-    form.append(help);
+    const help = form.querySelector(".archivesearchhelp");
     const screen = document.querySelector(".searchresults");
     const scroll = versionscroller(screen);
     const status = screen.querySelector(".searchstatus");
@@ -84,6 +19,7 @@ export function startsearch(options) {
     const more = screen.querySelector(".searchmore");
     const platforms = [...screen.querySelectorAll(".searchplatform")];
     const columns = new Map();
+
     let shown = false;
     let request = 0;
     let frame = 0;

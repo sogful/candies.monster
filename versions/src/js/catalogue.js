@@ -32,7 +32,8 @@ function searchbranches(query) {
         const filters = [];
         for (const rawtoken of branch.split(/\s+/).filter(Boolean)) {
             const token = rawtoken.toLowerCase();
-            const flag = token.match(/^is(teraleak|zeptoapp|unlocked|debugsymbols):(true|false)$/);
+            const flag = token.match(/^is(teraleak|zeptoapp|unlocked):(true|false)$/);
+            const debug = token.match(/^(?:hasdebug|isdebugsymbols):(true|false)$/);
             const downloads = token.match(/^hasdownloads:(true|false)$/);
             const recommendation = token.match(/^isstarred:(true|false)$/);
             const parameter = token.match(/^(size|arch|architecture|source):(.+)$/);
@@ -42,6 +43,7 @@ function searchbranches(query) {
                 filters.push(downloadfilter(name, name === "source" ? rawtoken.slice(7) : value));
             } else if (oldsource) filters.push(downloadfilter("source", oldsource[1]));
             else if (flag) flags.push([flag[1], flag[2] === "true"]);
+            else if (debug) flags.push(["debugsymbols", debug[1] === "true"]);
             else if (downloads) availability.push(downloads[1] === "true");
             else if (recommendation) starred.push(recommendation[1] === "true");
             else terms.push(token);
