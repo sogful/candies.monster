@@ -107,7 +107,9 @@
     width: var(--archivecontrol); height: var(--archivecontrol);
     z-index: 100000003;
 }
-.gameopen .versionhome {display: none}
+.gameopen .versionhome, .searchopen .versionhome,
+.gameopen .innerlogo, .searchopen .innerlogo {display: none}
+.searchopen .archivesearch {--sitelogospace: 0px}
 
 .gameicon.searchdim {opacity: 0.25}
 .gameicon[hidden], .orbitlabel[hidden] {display: none}
@@ -148,7 +150,7 @@
     scroll-padding-top: 12px;
 }
 
-.searchresults .archivescroll {padding: 0.1em 0.8em 3.5em}
+.searchresults .archivescroll {padding: 0.1em 0.8em 0.65em}
 
 .searchplatform {
     --buttonvertical: 15px; --buttonhorizontal: 26px;
@@ -206,7 +208,7 @@
     :root {--archivecontrol: 44px}
 
     .archivesearch {
-        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset) - var(--archivecontrol) - 5px - var(--sitelogospace, 0px)));
+        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset) - 5px - var(--sitelogospace, 0px)));
         font-size: 1.125rem;
     }
 
@@ -223,7 +225,6 @@
         width: 100vw; padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset));
     }
 
-    .gameopen .innerlogo {display: none}
     .searchopen .gamepanels {visibility: hidden}
     .searchopen .versionbackdrop {width: 100vw}
 }

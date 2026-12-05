@@ -79,10 +79,22 @@
 /*//////////////////////////////////////////////////////////////////////*/
 
 .backbutton {
-    top: auto; bottom: 0.5em;
+    position: fixed; z-index: 99999999;
+    top: var(--archiveinset); left: var(--archiveinset);
+    width: var(--archivecontrol); height: var(--archivecontrol);
+    display: none;
+}
+.backbutton.active {display: block}
+
+@media (min-width: 651px) {
+    .backbutton {left: calc(50vw + var(--archiveinset))}
 }
 
-.searchopen .versionhome,
+.backbutton img {
+    display: block; width: 100%;
+    height: 100%; object-fit: contain;
+}
+
 .archiveoverlayopen .versionhome,
 .archiveoverlayopen .backbutton {opacity: 0.4}
 
@@ -290,6 +302,7 @@
 }
 
 @media (max-width: 650px) {
+    .versionscreen {padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset))}
     .versionidentity {font-size: 1.125rem}
     .versionidentity .versionicon {
         width: 60px; height: 60px;

@@ -554,7 +554,7 @@ async function selectgame(game, write = true) {
     if (write) {navigation++; document.documentElement.classList.remove("routepending"); links.write(gameroute(game))}
     const loadid = ++currentloadid;
     const platform = getplatform(game.layer, game.platform);
-    activateplatform(platform);
+    activateplatform(platform, platform !== activeplatform);
     const previous = currentgame;
     currentgame = game;
     if (previous && (previous.layer !== game.layer || previous.platform !== game.platform)) {
@@ -580,6 +580,7 @@ function goback(write = true) {
     if (write) links.write({platform: activeplatform.name, layer: activeplatform.layer});
     layoutplatform(activeplatform);
     document.body.classList.remove("gameopen");
+    if (write) viewport.focus({preventScroll: true});
 }
 
 document.addEventListener("click", event => {
@@ -591,8 +592,10 @@ document.addEventListener("click", event => {
         if (game) void selectgame(game);
     } else if (control.classList.contains("backbutton")) {
         event.preventDefault();
-        if (search.shown) search.hide();
-        else goback();
+        if (search.shown) {
+            search.hide();
+            viewport.focus({preventScroll: true});
+        } else goback();
     } else if (control.classList.contains("retryplatform")) {
         const platform = getplatform(control.dataset.layer, control.dataset.platform);
         if (platform) void fetchplatform(platform).then(() => links.restore(true));

@@ -1,22 +1,3 @@
-.archiveinfobutton {
-    position: fixed; top: var(--archiveinset);
-    right: var(--archiveinset); z-index: 100000001;
-    display: grid; place-items: center;
-    border: 0; padding: 0;
-    color: #fff;
-    font-family: var(--sitefont,"Good Dog"),sans-serif;
-    font-size: calc(var(--archivecontrol) * 0.78); line-height: 1;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
-}
-
-.archiveinfobutton span {
-    transform: translateY(-2px);
-    -webkit-text-stroke: 0.12em #000; paint-order: stroke fill;
-    text-shadow: 0 0.15em #000;
-}
-
-.gameopen .archiveinfobutton, .searchopen .archiveinfobutton {display: none}
-
 .archiveinfodialog.discordmembership {
     width: 620px;
 }

@@ -1,54 +1,27 @@
-.archiveinfobutton, .archivesettings {
-    width: var(--archivecontrol); height: var(--archivecontrol);
-}
-
-.archivesettings {
-    position: fixed; top: var(--archiveinset);
-    right: calc(var(--archiveinset) + 5px + var(--archivecontrol)); z-index: 100000001;
-    display: grid; place-items: center;
-    padding: 0.4em; border: 0;
-    color: #fff; font: inherit;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
-}
-
-.archivesettings svg {
-    width: 100%; height: 100%;
-    fill: currentColor; stroke: #000;
-    stroke-width: 2.2; paint-order: stroke fill;
-    filter: drop-shadow(0 calc(0.15em - 1px) #000);
-    overflow: visible;
-}
-
-.gameopen .archivesettings, .searchopen .archivesettings {display: none}
-
-.archivesettingsdialog.discordmembership {
-    width: 560px; text-shadow: none;
-    font-size: 30px;
-}
-.archivesettingsdialog .membershipactions {display: block}
-
 .archivechoices {
     display: block; border: 0;
-    margin: 0; padding: 3px 6px 8px;
+    margin: 0; padding: 0 3px 4px;
     text-align: left;
 }
 
-.archivechoices + .archivechoices {margin-top: 12px}
-.archivechoices legend {font-size: 22px}
+.archivechoices + .archivechoices {
+    margin-top: 4px; padding-top: 5px;
+    border-top: 1px solid rgba(255,255,255,0.32);
+}
+.archivechoices legend {font-size: 0.9em}
 
 .archivechoicesrow {
-    display: flex; flex-wrap: wrap;
+    display: grid;
     gap: 5px;
 }
 
 .archivechoice {
     display: inline-flex; align-items: center;
-    gap: 5px; min-height: 30px;
-    font-size: 20px; line-height: 1.15;
+    gap: 6px; min-height: 23px;
+    font-size: 0.9em; line-height: 1.15;
     cursor: url("/assets/images/cursors/link.cur"), pointer;
 }
 
-.archivesettingsdialog .membershipquestion,
 .archivechoices legend, .archivechoicetext {
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: none; filter: drop-shadow(0 calc(0.15em - 1px) #000);
@@ -64,10 +37,3 @@
 }
 
 .archivechoice input:checked {background-image: url("/assets/images/buttons/checked.png")}
-
-@media (max-width: 650px) {
-    .archivesettingsdialog.discordmembership {
-        max-width: calc(100vw - 32px); padding: 18px;
-    }
-    .archivechoice {font-size: 18px}
-}

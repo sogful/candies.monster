@@ -1,5 +1,3 @@
-import {popup} from "/src/js/browser/popup.js";
-
 const storagekey = "cdm.versions.settings";
 
 function readsettings() {
@@ -13,25 +11,16 @@ function readsettings() {
 }
 
 export function startsettings(change) {
-    const button = document.querySelector(".archivesettings");
-    const template = document.querySelector(".archivesettingstemplate");
+    const options = document.querySelector(".archivesiteoptions");
     const settings = readsettings();
-
-    button.addEventListener("click", () => {
-        const panel = popup(button, "settings");
-        panel.dialog.classList.add("archivesettingsdialog");
-        panel.actions.append(template.content.cloneNode(true));
-        for (const input of panel.actions.querySelectorAll("input")) {
-            input.checked = input.type === "radio" ? settings.layout === input.value : settings[input.name];
-        }
-        panel.actions.addEventListener("change", event => {
-            const input = event.target;
-            settings[input.name] = input.type === "radio" ? input.value : input.checked;
-            try {localStorage.setItem(storagekey, JSON.stringify(settings))} catch {}
-            change(input.name);
-        });
-        panel.open();
+    for (const input of options.querySelectorAll("input")) {
+        input.checked = input.type === "radio" ? settings.layout === input.value : settings[input.name];
+    }
+    options.addEventListener("change", event => {
+        const input = event.target;
+        settings[input.name] = input.type === "radio" ? input.value : input.checked;
+        try {localStorage.setItem(storagekey, JSON.stringify(settings))} catch {}
+        change(input.name);
     });
-
     return settings;
 }
