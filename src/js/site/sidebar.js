@@ -2,7 +2,7 @@ import {clicksound} from "../../../assets/static/js/clicksound.js";
 import {pagetips} from "./pagetips.js";
 
 const navigation = document.querySelector(".sidebar");
-const logo = navigation.querySelector(".sidebarlogo");
+const logo = navigation.querySelector(".homelink");
 const compact = matchMedia("(max-width: 700px) and (min-height: 501px)");
 const toggle = document.createElement("button");
 toggle.type = "button";
@@ -17,7 +17,6 @@ toggle.append(arrow);
 
 function placetoggle() {
     if (document.documentElement.classList.contains("navigationhidden")) navigation.after(toggle);
-    else if (compact.matches) navigation.prepend(toggle);
     else logo.append(toggle);
 }
 
@@ -68,7 +67,7 @@ document.addEventListener("pointerdown", event => {
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !drawer.hidden) {
         closebuttons();
-        homelink.focus({preventScroll: true});
+        document.querySelector(".sitesettings")?.focus({preventScroll: true});
     }
 });
 

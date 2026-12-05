@@ -7,6 +7,10 @@
     text-shadow: 0 0.15em 0 #000;
 }
 
+@media (min-width: 701px), (max-height: 500px) {
+    .homepage .morestuff {right: 24px}
+}
+
 .linkshade {
     position: fixed; inset: 0;
     background: #000; opacity: 0;

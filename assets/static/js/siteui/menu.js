@@ -30,14 +30,14 @@ function stylesheet(href) {
 }
 
 async function initialize() {
-    if (/^\/(?:preview|edit)(?:\/|$)/.test(location.pathname)) return;
+    const compact = /^\/(?:preview|edit)(?:\/|$)/.test(location.pathname);
     const homepage = document.body.classList.contains("homepage");
     const offline = window.cdmoffline || location.protocol === "file:";
     const live = offline ? "https://candies.monster" : "";
     await stylesheet("/assets/static/css/sitemenu.css");
 
-    const logo = document.querySelector(".sitemaplogo") || element("button", "sitemaplogo innerlogo clickable");
-    if (!homepage) {
+    if (!homepage && !compact) {
+        const logo = element("div", "sitemaplogo innerlogo");
         const picture = element("picture");
         const source = element("source");
         source.media = "(min-width: 800px)";
@@ -55,11 +55,21 @@ async function initialize() {
         document.body.append(logo);
         document.documentElement.classList.add("sitehaslogo");
     }
-    logo.setAttribute("aria-expanded", "false");
+    const trigger = element("button", "sitesettings roundbutton clickable");
+    trigger.setAttribute("aria-expanded", "false");
+    const gear = element("img");
+    gear.src = "/assets/images/icons/settings.svg";
+    gear.alt = "settings";
+    gear.draggable = false;
+    trigger.title = "settings";
+    trigger.append(gear);
+    document.body.append(trigger);
+
+    const legacyfooter = () => document.documentElement.classList.contains("oldhome");
 
     const menu = document.querySelector(".sitemap") || element("nav", "sitemap");
-    menu.hidden = true;
-    document.body.append(menu);
+    menu.hidden = !legacyfooter();
+    if (!legacyfooter()) document.body.append(menu);
     const docs = link("docs", homepage ? "#documentation" : live + "/#documentation");
     const credits = link("credits", homepage ? "#credits" : live + "/#credits");
     const github = link("github", "https://github.com/sogful/candies.monster");
@@ -73,40 +83,28 @@ async function initialize() {
     status.setAttribute("role", "status");
     menu.append(status);
 
-    function position() {
-        if (menu.hidden) return;
-        const bounds = logo.getBoundingClientRect();
-        const beside = homepage && !matchMedia("(max-width: 700px) and (min-height: 501px)").matches &&
-            !document.documentElement.classList.contains("oldhome");
-        const left = beside ? bounds.right + 5 : bounds.left;
-        const top = beside ? bounds.top : bounds.bottom + 5;
-        menu.style.left = Math.max(5, Math.min(left, innerWidth - menu.offsetWidth - 5)) + "px";
-        menu.style.top = Math.max(5, Math.min(top, innerHeight - menu.offsetHeight - 5)) + "px";
-    }
     function close() {
-        menu.hidden = true;
-        logo.setAttribute("aria-expanded", "false");
+        menu.hidden = !legacyfooter();
+        trigger.setAttribute("aria-expanded", "false");
     }
-    logo.addEventListener("click", () => {
+    trigger.addEventListener("click", () => {
         menu.hidden = !menu.hidden;
-        logo.setAttribute("aria-expanded", String(!menu.hidden));
+        trigger.setAttribute("aria-expanded", String(!menu.hidden));
         if (!menu.hidden) document.dispatchEvent(new Event("closesitebuttons"));
-        position();
     });
+    document.dispatchEvent(new Event("sitemapready"));
     menu.addEventListener("click", event => {
-        if (event.target.closest("a")) close();
+        if (event.target.closest("a, .archiveinfobutton")) close();
     });
     document.addEventListener("pointerdown", event => {
-        if (!menu.contains(event.target) && !logo.contains(event.target)) close();
+        if (!menu.contains(event.target) && !trigger.contains(event.target)) close();
     });
     document.addEventListener("keydown", event => {
-        if (event.key !== "Escape" || menu.hidden) return;
+        if (event.key !== "Escape" || menu.hidden || legacyfooter()) return;
         close();
-        logo.focus({preventScroll: true});
+        trigger.focus({preventScroll: true});
     });
     for (const type of ["closesitemap", "homeviewchange"]) document.addEventListener(type, close);
-    window.addEventListener("resize", position, {passive: true});
-    document.addEventListener("scroll", position, {capture: true, passive: true});
 
     if (homepage) buttons.addEventListener("click", () => {
         close();
@@ -123,7 +121,7 @@ async function initialize() {
                     stylesheet("/src/css/site/documents.css"),
                 ]);
                 const {opendocument} = await import("./documentoverlay.js");
-                opendocument(logo, view);
+                opendocument(trigger, view);
             });
         }
     }
@@ -136,7 +134,7 @@ async function initialize() {
         close();
         await stylesheet("/src/css/browser/discord.css");
         opening = false;
-        feedback(logo);
+        feedback(trigger);
     }
     feedbackbutton.addEventListener("click", openfeedback);
     if (new URLSearchParams(location.search).has("feedback")) openfeedback();
@@ -146,14 +144,13 @@ async function initialize() {
         status.textContent = "preparing download…";
         try {
             const {downloadpage} = await import("./offline.js");
-            await downloadpage(text => {status.textContent = text; position()});
+            await downloadpage(text => {status.textContent = text});
             status.textContent = "download ready";
         } catch (error) {
             console.error("could not prepare offline download", error);
             status.textContent = "could not prepare the download";
         } finally {
             download.disabled = false;
-            position();
         }
     });
 }

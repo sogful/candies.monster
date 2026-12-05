@@ -1,4 +1,6 @@
 export function pagetips(scroller) {
+    if (document.documentElement.classList.contains("oldmode")) return;
+
     const tip = document.createElement("div");
     tip.className = "downloadpopup sitepagetip";
     tip.hidden = true;

@@ -10,15 +10,15 @@
     display: block; width: 100%;
     padding: 0; border: 0;
     background: none; line-height: 0;
-    cursor: url("/assets/images/cursors/link.cur"),pointer;
+    cursor: inherit;
 }
 
-.sitemaplogo img {
+.sitemaplogo picture img {
     transform: scale(1.05); pointer-events: none;
 }
 
 .innerlogo {
-    position: fixed; z-index: 100000001;
+    position: fixed; z-index: 5000;
     top: 8px; left: 55px;
     width: 64px; height: 38px;
 }
@@ -40,9 +40,11 @@
 }
 
 .sitemap {
-    position: fixed; z-index: 100000004;
+    position: fixed; z-index: 6001;
+    top: 51px; right: 8px;
     display: grid; min-width: 104px;
-    max-width: calc(100vw - 10px); box-sizing: border-box;
+    max-width: calc(100vw - 16px); box-sizing: border-box;
+    max-height: calc(100dvh - 59px); overflow-y: auto;
     gap: 3px; padding: 8px 12px;
     border-radius: 9px; background: rgba(0,0,0,0.5);
     font: 21px/1.1 var(--sitefont,"Good Dog"),sans-serif;
@@ -50,6 +52,33 @@
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em 0 #000;
 }
+
+.sitesettings {
+    position: fixed; z-index: 6000;
+    top: 8px; right: 8px;
+    display: grid; place-items: center;
+    width: 36px; height: 36px;
+    padding: 7px; border: 0;
+    cursor: url("/assets/images/cursors/link.cur"),pointer;
+}
+
+.sitesettings img {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 2px #000); pointer-events: none;
+}
+
+.archivepage .sitesettings {
+    width: var(--archivecontrol); height: var(--archivecontrol);
+    z-index: 100000001;
+}
+
+.archivepage .sitemap {
+    z-index: 100000004;
+    top: calc(13px + var(--archivecontrol));
+}
+
+.editorpage .intakegithub {right: 52px}
+.editorpage .editorheader {padding-right: 47px}
 
 .sitemap[hidden], .sitemapstatus:empty {display: none}
 
@@ -73,6 +102,8 @@
     right: 3px; height: 1px;
     background: rgba(255,255,255,0.32); pointer-events: none;
 }
+
+.sitemap a:any-link {color: #fff}
 
 .sitemap a:hover, .sitemap button:hover {background: rgba(255,255,255,0.2)}
 .sitemap button:disabled {opacity: 0.55}

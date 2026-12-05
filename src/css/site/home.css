@@ -77,9 +77,8 @@
 }
 
 .sidebarlogo {
-    position: relative; width: var(--fullnavigationwidth);
+    position: relative; width: calc(var(--fullnavigationwidth) - 8px);
     flex-shrink: 0; line-height: 0;
-    padding-bottom: 23px;
 }
 
 .sidebarlogo img {
@@ -95,7 +94,7 @@
     position: absolute; inset: 0;
 }
 
-.homelink img {
+.homelink picture img {
     display: block; width: 100%;
     height: 100%; object-fit: contain;
 }
@@ -141,11 +140,12 @@
 }
 
 .smallnav {
-    grid-template-columns: repeat(2,var(--navsmall)); gap: 0;
+    --pairunit: calc(var(--navsmall) - 4px);
+    grid-template-columns: repeat(2,var(--pairunit)); gap: 0 4px;
 }
 
 .smallnav .navlink {
-    width: var(--navsmall); height: auto;
+    width: var(--pairunit); height: auto;
 }
 
 .smallnav .button, .navcompact .button {width: 100%}
@@ -258,12 +258,12 @@
     .site {flex-direction: column}
     .middleclick {display: none}
     .sidebar {
-        --topbar-height: 95px;
-        --navunit: clamp(21px,calc((100vw - 94px) / 8),34px);
+        --navunit: clamp(21px,calc((100vw - 137px) / 8),34px);
+        --topbar-height: max(95px,calc(var(--navunit) * 2 + 43px));
         --navlarge: calc(var(--navunit) * 2);
         flex-direction: column; align-items: center;
         width: 100%; height: var(--topbar-height);
-        flex: 0 0 var(--topbar-height); padding: 3px 0;
+        flex: 0 0 var(--topbar-height); padding: 3px 46px 3px 0;
         gap: 3px; overflow-x: hidden;
         overflow-y: hidden; white-space: nowrap;
         pointer-events: none;
@@ -294,7 +294,7 @@
     }
     .sidebarlogo {
         width: clamp(49px,17.5vw,98px); align-self: center;
-        padding-bottom: 0;
+        margin-inline: 4px;
     }
     html:not(.oldhome) .homepage .homelink {padding-top: 63.4921%}
     html:not(.oldhome) .navbuttons {
@@ -320,12 +320,17 @@
         flex-shrink: 0;
     }
     .smallnav {
-        grid-template-columns: repeat(3,var(--navunit)); grid-template-rows: repeat(2,var(--navunit));
-        grid-auto-flow: column; gap: 0;
+        --pairunit: calc(var(--navunit) - 3px);
+        grid-template-columns: repeat(3,var(--pairunit)); grid-template-rows: repeat(2,var(--navunit));
+        grid-auto-flow: column; gap: 0 3px;
         grid-column: 2; grid-row: 1;
     }
     .smallnav .navlink {
-        width: var(--navunit); height: var(--navunit);
+        width: var(--pairunit); height: var(--navunit);
+    }
+    html:not(.oldhome) .navbuttons .navcompact .button,
+    html:not(.oldhome) .navminimal .navbuttons .navlink .button {
+        width: calc(100% - 3px);
     }
     html:not(.oldmode) .navminimal .navbuttons {
         grid-auto-flow: column; gap: 0;
@@ -351,7 +356,7 @@
 }
 
 @media (max-width: 360px) and (min-height: 501px) {
-    .sidebar {--topbar-height: 101px}
+    .sidebar {--topbar-height: 105px}
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,7 +10,7 @@
 .filtertop {
     display: flex; align-items: center;
     flex-wrap: nowrap; gap: 4px;
-    padding: 0 48px 0 var(--filterinset);
+    padding: 0 92px 0 var(--filterinset);
 }
 .levelsearch {
     width: 360px; min-width: 0;

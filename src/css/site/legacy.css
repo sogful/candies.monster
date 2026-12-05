@@ -14,8 +14,9 @@
     height: auto; min-height: 100vh;
 }
 .oldhome .site {
-    display: block; height: auto;
-    min-height: 100vh;
+    display: flex; flex-direction: column;
+    height: auto; min-height: 100vh;
+    min-height: 100dvh;
 }
 .oldhome .shadow {display: none}
 .oldhome .levelbrowser {
@@ -24,9 +25,9 @@
 }
 .oldhome .levelcontent, .oldhome .levelfilters {display: none}
 .oldhome .sidebar {
-    width: min(90vw,700px); height: 90vh;
-    flex: none; flex-direction: column;
-    min-height: 0; padding: 0;
+    width: min(90vw,700px); height: auto;
+    flex: 1 0 auto; flex-direction: column;
+    min-height: 0; padding: 12px 0;
     margin: 0 auto; gap: 8px;
     background: none; overflow: visible;
     font-size: 20px; justify-content: center;
@@ -41,9 +42,14 @@
     margin: 1em; padding: 0;
     filter: drop-shadow(0 0 12px rgba(0,0,0,0.33));
 }
+.oldhome .navbuttons {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    width: 100%; min-width: 0;
+}
 .oldhome .buttons {
     display: flex; flex-wrap: nowrap;
-    justify-content: center; align-items: center;
+    justify-content: center; align-items: flex-start;
     max-width: 700px; width: 100%;
     gap: 8px 0; order: initial;
 }
@@ -53,19 +59,31 @@
 }
 .oldhome .smallnav .navlink {
     width: 50px; height: auto;
-    flex: 0 1 50px; min-width: 0;
+    flex: 0 0 50px; min-width: 0;
 }
+.oldhome .smallnav {flex-wrap: wrap}
+
 .oldhome .navlink .button {
     width: 100%; max-width: 100px;
     background-size: 100%;
     filter: drop-shadow(0 0 12px rgba(0,0,0,0.33));
 }
+.oldhome .buttonlabel {
+    display: block; max-width: 100%;
+    padding: 2px 3px 0; box-sizing: border-box;
+    color: #fff; font-size: 13px;
+    text-align: center; line-height: 1.1;
+    white-space: normal; overflow-wrap: anywhere;
+}
+
+.oldhome .smallnav .buttonlabel {font-size: 11px}
+
 .oldhome .resourceblurb {
     display: block; width: auto;
     margin: 1em 0; white-space: normal;
     font-size: 20px; line-height: normal;
 }
-.oldhome .sidebartoggle {display: none}
+.oldhome .sidebartoggle, .oldhome .sitesettings {display: none}
 .oldhome .sitenavigation {visibility: visible}
 .oldmode:not(.oldhome) .sidebar,
 .oldmode:not(.oldhome) .sidebartoggle,
@@ -78,6 +96,37 @@
     line-height: 0; pointer-events: auto;
 }
 .legacyexit img {width: 100%}
-@media (max-width: 400px) {
-    .oldhome .buttonlabel {display: none}
+/*//////////////////////////////////////////////////////////////////////*/
+
+.legacyfooter {
+    width: min(92vw,700px); margin: 0 auto;
+    padding: 0 0 8px; pointer-events: auto;
+}
+
+.legacyfooter[hidden] {display: none}
+
+.legacyfooter .sitemap {
+    position: static; display: flex;
+    justify-content: center; flex-wrap: wrap;
+    min-width: 0; max-width: none;
+    gap: 3px 6px; padding: 0;
+    border: 0; background: none;
+    font-size: 15px; line-height: 1.15;
+}
+
+.legacyfooter .sitemap > :is(a,button) {
+    padding: 0; margin: 0;
+    background: none; color: #8feeff;
+}
+
+.legacyfooter .sitemap > :is(a,button) + :is(a,button)::before {
+    content: "•"; display: inline-block;
+    position: static; margin-right: 6px;
+    width: auto; height: auto;
+    background: none; color: #dfdfdf;
+    pointer-events: none;
+}
+
+.legacyfooter .sitemapstatus {
+    flex-basis: 100%; text-align: center;
 }

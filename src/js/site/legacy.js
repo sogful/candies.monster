@@ -4,7 +4,7 @@ const footer = document.querySelector(".sitemap");
 const switcher = document.createElement("a");
 switcher.className = "sitemapsection";
 switcher.href = location.pathname;
-switcher.textContent = old ? "new" : "old";
+switcher.textContent = old ? "new site" : "old site";
 switcher.addEventListener("click", event => {
     event.preventDefault();
     try {localStorage.setItem("homeversion", old ? "new" : "old")} catch {}
@@ -39,8 +39,26 @@ if (old) {
     image.alt = "levels";
     levels.title = "browse custom Cut the Rope levels";
     levels.append(image);
-    const buttons = document.querySelector(".bignav");
-    buttons.prepend(levels);
+    const site = document.querySelector(".site");
+    document.querySelector(".bignav").prepend(levels);
+    const labels = new Map([
+        ["/versions/", "game versions"], ["/preview/", "preview"], ["/split/", "splitter"],
+        ["/fonts/", "font gen"], ["/leaderboards/", "scores"], ["/music/", "music"],
+        ["/cards.html", "cards"], ["/comics.html", "comics"], ["/snow.html", "snow!"]
+    ]);
+    for (const link of document.querySelectorAll(".navlink")) {
+        const icon = link.querySelector("img");
+        const name = labels.get(new URL(link.href).pathname) || icon?.alt;
+        if (!name) continue;
+        if (icon) icon.alt = "";
+        const label = document.createElement("span");
+        label.className = "buttonlabel";
+        label.textContent = name;
+        link.append(label);
+    }
+    const bottom = document.createElement("footer");
+    bottom.className = "legacyfooter";
+    site.append(bottom);
     const back = document.createElement("a");
     back.className = "legacyback clickable";
     back.href = "#";
@@ -53,12 +71,16 @@ if (old) {
     const exit = back.cloneNode(true);
     exit.className = "legacyexit clickable";
     reload(exit, "");
-    document.querySelector(".site").append(exit);
+    site.append(exit);
     const logo = document.querySelector(".homelink source");
     logo.media = "all";
     function render() {
         const home = !location.hash || location.hash === "#";
         document.documentElement.classList.toggle("oldhome", home);
+        bottom.hidden = !home;
+        if (home && footer.parentElement !== bottom) bottom.append(footer);
+        if (!home && footer.parentElement === bottom) document.body.append(footer);
+        footer.hidden = !home;
         back.hidden = !location.hash.startsWith("#levels");
         window.dispatchEvent(new Event("resize"));
     }
