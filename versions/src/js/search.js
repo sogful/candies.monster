@@ -2,7 +2,7 @@ import {gameroute, readhash, routehash} from "./links.js";
 import {packageheader, versionpanel} from "./catalogue/versions.js";
 import {findresults, searchindex} from "./catalogue.js";
 import {setoverlay} from "./overlays.js";
-import {gametab, updateversiontabs, versionscroller} from "./versiontabs.js";
+import {isregionalgame, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -12,9 +12,10 @@ const filters = [
     ["hasdownloads", "/assets/images/icons/download.svg", toggles, "versions with available download links"],
     ["isteraleak", "/assets/images/buttons/download/48/appstore.webp", toggles, "links from the testflight teraleak"],
     ["iszeptoapp", "/assets/images/icons/games/zeptoapp/enterprise/ios/64.webp", toggles, "links from the zeptoapp leak"],
+    ["isdebugsymbols", "/assets/images/buttons/download/48/symbols.webp", toggles, "links for separate or embedded debug symbols"],
     ["isunlocked", "/assets/images/icons/archive/unlock.webp", toggles, "links for sketchy infinite money mods"],
     ["size", "/assets/images/icons/archive/emptybox.webp", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
-    ["arch", "/assets/images/icons/editor/code.png", ["arm64", "x64"], "download architecture, such as arm64, x64 or x86"],
+    ["arch", null, ["arm64", "x64"], "download architecture, such as arm64, x64 or x86"],
     ["source", "/assets/images/icons/link.svg", ["mega.nz", "mega.webp"], "download source by URL, domain or button filename"]
 ];
 
@@ -23,7 +24,12 @@ function parambutton(param, value, label = "") {
     button.type = "button";
     button.className = "searchparam clickable";
     button.dataset.query = param + ":" + value;
-    button.append(label);
+    if (label) {
+        const name = document.createElement("span");
+        name.className = "searchparamname";
+        name.textContent = label;
+        button.append(name);
+    }
     const argument = document.createElement("span");
     argument.className = "searchparamvalue";
     argument.textContent = value;
@@ -39,12 +45,14 @@ export function startsearch(options) {
     help.hidden = true;
     for (const [param, icon, values, description] of filters) {
         const row = document.createElement("li");
-        const picture = document.createElement("img");
-        picture.className = "searchparamicon";
-        picture.src = icon;
-        picture.alt = "";
-        picture.decoding = "async";
-        picture.draggable = false;
+        const picture = document.createElement(icon ? "img" : "span");
+        if (icon) {
+            picture.className = "searchparamicon";
+            picture.src = icon;
+            picture.alt = "";
+            picture.decoding = "async";
+            picture.draggable = false;
+        }
         const content = document.createElement("div");
         const choices = document.createElement("div");
         choices.className = "searchparamchoices";
@@ -83,15 +91,6 @@ export function startsearch(options) {
     let offset = 0;
     let regional = false;
 
-    function selected() {
-        return regional ? "regional" : options.selected();
-    }
-
-    function select(tab) {
-        regional = tab === "regional";
-        if (!regional) options.select(tab);
-    }
-
     function showhelp(target = document.activeElement) {
         const visible = (target === input || help.contains(target)) && !input.value.trim();
         if (help.hidden === !visible) return;
@@ -114,7 +113,9 @@ export function startsearch(options) {
         if (!shown) return;
         shown = false;
         screen.hidden = true;
+        dim();
         document.body.classList.remove("searchopen");
+        options.resize();
         document.querySelector(".backbutton").classList.remove("active");
         if (write) options.write("", false);
     }
@@ -179,14 +180,13 @@ export function startsearch(options) {
         more.hidden = offset >= entries.length;
     }
 
-    async function run(write = true) {
+    async function run(write = true, pick = true) {
         const query = input.value.trim();
         showhelp();
         clear.hidden = !input.value;
         empty.hidden = true;
         if (!query) {
             options.close();
-            dim();
             hide(false);
             if (write) options.write("", true);
             return;
@@ -196,10 +196,11 @@ export function startsearch(options) {
         shown = true;
         screen.hidden = false;
         document.body.classList.add("searchopen");
+        if (!replace) options.resize();
         document.querySelector(".backbutton").classList.add("active");
         if (write) options.write(query, replace, regional ? "regional" : "");
         const current = ++request;
-        updateversiontabs(platforms, selected(), new Set());
+        updateversiontabs(platforms, options.selected(), new Set(), regional);
         entries = [];
         offset = 0;
         columns.clear();
@@ -207,25 +208,36 @@ export function startsearch(options) {
         more.hidden = true;
         scroll.scrollTop = 0;
         scroll.classList.remove("fadeabove");
-        status.textContent = "Searching...";
+        status.textContent = "searching...";
         try {
             const ready = await options.ready();
             if (current !== request) return;
             const found = findresults(searchindex(ready), query, options.showunavailable());
-            dim(found.games);
             const bytab = new Map();
             for (const result of found.results) {
-                const tab = gametab(result.record.game);
+                const tab = versiontab(result.record.platform, isregionalgame(result.record.game));
                 if (!bytab.has(tab)) bytab.set(tab, []);
                 bytab.get(tab).push(result);
             }
-            if (bytab.size && !bytab.has(selected())) {
-                const first = platforms.find(button => bytab.has(button.dataset.platform));
-                if (first) select(first.dataset.platform);
-                if (write) options.write(query, true, regional ? "regional" : "");
+            const names = platforms.map(button => button.dataset.platform).filter(tab => tab !== "regional");
+            let device = options.selected();
+            if (pick && bytab.size && !bytab.has(versiontab(device, regional))) {
+                const same = names.find(name => bytab.has(versiontab(name, regional)));
+                const next = same || (bytab.has(versiontab(device, !regional)) ? device :
+                    names.find(name => bytab.has(versiontab(name, !regional))));
+                if (next) {
+                    if (!same) regional = !regional;
+                    if (next !== device) options.select(next);
+                    device = next;
+                    if (write) options.write(query, true, regional ? "regional" : "");
+                }
             }
-            updateversiontabs(platforms, selected(), bytab);
-            const results = bytab.get(selected()) || [];
+            const available = new Set(names.filter(name => bytab.has(versiontab(name, regional))));
+            if (regional || bytab.has(versiontab(device, true))) available.add("regional");
+            updateversiontabs(platforms, device, available, regional);
+            dim(new Set(found.results.filter(result => isregionalgame(result.record.game) === regional)
+                .map(result => result.record.game)));
+            const results = bytab.get(versiontab(device, regional)) || [];
             for (let index = 0; index < results.length; index += 2) {
                 const pair = results.slice(index, index + 2);
                 entries.push(...pair.map(result => ({...result, version: null})));
@@ -237,14 +249,14 @@ export function startsearch(options) {
                 }
             }
             const versions = results.reduce((count, result) => count + result.versions.length, 0);
-            const games = results.length;
-            status.textContent = games ? `${games} ${games === 1 ? "game" : "games"}, ${versions} ${versions === 1 ? "version" : "versions"}` : "";
+            const games = new Set(results.map(result => result.record.game)).size;
+            status.textContent = `${games} ${games === 1 ? "game" : "games"}\n${versions} ${versions === 1 ? "version" : "versions"}`;
             empty.hidden = games > 0;
             append();
         } catch (error) {
             if (current !== request) return;
             console.error("Unable to search versions", error);
-            status.textContent = "Unable to search versions";
+            status.textContent = "unable to search versions";
         }
     }
 
@@ -252,10 +264,12 @@ export function startsearch(options) {
 
     for (const button of platforms) {
         button.addEventListener("click", () => {
-            if (button.disabled || button.dataset.platform === selected()) return;
+            const tab = button.dataset.platform;
+            if (button.disabled || tab === options.selected()) return;
             cancelAnimationFrame(frame);
-            select(button.dataset.platform);
-            void run();
+            if (tab === "regional") regional = !regional;
+            else options.select(tab);
+            void run(true, false);
         });
     }
 
@@ -319,6 +333,7 @@ export function startsearch(options) {
     return {
         hide,
         refresh: () => run(false),
+        scenechange: () => run(true, false),
         get shown() {return shown},
         restore: async (value, tab) => {
             regional = tab === "regional";

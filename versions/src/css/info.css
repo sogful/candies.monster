@@ -1,6 +1,6 @@
 .archiveinfobutton {
     position: fixed; top: var(--archiveinset);
-    right: var(--archiveinset); z-index: 100000001;
+    right: calc(var(--archivesceneright) + var(--archiveinset)); z-index: 100000001;
     width: var(--archivecontrol); height: var(--archivecontrol);
     display: grid; place-items: center;
     padding: 0; border: 0;
@@ -15,10 +15,10 @@
     text-shadow: 0 0.15em #000;
 }
 
-.archivepage:not(.gameopen):not(.searchopen) > .sitesettings {
-    right: calc(var(--archiveinset) + var(--archivecontrol) + 5px);
+.archivepage:not(.gameopen) > .sitesettings {
+    right: calc(var(--archivesceneright) + var(--archiveinset) + var(--archivecontrol) + 5px);
 }
-.gameopen .archiveinfobutton, .searchopen .archiveinfobutton {display: none}
+.gameopen .archiveinfobutton {display: none}
 
 .archiveinfodialog.discordmembership {
     width: 620px;

@@ -1,20 +1,43 @@
+.archivepage {
+    --archivescenewidth: 100vw;
+    --archivesceneheight: 100vh;
+    --archivesceneright: 0px; --archivescenebottom: 0px;
+}
+
+@supports (height: 100dvh) {
+    .archivepage {--archivesceneheight: 100dvh}
+}
+
+.archivepage.searchopen {
+    --archivescenewidth: 50vw; --archivesceneright: 50vw;
+}
+
+@media (max-width: 650px) {
+    .archivepage.searchopen {
+        --archivescenewidth: 100vw; --archivesceneright: 0px;
+        --archivesceneheight: 44vh; --archivescenebottom: 56vh;
+    }
+    @supports (height: 100dvh) {
+        .archivepage.searchopen {
+            --archivesceneheight: 44dvh; --archivescenebottom: 56dvh;
+        }
+    }
+}
+
 .archiveviewport {
     position: relative; overflow: hidden;
-    width: 100%; height: 100vh;
-    height: 100dvh; overscroll-behavior: none;
+    width: var(--archivescenewidth,100vw); height: var(--archivesceneheight,100vh);
+    margin-right: auto; overscroll-behavior: none;
     touch-action: none; outline: none;
 }
 
 .archivecanvas {
-    --cellheight: 100vh;
-    --blend: clamp(60px,14vh,144px);
+    --cellwidth: var(--archivescenewidth,100vw);
+    --cellheight: var(--archivesceneheight,100vh);
+    --blend: clamp(60px,calc(var(--cellheight) * 0.14),144px);
     position: absolute; inset: 0 auto auto 0;
     width: max-content; transform-origin: 0 0;
     isolation: isolate; will-change: transform;
-}
-
-@supports (height: 100dvh) {
-    .archivecanvas {--cellheight: 100dvh}
 }
 
 .archivelayer {
@@ -35,7 +58,7 @@
 
 .layerart {
     position: absolute; inset: 0;
-    display: grid; grid-template-columns: repeat(3,100vw);
+    display: grid; grid-template-columns: repeat(3,var(--cellwidth));
     z-index: -1; pointer-events: none;
 }
 
@@ -53,8 +76,8 @@
 
 .archivemap .layerart {
     --artbox: calc(var(--layerheight,var(--cellheight)) + 2 * var(--blend));
-    --artwidth: max(100vw,calc(var(--artbox) * 16 / 9));
-    --artheight: max(56.25vw,var(--artbox));
+    --artwidth: max(var(--cellwidth),calc(var(--artbox) * 16 / 9));
+    --artheight: max(calc(var(--cellwidth) * 0.5625),var(--artbox));
     --arttop: calc((var(--artbox) - var(--artheight)) / 2);
     inset: calc(0px - var(--blend)) 0;
 }
@@ -100,7 +123,7 @@
 }
 
 .gamepanels {
-    display: grid; grid-template-columns: repeat(3,100vw);
+    display: grid; grid-template-columns: repeat(3,var(--cellwidth));
 }
 
 .gamescreen {
@@ -137,7 +160,7 @@
         --headingtop: 78px; --headingsize: 28px;
         padding: 114px 12px 44px;
     }
-    .gameopen .archivelabels, .searchopen .archivelabels {display: none}
+    .gameopen .archivelabels {display: none}
 }
 
 .archiveviewport.archivemap {cursor: grab !important}
@@ -148,9 +171,10 @@
 
 .archivegesture {
     position: fixed; z-index: 999;
-    left: 50%; bottom: max(0.55em,env(safe-area-inset-bottom));
+    left: calc(var(--archivescenewidth) / 2);
+    bottom: calc(var(--archivescenebottom) + max(0.55em,env(safe-area-inset-bottom)));
     transform: translateX(-50%);
-    width: max-content; max-width: calc(100vw - 2em);
+    width: max-content; max-width: calc(var(--archivescenewidth) - 2em);
     color: #fff; text-align: center;
     font-size: 1rem; pointer-events: none;
     -webkit-text-stroke: 0.14em #000; paint-order: stroke fill;
@@ -164,8 +188,7 @@
 }
 
 .routepending .archivelabels {visibility: hidden}
-.gameopen .archivegesture, .searchopen .archivegesture, .archivegesture[hidden] {display: none}
-.searchopen .archiveviewport {pointer-events: none}
+.gameopen .archivegesture, .archivegesture[hidden] {display: none}
 
 @media (max-width: 650px) {
     .gameopen .archiveviewport {pointer-events: none}
@@ -241,7 +264,7 @@
 .archivesimple .layerempty {grid-column: 1 / -1}
 
 .archivearrows[hidden], .archivearrow[hidden],
-.gameopen .archivearrows, .searchopen .archivearrows {display: none}
+.gameopen .archivearrows {display: none}
 
 .archivearrow {
     position: fixed; z-index: 1000;
@@ -261,25 +284,25 @@
 }
 
 .archiveleft, .archiveright {
-    top: 50%; transform: translateY(-50%);
+    top: calc(var(--archivesceneheight) / 2); transform: translateY(-50%);
 }
 
 .archiveleft {left: 0.5em}
-.archiveright {right: 0.5em}
+.archiveright {right: calc(var(--archivesceneright) + 0.5em)}
 .archiveright img {transform: scaleX(-1)}
 
 .archiveup, .archivedown {
-    left: 50%; transform: translateX(-50%);
+    left: calc(var(--archivescenewidth) / 2); transform: translateX(-50%);
     flex-direction: column; gap: 0.1em;
 }
 
 .archiveup {top: 0.35em}
-.archivedown {bottom: 0.35em}
+.archivedown {bottom: calc(var(--archivescenebottom) + 0.35em)}
 .archiveup img {transform: rotate(90deg)}
 .archivedown img {transform: rotate(-90deg)}
 
 .archivesimplearrows .archivearrow {
-    top: auto; bottom: 0.5em;
+    top: auto; bottom: calc(var(--archivescenebottom) + 0.5em);
     flex-direction: column; gap: 0.1em;
     transform: none;
 }
@@ -294,11 +317,11 @@
 }
 
 .archivesimplearrows .archiveup {
-    left: calc(50% - 2.25em); transform: translateX(-50%);
+    left: calc(var(--archivescenewidth) / 2 - 2.25em); transform: translateX(-50%);
 }
 
 .archivesimplearrows .archivedown {
-    left: calc(50% + 2.25em); transform: translateX(-50%);
+    left: calc(var(--archivescenewidth) / 2 + 2.25em); transform: translateX(-50%);
 }
 
 .archivestill .archiveviewport *, .archivestill .versionscreen *, .archivestill .searchresults * {
@@ -314,13 +337,17 @@
     }
     .archiveup {top: 52px}
     .archivesimplearrows .archivearrow img {width: 2.9em; height: 2.9em}
-    .archivesimplearrows .archiveup {left: calc(50% - 2.6em)}
-    .archivesimplearrows .archivedown {left: calc(50% + 2.6em)}
+    .archivesimplearrows .archiveup {left: calc(var(--archivescenewidth) / 2 - 2.6em)}
+    .archivesimplearrows .archivedown {left: calc(var(--archivescenewidth) / 2 + 2.6em)}
 }
 
 .archivesimple .gamescreen {
     padding: calc(var(--archivecontrol) + 20px) 12px 76px;
     overflow: hidden;
+}
+
+.searchopen .archivedefault .gamescreen {
+    padding-inline: clamp(32px,calc(var(--archivescenewidth) * 0.09),62px);
 }
 
 /*//////////////////////////////////////////////////////////////////////*/

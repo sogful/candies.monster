@@ -18,6 +18,8 @@ export function downloadflags(download) {
     if (/\bteraleak\b|\/leaks\/teraleak\//i.test(text([download.label, download.note, download.url]))) flags.add("teraleak");
     if (/\bzeptoapp\b|\/leaks\/zeptoapp\//i.test(text([download.label, download.note, download.url]))) flags.add("zeptoapp");
     if (/\bunlocked\b|\bunlock(?:s|ing)? all\b|\b(?:free|unlimited|infinite) (?:money|coins|currency|gems)\b/i.test(text([download.label, download.note]))) flags.add("unlocked");
+    if (download.kind === "symbols" || /\b(?:debug|native) symbols? (?:in (?:apk|ipa|the binary)|included|present|found)\b/i.test(text([download.label, download.note])))
+        flags.add("debugsymbols");
     return flags;
 }
 
@@ -30,7 +32,7 @@ function searchbranches(query) {
         const filters = [];
         for (const rawtoken of branch.split(/\s+/).filter(Boolean)) {
             const token = rawtoken.toLowerCase();
-            const flag = token.match(/^is(teraleak|zeptoapp|unlocked):(true|false)$/);
+            const flag = token.match(/^is(teraleak|zeptoapp|unlocked|debugsymbols):(true|false)$/);
             const downloads = token.match(/^hasdownloads:(true|false)$/);
             const recommendation = token.match(/^isstarred:(true|false)$/);
             const parameter = token.match(/^(size|arch|architecture|source):(.+)$/);

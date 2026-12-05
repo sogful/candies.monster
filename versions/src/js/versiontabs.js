@@ -1,14 +1,18 @@
 const profiles = new WeakMap();
 const artgroups = new WeakMap();
 
-export function gametab(game) {
-    return game.circle === "regional" || game.channel === "regional" ? "regional" : game.platform;
+export function isregionalgame(game) {
+    return game.circle === "regional" || game.channel === "regional";
 }
 
-export function updateversiontabs(buttons, selected, available) {
+export function versiontab(platform, regional) {
+    return regional ? platform + "/regional" : platform;
+}
+
+export function updateversiontabs(buttons, selected, available, regional = false) {
     for (const button of buttons) {
         const tab = button.dataset.platform;
-        const active = tab === selected;
+        const active = tab === "regional" ? regional : tab === selected;
         button.classList.toggle("gold", active);
         button.setAttribute("aria-pressed", String(active));
         button.disabled = !available.has(tab);
@@ -68,7 +72,7 @@ function familymatch(left, right, sharedart) {
 }
 
 export function relatedgametabs(game, home, platforms, showunavailable) {
-    const selected = gametab(game);
+    const selected = versiontab(game.platform, isregionalgame(game));
     const matches = new Map([[selected, game]]);
     const scores = new Map();
     const homefamily = home.games.find(candidate => candidate.familykey === game.familykey && !candidate.channel);
@@ -78,7 +82,7 @@ export function relatedgametabs(game, home, platforms, showunavailable) {
     for (const platform of related) {
         const families = new Map(platform.games.filter(candidate => !candidate.channel).map(candidate => [candidate.familykey, candidate]));
         for (const candidate of platform.games) {
-            const tab = gametab(candidate);
+            const tab = versiontab(candidate.platform, isregionalgame(candidate));
             if (tab === selected || !showunavailable && !candidate.available) continue;
             const local = platform === home && candidate.familykey === game.familykey;
             const similarity = local ? 5 : familymatch(identity, familyprofile(families.get(candidate.familykey) || candidate), sharedart);

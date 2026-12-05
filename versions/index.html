@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="sitehaslogo" lang="en">
+<html lang="en">
 <head>
     <link rel="preload" href="/assets/fonts/gooddog.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/images/candies/spinner.svg" as="image" type="image/svg+xml">
@@ -364,6 +364,7 @@
         </div>
     </form>
     <section class="searchresults" hidden>
+        <div class="searchstatus" role="status" aria-live="polite"></div>
         <div class="searchplatforms" role="group" aria-label="Search platform">
             <button class="searchplatform buttonart clickable" type="button" data-platform="other" aria-pressed="false" disabled>other</button>
             <button class="searchplatform buttonart clickable" type="button" data-platform="android" aria-pressed="false" disabled>android</button>
@@ -372,7 +373,6 @@
             <button class="searchplatform buttonart clickable" type="button" data-platform="regional" aria-pressed="false" disabled>regional</button>
         </div>
         <div class="archivescroll textfeather">
-            <div class="searchstatus" role="status" aria-live="polite"></div>
             <div class="searchempty" hidden>
                 <img src="/assets/images/omnom/404/sad-still.webp" alt="" width="160" height="160" draggable="false" loading="lazy" decoding="async">
                 <div>no results :(</div>

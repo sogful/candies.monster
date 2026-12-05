@@ -11,7 +11,6 @@
 .versionbuttons {--downloadsize: 24px}
 .versionbuttons .downloadbutton {--sourcesize: var(--downloadsize)}
 .versionbuttons .smallsource {--sourcesize: calc(var(--downloadsize) * 0.75)}
-.versionbuttons .extrasmallsource {--sourcesize: calc(var(--downloadsize) * 0.5)}
 
 .versionbuttons .downloadbutton {
     display: inline-flex; align-items: center;
@@ -80,4 +79,8 @@
 
 .downloadpopup a, .downloadpopup a * {
     cursor: url("/assets/images/cursors/link.cur"), pointer !important;
+}
+.downloadpopup {
+    user-select: text; -webkit-user-select: text;
+    pointer-events: auto; cursor: text;
 }

@@ -183,10 +183,12 @@ export function startcamera(viewport, onview, blocked) {
             move(left, top, 1);
         },
         reflow(dx = 0, dy = 0) {
-            measure();
             centerx += dx;
             centery += dy;
+            measure();
             move(x + dx, y + dy, scale);
+            cancelAnimationFrame(frame);
+            paint();
         },
         get scale() {return scale}
     };

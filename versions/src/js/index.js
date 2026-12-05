@@ -7,7 +7,7 @@ import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
 import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
-import {gametab, relatedgametabs, updateversiontabs, versionscroller} from "./versiontabs.js";
+import {isregionalgame, relatedgametabs, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
 import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
@@ -41,7 +41,8 @@ applysettingclasses();
 const camera = startcamera(viewport, updateview, () => settings.layout === "simple" || blocked());
 const showarrows = startarrows(viewport, platforms, platform => {
     activateplatform(platform, true, true);
-    links.write({platform: platform.name, layer: platform.layer});
+    if (search?.shown) void search.scenechange();
+    else links.write({platform: platform.name, layer: platform.layer});
 }, blocked, () => {
     room.prepare();
     const route = {platform: "ios", layer: "fangames", room: true};
@@ -403,7 +404,7 @@ function layoutplatform(platform) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 function blocked() {
-    return currentgame || search?.shown || info.open || roomdialog.open
+    return currentgame || info.open || roomdialog.open
         || document.documentElement.classList.contains("routepending");
 }
 
@@ -422,6 +423,10 @@ function panelcenter({left, right, top, bottom}) {
 function activateplatform(platform, focus = false, animate = false) {
     const previous = activeplatform;
     activeplatform = platform;
+    if (previous.layer !== platform.layer) {
+        const art = getComputedStyle(platform.element).getPropertyValue("--layerart");
+        if (art) document.body.style.setProperty("--bg", art.trim());
+    }
     const paged = settings.layout !== "map";
     if (paged && previous !== platform && slowconnection()) {
         for (const node of previous.nodes || []) {
@@ -515,16 +520,23 @@ function updateview(view, user) {
     const centered = visible.find(slot => slot.centered)?.platform;
     if (centered && centered !== activeplatform) {
         activateplatform(centered);
-        links.write({platform: centered.name, layer: centered.layer}, true);
+        if (search?.shown) void search.scenechange();
+        else links.write({platform: centered.name, layer: centered.layer}, true);
     }
 }
 
 async function updatedetailtabs(game, home, loadid) {
-    const selected = gametab(game);
+    const regional = isregionalgame(game);
     const related = platforms.filter(platform => platform.layer === game.layer);
     function update() {
-        detailtabs = relatedgametabs(game, home, related, settings.unavailable);
-        updateversiontabs(detailbuttons, selected, detailtabs);
+        const matches = relatedgametabs(game, home, related, settings.unavailable);
+        detailtabs = new Map();
+        for (const button of detailbuttons) {
+            const tab = button.dataset.platform;
+            const key = tab === "regional" ? versiontab(game.platform, !regional) : versiontab(tab, regional);
+            if (matches.has(key)) detailtabs.set(tab, matches.get(key));
+        }
+        updateversiontabs(detailbuttons, game.platform, detailtabs, regional);
     }
     update();
     const pending = related.filter(platform => !platform.games && !platform.error);
@@ -724,6 +736,7 @@ search = startsearch({
         if (!platforms.some(platform => platform.games)) throw activeplatform.error;
         return platforms;
     },
+    resize: schedulelayout,
     close: () => {
         navigation++;
         document.documentElement.classList.remove("routepending");

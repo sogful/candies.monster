@@ -285,6 +285,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         scroll.classList.remove("fadeabove");
         const fragment = document.createDocumentFragment();
         if (grouped) {
+            let compact;
             for (const section of sections) {
                 const column = document.createElement("div");
                 column.className = "packagecolumn";
@@ -292,17 +293,17 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
                 section.target = document.createElement("div");
                 section.target.className = "packageversions";
                 column.appendChild(section.target);
-                fragment.appendChild(column);
-            }
-            for (let index = 0; index + 1 < sections.length; index++) {
-                if (sections[index].versions.length > 1 || sections[index + 1].versions.length > 1) continue;
-                const first = sections[index].target.parentElement;
-                const second = sections[index + 1].target.parentElement;
-                const pair = document.createElement("div");
-                pair.className = "packagepair";
-                fragment.insertBefore(pair, first);
-                pair.append(first, second);
-                index++;
+                if (section.versions.length > 1) {
+                    compact = null;
+                    fragment.appendChild(column);
+                    continue;
+                }
+                if (!compact) {
+                    compact = document.createElement("div");
+                    compact.className = "packagecompact";
+                    fragment.appendChild(compact);
+                }
+                compact.appendChild(column);
             }
             list.appendChild(fragment);
         }

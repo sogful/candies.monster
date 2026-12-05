@@ -3,10 +3,10 @@
 }
 
 .archivesearch {
-    --archivesearchleft: calc(var(--archivecontrol) + 2 * var(--archiveinset) + var(--sitelogospace, 0px));
+    --archivesearchleft: calc(var(--archivecontrol) + 2 * var(--archiveinset));
     position: fixed; top: var(--archiveinset);
     left: var(--archivesearchleft); z-index: 100000002;
-    width: min(18rem, calc(50vw - var(--archivecontrol) - 3 * var(--archiveinset) - var(--sitelogospace, 0px)));
+    width: min(18rem, calc(50vw - var(--archivecontrol) - 3 * var(--archiveinset)));
 }
 
 .archivesearchfield {
@@ -59,7 +59,7 @@
 }
 
 .searchparamvalue {color: #c0c0c0}
-.searchparam:hover, .searchparam:focus-visible {text-decoration: underline}
+.searchparam:is(:hover,:focus-visible) > span {text-decoration: underline currentColor}
 
 .searchparamdescription {
     display: block; margin-top: 0.15em;
@@ -108,8 +108,6 @@
     z-index: 100000003;
 }
 .gameopen .versionhome, .searchopen .versionhome,
-.gameopen .innerlogo, .searchopen .innerlogo {display: none}
-.searchopen .archivesearch {--sitelogospace: 0px}
 
 .gameicon.searchdim {opacity: 0.25}
 .gameicon[hidden], .orbitlabel[hidden] {display: none}
@@ -122,7 +120,7 @@
     height: 100vh; height: 100dvh;
     z-index: 99999; box-sizing: border-box;
     display: flex; flex-direction: column;
-    padding: 0.85em 0 0; overflow: hidden;
+    padding: calc(var(--archivecontrol) + 2 * var(--archiveinset)) 0 0; overflow: hidden;
     color: #fff;
 }
 
@@ -170,7 +168,13 @@
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em 0 #000;
 }
-.searchstatus {margin-bottom: 0.5em; font-size: 1em}
+.searchstatus {
+    position: absolute; top: var(--archiveinset);
+    left: calc(var(--archivecontrol) + 2 * var(--archiveinset));
+    min-height: var(--archivecontrol); display: grid;
+    align-content: center; white-space: pre-line;
+    font-size: 0.94rem; line-height: 1;
+}
 .searchresults .package {overflow-wrap: anywhere}
 
 .searchmatches {
@@ -213,8 +217,6 @@
         font-size: 1.125rem;
     }
 
-    .searchopen .archivesearch {--archiveactions: calc(var(--archivecontrol) + var(--archiveinset))}
-
     .archivesearchhelp {
         left: calc(var(--archiveinset) - var(--archivesearchleft)); width: calc(100vw - 2 * var(--archiveinset));
     }
@@ -228,8 +230,12 @@
         width: 100vw; padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset));
     }
 
-    .searchopen .gamepanels {visibility: hidden}
+    .searchopen .searchresults, .searchopen .versionbackdrop {
+        top: var(--archivesceneheight); bottom: 0;
+        height: auto;
+    }
     .searchopen .versionbackdrop {width: 100vw}
+    .searchopen .backbutton {top: calc(var(--archivesceneheight) + var(--archiveinset))}
 }
 
 @media (max-width: 340px) {

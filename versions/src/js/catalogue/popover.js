@@ -9,6 +9,8 @@ let closing = 0;
 let frame = 0;
 let lasttap = null;
 let restoring = false;
+let crossing = null;
+let selecting = false;
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -27,6 +29,8 @@ function keepopen() {
 
 function closepopup(focus = false) {
     keepopen();
+    crossing = null;
+    selecting = false;
     if (!popup || popup.hidden) return;
     popup.hidden = true;
     setoverlay(popup, false);
@@ -40,12 +44,46 @@ function closepopup(focus = false) {
     }
 }
 
-function delayedclose() {
+function delayedclose(button = null) {
     keepopen();
-    closing = setTimeout(() => closepopup(), ["left", "right"].includes(popup?.dataset.placement) ? 320 : 160);
+    if (crossing && !button) return;
+    closing = setTimeout(() => {
+        if (button?.isConnected && button.matches(":hover")) showpopup(button);
+        else closepopup();
+    }, crossing ? 550 : 140);
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
+
+function begincrossing(event) {
+    const placement = popup.dataset.placement;
+    const horizontal = placement === "left" || placement === "right";
+    const reverse = placement === "left" || placement === "above";
+    const bounds = popup.getBoundingClientRect();
+    const anchor = trigger.getBoundingClientRect();
+    const edge = horizontal ? (reverse ? bounds.right : bounds.left) : (reverse ? bounds.bottom : bounds.top);
+    const start = horizontal ? (reverse ? anchor.left : anchor.right) : (reverse ? anchor.top : anchor.bottom);
+    if ((edge - start) * (reverse ? -1 : 1) <= 0) return;
+    const axis = horizontal ? event.clientY : event.clientX;
+    const minimum = horizontal ? anchor.top : anchor.left;
+    const maximum = horizontal ? anchor.bottom : anchor.right;
+    crossing = {
+        start, edge, horizontal,
+        side: Math.max(minimum, Math.min(axis, maximum)),
+        low: horizontal ? bounds.top : bounds.left,
+        high: horizontal ? bounds.bottom : bounds.right
+    };
+}
+
+function movingtowardpopup(event) {
+    if (!crossing) return false;
+    const {start, edge, horizontal, side, low, high} = crossing;
+    const primary = horizontal ? event.clientX : event.clientY;
+    const secondary = horizontal ? event.clientY : event.clientX;
+    const progress = (primary - start) / (edge - start);
+    return progress >= -0.04 && progress <= 1.04 &&
+        secondary >= side + (low - side) * progress - 8 && secondary <= side + (high - side) * progress + 8;
+}
 
 function positionpopup() {
     frame = 0;
@@ -97,6 +135,7 @@ function textnode(tag, classname, text) {
 
 function showpopup(button) {
     keepopen();
+    crossing = null;
     if (!popup) {
         popup = document.createElement("section");
         popup.className = "downloadpopup";
@@ -181,26 +220,64 @@ function choosemirror(button) {
 }
 
 document.addEventListener("pointerover", event => {
-    if (touchinput(event)) return;
-    if (popup?.contains(event.target)) return keepopen();
+    if (touchinput(event) || selecting) return;
+    if (popup?.contains(event.target) || trigger?.contains(event.target)) {
+        crossing = null;
+        keepopen();
+        return;
+    }
     const button = popupbutton(event.target);
+    if (trigger?.contains(event.relatedTarget) && !crossing) begincrossing(event);
+    if (movingtowardpopup(event)) return delayedclose(button);
     if (button && button !== popupbutton(event.relatedTarget)) showpopup(button);
 });
 
 document.addEventListener("pointerout", event => {
-    if (touchinput(event) || !trigger) return;
+    if (touchinput(event) || !trigger || selecting) return;
+    if (!event.relatedTarget) {
+        crossing = null;
+        delayedclose();
+        return;
+    }
     if (popup?.contains(event.relatedTarget) || trigger.contains(event.relatedTarget)) return;
-    if (popup?.contains(event.target) || trigger.contains(event.target)) delayedclose();
+    if (trigger.contains(event.target)) {
+        begincrossing(event);
+        if (crossing && !movingtowardpopup(event)) crossing = null;
+        delayedclose();
+    } else if (popup?.contains(event.target)) delayedclose();
+});
+
+document.addEventListener("pointermove", event => {
+    if (!crossing || selecting || touchinput(event)) return;
+    const button = popupbutton(event.target);
+    if (movingtowardpopup(event)) return delayedclose(button);
+    crossing = null;
+    if (button) showpopup(button);
+    else delayedclose();
+}, {passive: true});
+
+document.addEventListener("pointerup", event => {
+    if (!selecting) return;
+    selecting = false;
+    if (!popup?.contains(event.target) && getSelection()?.isCollapsed) delayedclose();
+});
+
+document.addEventListener("pointercancel", () => {
+    if (selecting) {
+        selecting = false;
+        delayedclose();
+    }
 });
 
 document.addEventListener("focusin", event => {
+    if (selecting) return;
     const button = popupbutton(event.target);
     if (button && !restoring && !touchinput()) showpopup(button);
     else if (popup && !popup.hidden && !popup.contains(event.target)) closepopup();
 });
 
 document.addEventListener("focusout", event => {
-    if (!trigger || touchinput()) return;
+    if (!trigger || touchinput() || selecting) return;
     if (popup?.contains(event.relatedTarget) || trigger.contains(event.relatedTarget)) return;
     delayedclose();
 });
@@ -208,7 +285,12 @@ document.addEventListener("focusout", event => {
 document.addEventListener("pointerdown", event => {
     if (popup?.hidden !== false) return;
     const target = event.pointerType === "touch" ? document.elementFromPoint(event.clientX, event.clientY) : event.target;
-    if (!popup.contains(target) && !trigger?.contains(target)) {
+    if (popup.contains(target)) {
+        if (event.button === 0 && !touchinput(event)) {
+            selecting = true;
+            keepopen();
+        }
+    } else if (!trigger?.contains(target)) {
         lasttap = null;
         closepopup();
     }
