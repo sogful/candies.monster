@@ -517,6 +517,7 @@ p {margin: 0}
     .downloadsection .settinggroup {
         flex-direction: column; gap: 0.15em;
     }
+    .downloadsection .downloadbutton img {height: 3.25em}
     .downloadsection .downloadbutton span {font-size: 1.65em}
 }
 
