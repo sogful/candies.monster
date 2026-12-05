@@ -69,10 +69,14 @@ function nativeindex(item) {
     return nativeindexes.get(item.entry);
 }
 
-async function atlasindex(entries, all = false) {
-    const native = entries.filter(entry => entry.size <= maxlibrary &&
+function atlasbinaries(entries) {
+    return entries.filter(entry => entry.size <= maxlibrary &&
         (/^lib\/(?:x86(?:_64)?|arm64-v8a|armeabi(?:-v7a)?)\/lib(?:ctr[^/]*|timetravel)\.so$/i.test(entry.path) ||
             /^Payload\/([^/]+)\.app\/\1$/i.test(entry.path)));
+}
+
+async function atlasindex(entries, all = false) {
+    const native = atlasbinaries(entries);
     const index = new Map();
     for (const item of all ? native : native.slice(0, 4)) {
         const found = await nativeindex(item);
@@ -122,6 +126,16 @@ function atlaskeys(item, entries) {
     }
     if (entries.filter(entry => atlaspath(entry.path).split("/").at(-1) === name).length === 1) keys.add(name);
     return keys;
+}
+
+export async function hasbinaryquads(entries, item) {
+    const keys = item ? atlaskeys(item, entries) : undefined;
+    const containsquads = index => keys ? [...keys].some(key => index.has(key)) : index.size > 0;
+    if (quadindexes.has(entries)) return containsquads(await quadindexes.get(entries));
+    for (const entry of atlasbinaries(entries)) {
+        if (containsquads(await nativeindex(entry))) return true;
+    }
+    return false;
 }
 
 export async function binaryquads(entries, item) {

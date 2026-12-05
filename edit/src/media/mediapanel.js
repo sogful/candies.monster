@@ -5,7 +5,7 @@ import {decodecaf, replacecaf} from "./codecs/caf.js";
 import {replacemp4} from "./codecs/video.js";
 import {previewmedia, readmedia, replacetexture, texturename} from "./textures/sprites.js";
 import {findtextureframes} from "./textures/splitfinder.js";
-import {exportquads, rendersplit, replacesplit} from "./textures/spritesplits.js";
+import {exportquads, hasbinaryquads, rendersplit, replacesplit} from "./textures/spritesplits.js";
 
 export function mediapanel(root, {current, run, download, refresh, press}) {
     const find = selector => root.querySelector(selector);
@@ -88,6 +88,7 @@ export function mediapanel(root, {current, run, download, refresh, press}) {
 
     function clear() {
         clearpreview();
+        texturequads.hidden = true;
         item = undefined;
         reset.hidden = true;
     }
@@ -128,7 +129,6 @@ export function mediapanel(root, {current, run, download, refresh, press}) {
         replace.disabled = working || !editable || !url;
         save.disabled = working || !url;
         packagequads.disabled = working;
-        texturequads.hidden = item?.kind !== "image";
         texturequads.disabled = working;
         reset.disabled = working;
         outlines.disabled = working;
@@ -168,8 +168,15 @@ export function mediapanel(root, {current, run, download, refresh, press}) {
     }
 
     async function draw() {
-        item = current().selected;
+        const {selected: texture, entries} = current();
+        item = texture;
         reset.hidden = true;
+        texturequads.hidden = true;
+        if (texture?.kind === "image") {
+            void hasbinaryquads(entries, texture).then(found => {
+                if (item === texture) texturequads.hidden = !found;
+            });
+        }
         await preview();
     }
 

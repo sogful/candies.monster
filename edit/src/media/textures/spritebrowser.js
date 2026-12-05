@@ -1,3 +1,5 @@
+import {hasbinaryquads} from "./spritesplits.js";
+
 export function spritebrowser(root, choose, clearsearch, modified = () => false) {
     const kinds = [["image", "Textures"], ["audio", "Audio"], ["video", "Video"]];
     const tabs = document.createElement("nav");
@@ -18,6 +20,9 @@ export function spritebrowser(root, choose, clearsearch, modified = () => false)
     let selected = -1;
     let query = "";
     let category = "image";
+    let available = new Set();
+    let quadentries;
+    let canexport;
     const buttons = new Map();
 
     function folder() {
@@ -29,7 +34,7 @@ export function spritebrowser(root, choose, clearsearch, modified = () => false)
     }
 
     function setcategory(kind) {
-        if (kind === category || !kinds.some(row => row[0] === kind)) return;
+        if (kind === category || !available.has(kind)) return;
         category = kind;
         if (items[selected]?.kind !== category && selected !== -1) {
             selected = -1;
@@ -38,10 +43,23 @@ export function spritebrowser(root, choose, clearsearch, modified = () => false)
         render();
     }
 
+    function syncquads() {
+        quads.hidden = category !== "image" || !canexport;
+        if (category !== "image" || !quadentries || canexport !== undefined) return;
+        const entries = quadentries;
+        canexport = false;
+        void hasbinaryquads(entries).then(found => {
+            if (quadentries !== entries) return;
+            canexport = found;
+            quads.hidden = category !== "image" || !found;
+        });
+    }
+
     function render() {
-        quads.hidden = category !== "image";
+        syncquads();
         for (const [index, [kind]] of kinds.entries()) {
-            controls[index].classList.toggle("gold", kind === category);
+            controls[index].disabled = !available.has(kind);
+            controls[index].classList.toggle("gold", kind === category && available.has(kind));
             controls[index].setAttribute("aria-pressed", String(kind === category));
         }
         buttons.clear();
@@ -63,9 +81,8 @@ export function spritebrowser(root, choose, clearsearch, modified = () => false)
         const nodes = [{directory: tree, parent: list}];
         list.replaceChildren();
         list.scrollTop = 0;
-        if (!tree.files.length && !tree.folders.size) return;
-
         for (const {directory, parent} of nodes) {
+            if (!directory.files.length && !directory.folders.size) continue;
             const branch = document.createElement("ul");
             branch.className = "mediatree";
             for (const [name, child] of [...directory.folders].sort(([a], [b]) => a.localeCompare(b))) {
@@ -100,14 +117,20 @@ export function spritebrowser(root, choose, clearsearch, modified = () => false)
             }
             parent.append(branch);
         }
+        list.append(quads);
         refresh();
     }
 
     return {
-        load(files, index, kind) {
+        load(files, index, kind, entries) {
             items = files;
-            category = kinds.some(row => row[0] === kind) ? kind
-                : files[index]?.kind ?? kinds.find(([entry]) => files.some(file => file.kind === entry))?.[0] ?? "image";
+            available = new Set(files.map(({kind}) => kind));
+            if (quadentries !== entries) {
+                quadentries = entries;
+                canexport = undefined;
+            }
+            category = available.has(kind) ? kind
+                : files[index]?.kind ?? kinds.find(([entry]) => available.has(entry))?.[0] ?? "image";
             selected = files[index]?.kind === category ? Number(index) : -1;
             query = "";
             clearsearch();
@@ -120,6 +143,9 @@ export function spritebrowser(root, choose, clearsearch, modified = () => false)
         selection() {return selected},
         clear() {
             items = [];
+            available.clear();
+            quadentries = undefined;
+            canexport = undefined;
             selected = -1;
             query = "";
             render();

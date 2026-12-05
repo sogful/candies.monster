@@ -261,7 +261,7 @@ async function showtool(name, preferences = {}) {
         await loadstrings(preferences.locale);
     } else if (tool === "sprites") {
         clearsearch(".filtersprites");
-        spritefiles.load(state.media, preferences.sprite, preferences.media);
+        spritefiles.load(state.media, preferences.sprite, preferences.media, state.files);
         if (selectedsprite()) await media.draw();
     } else {
         const labels = distinctlabels(state.symbols, symbollabel);
