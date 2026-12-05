@@ -59,7 +59,8 @@ scan(document);
 
 function iconpress(event) {
     const node = event.target.closest?.("button,a,[role=button]");
-    if (!node || node.textContent.trim() || !node.querySelector("img,svg") || node.matches(".leveldownload,.levelsharebutton,.levelplay")) return;
+    if (!node || node.closest(".sbuttons") || node.textContent.trim() || !node.querySelector("img,svg") ||
+        node.matches(".leveldownload,.levelsharebutton,.levelplay")) return;
     node.classList.add("iconpress");
 }
 document.addEventListener("pointerdown", iconpress, {passive: true});
