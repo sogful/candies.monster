@@ -1,6 +1,6 @@
-import {replacementkey} from "./package.js";
-import {previewtexture} from "./sprites.js";
-import {findsplits, rendersplit} from "./spritesplits.js";
+import {replacementkey} from "../../packages/package.js";
+import {previewtexture} from "../../media/textures/sprites.js";
+import {findsplits, rendersplit} from "../../media/textures/spritesplits.js";
 
 const experiments = ["Getting Started", "Shooting the Candy", "Sticky Steps", "Rocket Science",
     "Bath Time", "Handy Candy", "Ant Hill", "Bamboo Chutes"];
@@ -162,7 +162,7 @@ function arrow(label, next = false) {
     const node = button("levelpickarrow " + (next ? "levelpicknext" : "levelpickprevious"));
     const icon = element("img", "levelpickarrowicon");
     icon.alt = label;
-    icon.src = "art/levels/arrow.webp";
+    icon.src = "/assets/images/edit/levels/arrow.webp";
     icon.draggable = false;
     node.append(icon);
     return node;
@@ -232,7 +232,7 @@ function packart(game, box) {
         art.classList.add("levelpackholidayart");
         const opening = element("span", "levelpackholidayopening");
         const omnom = element("img", "levelpackholidaymonster");
-        omnom.src = "/edit/art/levels/holiday-omnom.webp";
+        omnom.src = "/assets/images/edit/levels/holidayomnom.webp";
         omnom.alt = "";
         omnom.draggable = false;
         opening.append(omnom);
@@ -242,7 +242,7 @@ function packart(game, box) {
     const rows = artrows[game];
     const x = index % 4 * 100 / 3;
     const y = rows < 2 ? 0 : Math.floor(index / 4) * 100 / (rows - 1);
-    art.style.backgroundImage = `url("art/levels/${game}.webp")`;
+    art.style.backgroundImage = `url("/assets/images/edit/levels/${game}.webp")`;
     art.style.backgroundSize = "400% " + rows * 100 + "%";
     art.style.backgroundPosition = x + "% " + y + "%";
     return art;
@@ -351,7 +351,7 @@ export function levelpicker(root, change) {
                 peek.style.backgroundColor = color;
                 peek.style.setProperty("--peek-index", index);
                 const monster = element("img", "levelpackmonster");
-                monster.src = "/edit/art/levels/omnom.webp";
+                monster.src = "/assets/images/edit/levels/omnom.webp";
                 monster.alt = "";
                 monster.draggable = false;
                 peek.append(monster);

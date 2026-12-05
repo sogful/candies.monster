@@ -1,9 +1,9 @@
 import {popup} from "/src/js/browser/popup.js";
-import {openpackage, packageentries, readentry, replacementkey} from "./package.js";
-import {editasset, packageassets} from "./cuttherope.js";
+import {openpackage, packageentries, readentry, replacementkey} from "../packages/package.js";
+import {editasset, packageassets} from "../game/cuttherope.js";
 
-import {debugsymbols, readsymbols, symbolfiles} from "./reports.js";
-import {binaryquads} from "./spritesplits.js";
+import {debugsymbols, readsymbols, symbolfiles} from "../reports/reports.js";
+import {binaryquads} from "../media/textures/spritesplits.js";
 
 function uniquesegment(name, used) {
     let result = name;

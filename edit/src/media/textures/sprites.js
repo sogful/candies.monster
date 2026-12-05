@@ -1,4 +1,4 @@
-import {readentry, replacementkey} from "./package.js";
+import {readentry, replacementkey} from "../../packages/package.js";
 import {decode, encodelike, join} from "/raw2png/src/textures.js";
 import {dimensions} from "/raw2png/src/pixels.js";
 

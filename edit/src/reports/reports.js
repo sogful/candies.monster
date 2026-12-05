@@ -73,7 +73,7 @@ export function symbolfiles(files, executable) {
 }
 
 export async function readsymbols(file, kind = "symbols") {
-    const {readentry} = await import("./package.js");
+    const {readentry} = await import("../packages/package.js");
     const bytes = await readentry(file.entry);
     const worker = new Worker(new URL("./analysis.js", import.meta.url), {type: "module"});
     let timer;

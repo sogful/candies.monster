@@ -1,11 +1,11 @@
-import {replacementkey} from "./package.js";
+import {replacementkey} from "../packages/package.js";
 import {mediaplayer} from "./mediaplayer.js";
 import {mediaview} from "./mediaview.js";
-import {decodecaf, replacecaf} from "./caf.js";
-import {replacemp4} from "./video.js";
-import {previewmedia, readmedia, replacetexture, texturename} from "./sprites.js";
-import {findtextureframes} from "./splitfinder.js";
-import {exportquads, rendersplit, replacesplit} from "./spritesplits.js";
+import {decodecaf, replacecaf} from "./codecs/caf.js";
+import {replacemp4} from "./codecs/video.js";
+import {previewmedia, readmedia, replacetexture, texturename} from "./textures/sprites.js";
+import {findtextureframes} from "./textures/splitfinder.js";
+import {exportquads, rendersplit, replacesplit} from "./textures/spritesplits.js";
 
 export function mediapanel(root, {current, run, download, refresh, press}) {
     const find = selector => root.querySelector(selector);

@@ -43,7 +43,7 @@
     content: ""; display: inline-block;
     width: 0.9em; height: 0.9em;
     margin-inline-end: 0.28em; vertical-align: -0.05em;
-    background: url("/edit/art/folder.svg") center/contain no-repeat;
+    background: url("/assets/images/edit/folder.svg") center/contain no-repeat;
     filter: drop-shadow(0 1px 0 #000);
 }
 .mediatree .spritefile {

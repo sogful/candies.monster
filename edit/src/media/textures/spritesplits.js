@@ -1,5 +1,5 @@
 import {drawframe, quadparse} from "/assets/static/js/images/atlas.js";
-import {readentry} from "./package.js";
+import {readentry} from "../../packages/package.js";
 import {previewtexture, replacetexture} from "./sprites.js";
 
 const encoding = new TextDecoder();

@@ -1,6 +1,6 @@
 import {artwork, background, parse} from "/src/js/browser/renderer/data.js";
 import {draw, framing} from "/src/js/browser/renderer/draw.js";
-import {hintview} from "./hintview.js";
+import {hintview} from "../hints/hintview.js";
 import {levelgame, staticboxcover} from "./levelpicker.js";
 
 const tilewidth = 320;

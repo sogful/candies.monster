@@ -1,5 +1,5 @@
-import {readentry, replacementkey} from "./package.js";
-import {decodehints, encodehints} from "./hints.js";
+import {readentry, replacementkey} from "../packages/package.js";
+import {decodehints, encodehints} from "./hints/hints.js";
 
 const filesizelimit = 16 * 1024 * 1024;
 const levelname = /(?:^|\/)(?:\d+_\d+\.xml|(?:levels?|maps)\/.+\.(?:xml|json))$/i;

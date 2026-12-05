@@ -1,4 +1,4 @@
-import {loadobjects, writetable, recordtext, storestring, getint, intwidth, putint} from "./plist.js";
+import {loadobjects, writetable, recordtext, storestring, getint, intwidth, putint} from "../../packages/formats/plist.js";
 
 const phases = ["down", "move", "up"];
 const maxpoints = 4096;

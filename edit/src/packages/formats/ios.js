@@ -110,8 +110,8 @@ export async function readiosicon(zip, path) {
     const bytes = await readbytes(zip, path, 16 * mb);
     const png = pngsize(bytes);
     if (png && String.fromCharCode(...bytes.subarray(12, 16)) === "CgBI") {
-        const {decode} = await import("../../raw2png/src/iosimages.js");
-        const {encode} = await import("../../raw2png/src/png.js");
+        const {decode} = await import("../../../../raw2png/src/iosimages.js");
+        const {encode} = await import("../../../../raw2png/src/png.js");
         return new Blob([await encode(await decode(bytes))], {type: "image/png"});
     }
     if (!png && (bytes[0] !== 0xff || bytes[1] !== 0xd8)) return null;

@@ -1,5 +1,5 @@
-import {readandroid, writeandroid} from "./android.js";
-import {readios, readiosicon, writeios} from "./ios.js";
+import {readandroid, writeandroid} from "./formats/android.js";
+import {readios, readiosicon, writeios} from "./formats/ios.js";
 
 const mb = 1024 * 1024;
 const packagelimit = 512 * mb;

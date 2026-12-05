@@ -1,6 +1,6 @@
 import "/assets/static/dependencies/fflate.js";
-import {inspectsymbols} from "./symbols.js";
-import {extractstrings} from "./strings.js";
+import {inspectsymbols} from "./symbols/symbols.js";
+import {extractstrings} from "../game/strings/strings.js";
 import {debugsymbols} from "./reports.js";
 
 self.addEventListener("message", async event => {
