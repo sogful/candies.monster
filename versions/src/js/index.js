@@ -279,7 +279,12 @@ function updateicon(image, size) {
         pixels = Math.max(minimum, pixels * 1.7);
     }
     const source = resolveiconpath(image.dataset.source, slowconnection() && camera.scale <= 2 ? Math.min(128, pixels) : pixels);
-    if (image.getAttribute("src") === source) return;
+    const current = image.getAttribute("src");
+    if (current === source) return;
+    const tier = /^(.*)\/(64|128|256)\.webp$/;
+    const existing = current?.match(tier);
+    const requested = source.match(tier);
+    if (existing && requested && existing[1] === requested[1] && Number(existing[2]) > Number(requested[2])) return;
     image.src = source;
 }
 
@@ -427,6 +432,7 @@ function activateplatform(platform, focus = false, animate = false) {
         const art = getComputedStyle(platform.element).getPropertyValue("--layerart");
         if (art) document.body.style.setProperty("--bg", art.trim());
     }
+    document.body.dataset.archivelayer = platform.layer;
     const paged = settings.layout !== "map";
     if (paged && previous !== platform && slowconnection()) {
         for (const node of previous.nodes || []) {
@@ -635,7 +641,8 @@ window.addEventListener("resize", schedulelayout, {passive: true});
 window.visualViewport?.addEventListener("resize", updatevisibleicons, {passive: true});
 const boundsobserver = new ResizeObserver(entries => {
     for (const {target, contentRect} of entries) {
-        if (target !== viewport) target.style.setProperty("--layerheight", contentRect.height + "px");
+        const platform = platforms.find(item => item.element === target);
+        if (platform) platform.art.style.setProperty("--layerheight", contentRect.height + "px");
     }
     schedulelayout();
 });
@@ -745,6 +752,7 @@ search = startsearch({
 function applysettingclasses() {
     viewport.classList.toggle("archivedefault", settings.layout === "default");
     viewport.classList.toggle("archivemap", settings.layout === "map");
+    document.body.classList.toggle("archivemapbackground", settings.layout === "map");
     viewport.classList.toggle("archivepaged", settings.layout !== "map");
     viewport.classList.toggle("archivesimple", settings.layout === "simple");
     viewport.classList.toggle("archivelarger", settings.larger);

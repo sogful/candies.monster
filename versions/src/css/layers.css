@@ -2,6 +2,7 @@
     --archivescenewidth: 100vw;
     --archivesceneheight: 100vh;
     --archivesceneright: 0px; --archivescenebottom: 0px;
+    --cellwidth: var(--archivescenewidth); --cellheight: var(--archivesceneheight);
 }
 
 @supports (height: 100dvh) {
@@ -31,14 +32,32 @@
     touch-action: none; outline: none;
 }
 
+.archivepage .archivebackground {
+    position: fixed; inset: 0;
+    overflow: hidden; pointer-events: none;
+    background: var(--bg) center / cover no-repeat #e9a856;
+}
+
+.archivepage[data-archivelayer="fangames"] .archivebackground {
+    background: var(--bg) left top / auto repeat #157fbb;
+}
+
+.archiveart {
+    display: none; position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(3 * var(--cellwidth)); transform-origin: 0 0;
+}
+
+.archivemapbackground .archiveart {display: block; will-change: transform}
+.archiveart .archivelayer {height: var(--layerheight,var(--cellheight))}
+
 .archivecanvas {
-    --cellwidth: var(--archivescenewidth,100vw);
-    --cellheight: var(--archivesceneheight,100vh);
-    --blend: clamp(60px,calc(var(--cellheight) * 0.14),144px);
     position: absolute; inset: 0 auto auto 0;
     width: max-content; transform-origin: 0 0;
-    isolation: isolate; will-change: transform;
+    isolation: isolate;
 }
+
+.archivemap.dragging .archivecanvas {will-change: transform}
 
 .archivelayer {
     position: relative;
@@ -74,7 +93,8 @@
 
 .archivelayer[data-layer="fangames"] .layerart > span {display: none}
 
-.archivemap .layerart {
+.archivemapbackground .layerart {
+    --blend: clamp(60px,calc(var(--cellheight) * 0.14),144px);
     --artbox: calc(var(--layerheight,var(--cellheight)) + 2 * var(--blend));
     --artwidth: max(var(--cellwidth),calc(var(--artbox) * 16 / 9));
     --artheight: max(calc(var(--cellwidth) * 0.5625),var(--artbox));
@@ -82,43 +102,43 @@
     inset: calc(0px - var(--blend)) 0;
 }
 
-.archivemap .layerart > span {background: none}
-.archivemap .layerart > span:is(:first-child,:last-child) {transform: scaleX(-1)}
+.archivemapbackground .layerart > span {background: none}
+.archivemapbackground .layerart > span:is(:first-child,:last-child) {transform: scaleX(-1)}
 
-.archivemap .layerart > span::before, .archivemap .layerart > span::after {
+.archivemapbackground .layerart > span::before, .archivemapbackground .layerart > span::after {
     content: ""; position: absolute;
     left: 0; right: 0;
     background: var(--layerart) center var(--arttop) / var(--artwidth) var(--artheight) no-repeat var(--layercolor);
 }
 
-.archivemap .layerart > span::before {
+.archivemapbackground .layerart > span::before {
     top: calc(2 * var(--blend)); bottom: 0;
     background-position: center calc(var(--arttop) - 2 * var(--blend));
 }
 
-.archivemap .layerart > span::after {
+.archivemapbackground .layerart > span::after {
     top: 0; height: calc(2 * var(--blend));
     -webkit-mask-image: linear-gradient(transparent,#000);
     mask-image: linear-gradient(transparent,#000);
 }
 
-.archivemap .archivelayer:first-child .layerart > span::before {
+.archivemapbackground .archivelayer:first-child .layerart > span::before {
     top: 0;
     background-position: center var(--arttop);
 }
 
-.archivemap .archivelayer:first-child .layerart > span::after {content: none}
+.archivemapbackground .archivelayer:first-child .layerart > span::after {content: none}
 
-.archivemap .archivelayer[data-layer="fangames"] .layerart {background: none}
-.archivemap .archivelayer[data-layer="fangames"] .layerart > span:first-child {
+.archivemapbackground .archivelayer[data-layer="fangames"] .layerart {background: none}
+.archivemapbackground .archivelayer[data-layer="fangames"] .layerart > span:first-child {
     display: block; height: 100%;
     transform: none;
 }
-.archivemap .archivelayer[data-layer="fangames"] .layerart > span::before,
-.archivemap .archivelayer[data-layer="fangames"] .layerart > span::after {
+.archivemapbackground .archivelayer[data-layer="fangames"] .layerart > span::before,
+.archivemapbackground .archivelayer[data-layer="fangames"] .layerart > span::after {
     background: var(--layerart) left top / auto repeat var(--layercolor);
 }
-.archivemap .archivelayer[data-layer="fangames"] .layerart > span::before {
+.archivemapbackground .archivelayer[data-layer="fangames"] .layerart > span::before {
     background-position: left calc(0px - 2 * var(--blend));
 }
 

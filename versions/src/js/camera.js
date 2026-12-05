@@ -2,6 +2,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export function startcamera(viewport, onview, blocked) {
     const canvas = viewport.querySelector(".archivecanvas");
+    const art = document.querySelector(".archiveart");
     const hint = document.querySelector(".archivegesture");
     const pointers = new Map();
     const limit = 4;
@@ -20,11 +21,17 @@ export function startcamera(viewport, onview, blocked) {
     let viewportbounds;
     let worldwidth;
     let worldheight;
+    let artwidth;
+    let artheight;
+    let map;
 
     function measure() {
         viewportbounds = viewport.getBoundingClientRect();
         worldwidth = canvas.offsetWidth;
         worldheight = canvas.offsetHeight;
+        map = viewport.classList.contains("archivemap");
+        artwidth = map ? art.parentElement.clientWidth : viewportbounds.width;
+        artheight = map ? art.parentElement.clientHeight : viewportbounds.height;
         if (surface) {
             const {width, height} = viewportbounds;
             const left = centerx - width / 2 + surface.offsetLeft;
@@ -43,18 +50,20 @@ export function startcamera(viewport, onview, blocked) {
     }
     measure();
 
-    const minimum = () => Math.max(viewportbounds.width / worldwidth, viewportbounds.height / worldheight);
+    const minimum = () => Math.min(limit, Math.max(artwidth / worldwidth, artheight / worldheight));
     const zoomscale = value => surface ? clamp(value, 0.125, 16) : clamp(value, minimum(), limit);
-    const fit = (value, span, size) => span >= size ? size / 2 : clamp(value, span / 2, size - span / 2);
+    const fit = (value, span, size, artspan) => clamp(value, span / 2, Math.max(span / 2, size - artspan + span / 2));
 
     function paint() {
         frame = 0;
         const {width, height} = viewportbounds;
         const canvasscale = surface ? 1 : scale;
-        canvas.style.transform = "translate3d(" + (width / 2 - (surface ? centerx : x * scale)) + "px,"
-            + (height / 2 - (surface ? centery : y * scale)) + "px,0) scale(" + canvasscale + ")";
+        const transform = "translate(" + (width / 2 - (surface ? centerx : x * scale)) + "px,"
+            + (height / 2 - (surface ? centery : y * scale)) + "px) scale(" + canvasscale + ")";
+        canvas.style.transform = transform;
+        if (map) art.style.transform = transform;
         if (surface) {
-            surface.style.transform = `translate3d(${(centerx - x) * scale}px,${(centery - y) * scale}px,0) scale(${scale})`;
+            surface.style.transform = `translate(${(centerx - x) * scale}px,${(centery - y) * scale}px) scale(${scale})`;
         }
         const changed = moved;
         moved = false;
@@ -65,8 +74,8 @@ export function startcamera(viewport, onview, blocked) {
         scale = zoomscale(nextscale);
         const width = viewportbounds.width / scale;
         const height = viewportbounds.height / scale;
-        x = surface ? clamp(nextx, bounds.left - width, bounds.right + width) : fit(nextx, width, worldwidth);
-        y = surface ? clamp(nexty, bounds.top - height, bounds.bottom + height) : fit(nexty, height, worldheight);
+        x = surface ? clamp(nextx, bounds.left - width, bounds.right + width) : fit(nextx, width, worldwidth, artwidth / scale);
+        y = surface ? clamp(nexty, bounds.top - height, bounds.bottom + height) : fit(nexty, height, worldheight, artheight / scale);
         moved ||= user;
         if (!frame) frame = requestAnimationFrame(paint);
     }

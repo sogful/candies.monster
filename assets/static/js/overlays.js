@@ -122,7 +122,7 @@ function maskimage(target, covers) {
 function candidate(element, targets) {
     if (element.classList.contains("archiveviewport")) {
         for (const content of element.querySelectorAll(".gamepanels,.archivelabels")) targets.add(content);
-    } else if (!element.matches("script,style,link,template,.overlaydefinitions")) targets.add(element);
+    } else if (!element.matches("script,style,link,template,.overlaydefinitions,.archivebackground")) targets.add(element);
 }
 
 function below(cover) {

@@ -208,7 +208,8 @@
 
 .versionscreen {padding: var(--archiveinset) 0 0}
 .versionscreen .archiveclusters {
-    min-height: var(--archivecontrol); padding-inline-start: calc(var(--archivecontrol) + 2 * var(--archiveinset));
+    min-height: var(--archivecontrol);
+    padding-inline: calc(var(--archivecontrol) + 2 * var(--archiveinset)) var(--archiveinset);
 }
 .versionscreen .archivescroll {padding: 0.1em 0.7em 0.65em}
 .gameinfo .gamename {

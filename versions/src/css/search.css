@@ -161,10 +161,12 @@
 
 .searchplatform {
     --buttonvertical: 15px; --buttonhorizontal: 26px;
-    min-width: 0; min-height: 31px;
-    padding: 0.25em clamp(0.52em,1.6vw,0.85em); border: 0;
+    flex: 1 1 auto; max-width: 6.6em;
+    min-width: max-content; min-height: 31px;
+    padding: 0.25em clamp(0.22em,0.8vw,0.7em); border: 0;
     background: transparent; color: #fff;
-    font: inherit; cursor: url("/assets/images/cursors/link.cur"), pointer;
+    font: inherit; white-space: nowrap;
+    cursor: url("/assets/images/cursors/link.cur"), pointer;
     -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
     text-shadow: 0 0.12em 0 #000;
 }
@@ -183,7 +185,6 @@
     white-space: pre-line; font-size: clamp(0.77rem,2.5vw,0.94rem);
     line-height: 1;
 }
-.searchresults .searchplatform {padding-inline: clamp(0.24em,0.95vw,0.85em)}
 .searchresults .package {overflow-wrap: anywhere}
 
 .searchmatches {

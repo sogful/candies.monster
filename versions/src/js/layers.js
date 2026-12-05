@@ -8,11 +8,15 @@ export const platformlabels = {other: "Other", android: "Android", ios: "iOS"};
 
 export function startlayers() {
     const canvas = document.querySelector(".archivecanvas");
+    const background = document.querySelector(".archiveart");
     const labels = document.querySelector(".archivelabels");
     const template = document.querySelector(".layertemplate");
     return layers.flatMap(layer => {
         const element = template.content.firstElementChild.cloneNode(true);
         element.dataset.layer = layer.name;
+        const art = element.cloneNode(false);
+        art.append(element.querySelector(".layerart"));
+        background.append(art);
         canvas.append(element);
         return [...element.querySelectorAll(".gamescreen")].map(screen => {
             const name = screen.dataset.platform;
@@ -22,7 +26,7 @@ export function startlayers() {
             heading.textContent = layer.label + " (" + platformlabels[name] + ")";
             heading.hidden = true;
             labels.append(heading);
-            return {name, layer: layer.name, element, screen, heading,
+            return {name, layer: layer.name, element, art, screen, heading,
                 circle: screen.querySelector(".gamecircle"), url: `/assets/static/data/versions/${directory}${name}.csv`};
         });
     });
