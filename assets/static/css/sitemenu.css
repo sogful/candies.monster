@@ -151,22 +151,20 @@
 .feedbackdialog p {margin: 0}
 .feedbackdialog a {color: #8feeff}
 
-.feedbackdialog form, .feedbackdialog label {
-    display: grid; justify-items: center;
+.feedbackfields {
+    display: grid; justify-items: stretch;
     width: 100%; gap: 7px;
 }
 
-.feedbackdialog textarea {
+.feedbackfields .editorsurface {
     width: 100%; height: min(160px,26vh);
-    box-sizing: border-box; font: inherit;
-    resize: none;
 }
-
-.feedbacknote, .feedbackstatus {text-align: center}
-.feedbackstatus {font-size: 0.8em}
-
-.feedbackstatus:empty {display: none}
+.feedbackfields .editorcontent {text-align: left}
+.feedbacknote {
+    text-align: center; text-shadow: 0 1px #000;
+}
 .feedbackdialog .membershipbutton {
+    justify-self: center;
     border-image-source: url("/assets/images/buttons/red.webp");
     border-image-slice: 48 var(--buttonslicex,105) fill;
     border-image-width: var(--buttonvertical,16px) var(--buttonhorizontal,35px);

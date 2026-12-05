@@ -1,4 +1,4 @@
-export function popup(button, label = "", name = label) {
+export function popup(button, label = "", name = label, {dismissible = true} = {}) {
     const dialog = document.createElement("dialog");
     dialog.className = "discordmembership";
     dialog.setAttribute("aria-label", name);
@@ -30,10 +30,10 @@ export function popup(button, label = "", name = label) {
     dialog.append(title, actions, dismiss);
     dialog.addEventListener("cancel", event => {
         event.preventDefault();
-        close();
+        if (dismissible) close();
     });
     dialog.addEventListener("click", event => {
-        if (event.target !== dialog) return;
+        if (!dismissible || event.target !== dialog) return;
         const box = dialog.getBoundingClientRect();
         if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismiss.click();
     });

@@ -26,13 +26,18 @@
     display: flex; align-items: center;
     gap: 10px; flex-shrink: 0;
 }
-.editorheading {align-items: flex-start}
+.editorheading {position: relative}
+.commenteditor .editorheading {padding-right: 38px}
 .editorclose, .editortool, .editorremove {
     padding: 3px; border: 0;
     background: none; line-height: 0;
 }
 .editorclose img {
     width: 22px; height: 22px;
+}
+.editorclose {
+    position: absolute; right: 0;
+    top: 18px; transform: translateY(-50%);
 }
 .editortoolbar {
     display: flex; flex-wrap: wrap;
@@ -42,18 +47,29 @@
     border-radius: 5px; background: rgba(255,255,255,0.13);
     width: 36px; height: 36px;
 }
+.editortool[aria-pressed="true"] {background: rgba(0,0,0,0.5)}
 .editortool img {
     width: 100%; height: 100%;
     object-fit: contain;
 }
+.editorsurface {
+    position: relative; display: flex;
+    flex: 1; flex-direction: column;
+    box-sizing: border-box; min-height: 70px;
+    padding-bottom: 2.15em; border-radius: 4px;
+    background: rgba(0,0,0,0.35);
+}
 .editorcontent {
     flex: 1; overflow: auto;
     min-height: 32px; padding: 8px;
-    border: 0; border-radius: 4px;
-    background: rgba(0,0,0,0.35); user-select: text;
+    border: 0; user-select: text;
     overflow-wrap: anywhere; outline: none;
     font-size: 19px; line-height: 1.3;
     scrollbar-width: none; box-shadow: none;
+}
+.editorcontent.editorempty::before {
+    content: attr(data-placeholder); color: #ddd;
+    opacity: 0.65; pointer-events: none;
 }
 .editorcontent::-webkit-scrollbar {display: none}
 .editorcontent ul, .editorcontent ol {
@@ -74,14 +90,15 @@
 }
 .editorsmall {font-size: 0.75em}
 .editorfooter {flex-wrap: wrap}
-.editorreadonly .editorstatus:empty {display: none}
 .editorunavailable {
     margin: 0 0 0 auto; font-size: 17px;
     text-align: right; max-width: 100%;
 }
 .editorstatus {
-    flex: 1; margin: 0;
-    font-size: 18px;
+    position: absolute; inset: auto 8px 5px;
+    margin: 0; pointer-events: none;
+    font-size: 0.85em; line-height: 1.08;
+    text-align: left;
 }
 .editorsend, .editorlinkbox button {
     font: inherit; color: #fff;
@@ -92,6 +109,7 @@
 }
 .editorsend {
     min-height: 34px; background: none;
+    margin-left: auto;
 }
 .editorsend:disabled {opacity: 0.5}
 .editorlinkbox {
@@ -125,6 +143,7 @@
     }
     .editortoolbar {gap: 2px}
     .editorheading {gap: 5px}
+    .editorclose {top: 13px}
     .editorcontent {
         font-size: 16px; padding: 6px;
     }

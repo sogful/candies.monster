@@ -1,4 +1,5 @@
 import {popup} from "/src/js/browser/popup.js";
+import {composer, element} from "/src/js/browser/detail/editor/composer.js";
 
 const cooldown = 300000;
 const key = "cdmfeedbackuntil";
@@ -12,37 +13,34 @@ function remember(milliseconds) {
 }
 
 export function feedback(logo) {
-    const {dialog, actions, open} = popup(logo, "Submit Feedback");
+    const {dialog, actions, open} = popup(logo, "Submit Feedback", "Submit Feedback", {dismissible: false});
     dialog.classList.add("feedbackdialog");
     const intro = document.createElement("p");
     intro.innerHTML = 'I\'m currently the only person developing this website, you can contact me on <a href="https://discord.com/users/763502120333869116">Discord</a> or <a href="https://x.com/cvsilly_">Twitter</a>!';
-    const form = document.createElement("form");
-    const label = document.createElement("label");
-    label.append("If you don't use either but still want to suggest additions/changes, you can do so here:");
-    const message = document.createElement("textarea");
-    message.className = "textbox";
-    message.maxLength = 2000;
-    message.required = true;
-    label.append(message);
+    const fields = element("div", "feedbackfields");
+    const label = element("p", "", "If you don't use either but still want to suggest additions/changes, you can do so here:");
+    const editor = composer({label: "Feedback text", changed: refresh});
+    const {status} = editor;
     const note = document.createElement("small");
     note.className = "feedbacknote sitetiny";
     note.textContent = "Note that this website's Cut the Rope DX copy and raw2png converter already anonymously send error logs, so you don't have to mirror them here.";
     const submit = document.createElement("button");
     submit.className = "membershipbutton buttonart clickable";
-    submit.type = "submit";
+    submit.type = "button";
     submit.textContent = "Submit";
-    const status = document.createElement("small");
-    status.className = "feedbackstatus";
-    status.setAttribute("role", "status");
-    form.append(label, note, submit, status);
-    actions.append(intro, form);
+    fields.append(label, editor.heading, editor.surface, note, submit);
+    actions.append(intro, fields);
     let pending = false;
     let timer;
+    const lengtherror = "feedback must be 2000 characters or less.";
 
     function refresh() {
         clearTimeout(timer);
         const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-        submit.disabled = pending || left > 0 || [...message.value.trim()].length < 10;
+        const toolong = editor.read().length > 2000;
+        submit.disabled = pending || left > 0 || [...editor.root.textContent.trim()].length < 10 || toolong;
+        if (toolong) status.textContent = lengtherror;
+        else if (status.textContent === lengtherror) status.textContent = "";
         if (left) {
             submit.textContent = "Submit (" + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + ")";
             if (dialog.isConnected) timer = setTimeout(refresh, 1000);
@@ -51,19 +49,18 @@ export function feedback(logo) {
         }
     }
 
-    form.addEventListener("input", refresh);
-    form.addEventListener("submit", async event => {
-        event.preventDefault();
+    submit.addEventListener("click", async () => {
         refresh();
         if (submit.disabled) return;
         pending = true;
         status.textContent = "";
+        editor.busy(true);
         refresh();
         try {
             const response = await fetch("https://feedback.candies.monster/", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({message: message.value.trim()}),
+                body: JSON.stringify({message: editor.read()}),
             });
             if (response.status === 429) {
                 const retry = Number(response.headers.get("Retry-After"));
@@ -71,7 +68,7 @@ export function feedback(logo) {
                 status.textContent = "please wait before sending more feedback";
             } else if (response.ok) {
                 remember(cooldown);
-                message.value = "";
+                editor.clear();
                 status.textContent = "feedback sent!";
             } else {
                 status.textContent = "could not send feedback. please try again.";
@@ -80,11 +77,24 @@ export function feedback(logo) {
             status.textContent = "could not send feedback. please check your connection.";
         } finally {
             pending = false;
-            refresh();
+            if (dialog.isConnected) {
+                editor.busy(false);
+                refresh();
+            }
         }
     });
-    dialog.addEventListener("close", () => clearTimeout(timer), {once: true});
+    dialog.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && editor.root.contains(event.target)) {
+            event.preventDefault();
+            submit.click();
+        }
+    });
+    dialog.addEventListener("close", () => {
+        clearTimeout(timer);
+        editor.dispose();
+    }, {once: true});
+    dialog.querySelector(".membershipclose").autofocus = true;
     open();
     logo.setAttribute("aria-expanded", "false");
-    refresh();
+    editor.update();
 }

@@ -1,4 +1,3 @@
-import {feedback} from "./feedback.js";
 
 function element(tag, classname, text) {
     const node = document.createElement(tag);
@@ -116,10 +115,7 @@ async function initialize() {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 close();
-                await Promise.all([
-                    stylesheet("/src/css/browser/discord.css"),
-                    stylesheet("/src/css/site/documents.css"),
-                ]);
+                await stylesheet("/src/css/site/documents.css");
                 const {opendocument} = await import("./documentoverlay.js");
                 opendocument(trigger, view);
             });
@@ -132,7 +128,11 @@ async function initialize() {
         if (opening || document.querySelector(".feedbackdialog[open]")) return;
         opening = true;
         close();
-        await stylesheet("/src/css/browser/discord.css");
+        const [{feedback}] = await Promise.all([
+            import("./feedback.js"),
+            stylesheet("/src/css/browser/discord.css"),
+            stylesheet("/src/css/browser/editor.css"),
+        ]);
         opening = false;
         feedback(trigger);
     }
