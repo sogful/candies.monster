@@ -3,8 +3,9 @@
 }
 
 .archivesearch {
+    --archivesearchleft: calc(var(--archivecontrol) + 2 * var(--archiveinset) + var(--sitelogospace, 0px));
     position: fixed; top: var(--archiveinset);
-    left: calc(var(--archivecontrol) + 2 * var(--archiveinset) + var(--sitelogospace, 0px)); z-index: 100000002;
+    left: var(--archivesearchleft); z-index: 100000002;
     width: min(18rem, calc(50vw - var(--archivecontrol) - 3 * var(--archiveinset) - var(--sitelogospace, 0px)));
 }
 
@@ -16,12 +17,37 @@
 }
 
 .archivesearchhelp {
-    margin: 4px 0 0; padding: 0.35em 0.55em;
+    position: absolute; top: 100%;
+    left: 0; width: min(36rem,calc(100vw - var(--archivesearchleft) - var(--archiveinset)));
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 0.4em 0.65em; box-sizing: border-box;
+    margin: 4px 0 0; padding: 0.55em;
+    max-height: calc(100vh - var(--archivecontrol) - 2 * var(--archiveinset) - 4px);
+    max-height: calc(100dvh - var(--archivecontrol) - 2 * var(--archiveinset) - 4px);
+    overflow-y: auto; overscroll-behavior: contain;
     border-radius: 0.6em; list-style: none;
-    background: rgba(0,0,0,0.5); color: #fff;
-    font-size: 0.95em; line-height: 1.05;
+    background: rgba(0,0,0,0.72); color: #fff;
+    font-size: 1em; line-height: 1.1;
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em #000;
+}
+
+.archivesearchhelp[hidden] {display: none}
+
+.archivesearchhelp li {
+    display: grid; grid-template-columns: 1.25em minmax(0,1fr);
+    align-items: start; gap: 0.4em;
+}
+
+.archivesearchhelp img.searchparamicon {
+    display: block; width: 1.25em;
+    height: 1.25em; object-fit: contain;
+    filter: drop-shadow(0 1px 2px #000);
+}
+
+.searchparamchoices {
+    display: flex; flex-wrap: wrap;
+    align-items: baseline; column-gap: 0.14em;
 }
 
 .searchparam {
@@ -36,7 +62,7 @@
 .searchparam:hover, .searchparam:focus-visible {text-decoration: underline}
 
 .searchparamdescription {
-    display: block; margin-bottom: 0.2em;
+    display: block; margin-top: 0.15em;
     font-size: 0.8em; color: #c0c0c0;
 }
 
@@ -184,6 +210,10 @@
         font-size: 1.125rem;
     }
 
+    .archivesearchhelp {
+        left: calc(var(--archiveinset) - var(--archivesearchleft)); width: calc(100vw - 2 * var(--archiveinset));
+    }
+
     .searchclear {
         flex-basis: 28px; height: 32px;
     }
@@ -196,4 +226,8 @@
     .gameopen .innerlogo {display: none}
     .searchopen .gamepanels {visibility: hidden}
     .searchopen .versionbackdrop {width: 100vw}
+}
+
+@media (max-width: 340px) {
+    .archivesearchhelp {grid-template-columns: minmax(0,1fr)}
 }

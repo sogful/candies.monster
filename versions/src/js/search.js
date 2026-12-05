@@ -6,18 +6,16 @@ import {gametab, updateversiontabs, versionscroller} from "./versiontabs.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-const params = {
-    isstarred: "versions recommended by cut the rope home",
-    hasdownloads: "versions with available download links",
-    isteraleak: "links from the testflight teraleak",
-    iszeptoapp: "links from the zeptoapp leak",
-    isunlocked: "links for sketchy infinite money mods"
-};
-
-const examples = [
-    ["size", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
-    ["arch", ["arm64"], "download architecture, such as arm64, x64 or x86"],
-    ["platform", ["android", "mega.webp"], "release platform or download source (URL, domain or button filename)"]
+const toggles = ["true", "false"];
+const filters = [
+    ["isstarred", "/assets/images/level/star.webp", toggles, "versions recommended by cut the rope home"],
+    ["hasdownloads", "/assets/images/icons/download.svg", toggles, "versions with available download links"],
+    ["isteraleak", "/assets/images/buttons/download/48/appstore.webp", toggles, "links from the testflight teraleak"],
+    ["iszeptoapp", "/assets/images/icons/games/zeptoapp/enterprise/ios/64.webp", toggles, "links from the zeptoapp leak"],
+    ["isunlocked", "/assets/images/icons/warning.png", toggles, "links for sketchy infinite money mods"],
+    ["size", "/assets/images/boxes/cardboard.webp", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
+    ["arch", "/assets/images/icons/editor/code.png", ["arm64", "x64"], "download architecture, such as arm64, x64 or x86"],
+    ["source", "/assets/images/icons/link.svg", ["mega.nz", "mega.webp"], "download source by URL, domain or button filename"]
 ];
 
 function parambutton(param, value, label = "") {
@@ -39,24 +37,33 @@ export function startsearch(options) {
     const help = document.createElement("ul");
     help.className = "archivesearchhelp";
     help.hidden = true;
-    const filters = [...Object.entries(params).map(([param, description]) => [param, ["true", "false"], description]), ...examples];
-    for (const [param, values, description] of filters) {
+    for (const [param, icon, values, description] of filters) {
         const row = document.createElement("li");
+        const picture = document.createElement("img");
+        picture.className = "searchparamicon";
+        picture.src = icon;
+        picture.alt = "";
+        picture.decoding = "async";
+        picture.draggable = false;
+        const content = document.createElement("div");
+        const choices = document.createElement("div");
+        choices.className = "searchparamchoices";
         values.forEach((value, index) => {
             if (index) {
                 const separator = document.createElement("span");
                 separator.className = "searchparamvalue";
                 separator.textContent = "/";
-                row.append(separator);
+                choices.append(separator);
             }
             const button = parambutton(param, value, index ? "" : param + ": ");
             button.title = button.dataset.query;
-            row.append(button);
+            choices.append(button);
         });
         const note = document.createElement("small");
         note.className = "searchparamdescription";
         note.textContent = description;
-        row.append(note);
+        content.append(choices, note);
+        row.append(picture, content);
         help.append(row);
     }
     form.append(help);

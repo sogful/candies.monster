@@ -1,5 +1,4 @@
 import {architecturekey, downloadarchitectures, downloadbutton} from "./downloads.js";
-import {releaseplatform, releaseplatformkeys} from "./platforms.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -8,9 +7,6 @@ const units = {
     kb: 1000, mb: 1000000, gb: 1000000000, tb: 1000000000000,
     kib: 1024, mib: 1048576, gib: 1073741824, tib: 1099511627776
 };
-
-const groups = new Set(["android", "ios", "other"]);
-const aliases = {macos: "apple", mac: "apple", win: "windows"};
 
 const facts = new WeakMap();
 
@@ -24,8 +20,8 @@ function urlsource(value) {
         const url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
         return {
             host: url.hostname.toLowerCase().replace(/^www\./, ""),
-            path: url.pathname.toLowerCase().replace(/\/$/, ""),
-            suffix: (url.search + url.hash).toLowerCase()
+            path: url.pathname.replace(/\/$/, ""),
+            suffix: url.search + url.hash
         };
     } catch {return null}
 }
@@ -59,7 +55,7 @@ function sizefilter(value) {
 }
 
 function sourcefilter(value) {
-    const icon = /^[\w-]+(?:\.(?:png|webp))?$/i.test(value) ? value.replace(/\.(?:png|webp)$/i, "") : "";
+    const icon = /^[\w-]+(?:\.(?:png|webp))?$/i.test(value) ? value.toLowerCase().replace(/\.(?:png|webp)$/i, "") : "";
     const requested = urlsource(value);
     return download => {
         const cached = downloadfacts(download);
@@ -75,18 +71,6 @@ function sourcefilter(value) {
             return !requested.path || url.path === requested.path || url.path.startsWith(requested.path + "/");
         });
     };
-}
-
-export function platformfilter(value) {
-    if (groups.has(value)) return "group";
-    const system = aliases[value] || value;
-    return releaseplatformkeys.has(system) ? system : "";
-}
-
-export function releasematches(systems, version) {
-    if (!systems.length) return true;
-    const {icons} = releaseplatform(version);
-    return systems.every(system => icons.includes(system));
 }
 
 export function downloadfilter(name, value) {
