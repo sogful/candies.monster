@@ -1,5 +1,5 @@
 {
-  "version": "2174543579f92405",
+  "version": "48fc2c5400c8161f",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -79,7 +79,6 @@
     "/assets/images/buttons/pages/edit.webp": "2f483cca2761cf5f",
     "/assets/images/buttons/pages/font.webp": "8919660724fbc455",
     "/assets/images/buttons/pages/leaderboard.webp": "078724af32faae1d",
-    "/assets/images/buttons/pages/levels.webp": "a78aa27deb208129",
     "/assets/images/buttons/pages/merch.webp": "0a507293d0d60955",
     "/assets/images/buttons/pages/music.webp": "7050d84b88c43498",
     "/assets/images/buttons/pages/preview.webp": "25b502b83192e4d0",
@@ -221,6 +220,8 @@
     "/assets/images/level/starglow.webp": "90a4349d6468c85b",
     "/assets/images/middleclick.png": "ea6e0504a7fe504e",
     "/assets/images/misc/depressingframe.png": "b627f44f8a6a8924",
+    "/assets/images/misc/music.png": "4ecdc26e387ec5f1",
+    "/assets/images/misc/nomusic.png": "bf94d5750e952d19",
     "/assets/images/misc/play.png": "336d97e7b17e38e0",
     "/assets/images/objects/aircushion.png": "b15772e30c5558a8",
     "/assets/images/objects/bee.png": "66d1f6ba36646679",
@@ -298,7 +299,7 @@
     "/assets/static/dependencies/twemoji.js": "d8db334b6e7d1edb",
     "/assets/static/dependencies/vscdarkplus.css": "c68105c1a605d499",
     "/assets/static/js/back.js": "850083cb28a5f452",
-    "/assets/static/js/buttons/index.js": "b8a2e2ef488e1a1b",
+    "/assets/static/js/buttons/index.js": "35389b7354daa410",
     "/assets/static/js/buttons/render.js": "aaf3bfee27ab0081",
     "/assets/static/js/clicksound.js": "76b336cea812ec4b",
     "/assets/static/js/controls/dropdown.js": "cbf13235170d375d",
@@ -344,9 +345,9 @@
     "/src/css/site/documents.css": "fb1045b5c4070bad",
     "/src/css/site/effects.css": "6974865ff2b4beca",
     "/src/css/site/home.css": "c3304c54b04fe5de",
-    "/src/css/site/legacy.css": "689b151eb28a5d9a",
+    "/src/css/site/legacy.css": "12f074bb3386ab7b",
     "/src/css/site/morestuff.css": "2f0f1c083d81e7e5",
-    "/src/effects.js": "6729872f1097c209",
+    "/src/effects.js": "090eed60200042a2",
     "/src/js/browser/candylist/data.js": "d699b58b827d7900",
     "/src/js/browser/candylist/filters.js": "c81fdee54c8c0d13",
     "/src/js/browser/candylist/view.js": "084d6bc11b67db35",
@@ -401,13 +402,13 @@
     "/src/js/browser/renderer/water.js": "54103276274f819f",
     "/src/js/site/credits.js": "75d22038720dfab5",
     "/src/js/site/documents.js": "39ed87615ad2cc08",
-    "/src/js/site/effects.js": "028beb7b5cdd5aba",
-    "/src/js/site/legacy.js": "2a55a86c501e5366",
+    "/src/js/site/effects.js": "1d66c9ad1b284245",
+    "/src/js/site/legacy.js": "4ad81a07421af725",
     "/src/js/site/offlineworker.js": "5475a4d68b0d2457",
     "/src/js/site/rope/index.js": "3392052b5be1c6fa",
     "/src/js/site/rope/motion.js": "ea0e66ae25cfc960",
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
-    "/src/js/site/sidebar.js": "52ba934271846d80"
+    "/src/js/site/sidebar.js": "2e176c791b5e2904"
   },
-  "bytes": 11436904
+  "bytes": 11443343
 }

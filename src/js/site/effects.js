@@ -1,12 +1,3 @@
-import {startfavicon} from "/assets/static/js/images/favicon.js";
-
-startfavicon({onimage(image) {
-    window.sheetimg = image;
-    if (document.documentElement.style.filter === "invert(1)") image.src = "/assets/images/wonderful.png";
-}}).catch(() => {});
-
-/*//////////////////////////////////////////////////////////////////////*/
-
 const canvas = document.querySelector(".effects");
 const context = canvas?.getContext("2d");
 const shadow = document.querySelector(".shadow");

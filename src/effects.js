@@ -1,1 +1,7 @@
-import "./js/site/effects.js";
+import {startfavicon} from "/assets/static/js/images/favicon.js";
+// import "./js/site/effects.js";
+
+startfavicon({onimage(image) {
+    window.sheetimg = image;
+    if (document.documentElement.style.filter === "invert(1)") image.src = "/assets/images/wonderful.png";
+}}).catch(() => {});
