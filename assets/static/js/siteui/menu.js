@@ -41,7 +41,9 @@ async function initialize() {
         const picture = element("picture");
         const source = element("source");
         source.media = "(min-width: 800px)";
-        source.srcset = "/assets/images/branding/logolight.webp";
+        source.srcset = "/assets/images/branding/logo.svg";
+        source.width = 4717;
+        source.height = 2362;
         const image = element("img");
         image.src = "/assets/images/branding/logotiny.webp";
         image.alt = "candies.monster";

@@ -5,6 +5,7 @@
 
 .homepage {
     --fullnavigationwidth: 110px; --navigationwidth: var(--fullnavigationwidth);
+    --navsmall: calc(var(--fullnavigationwidth) * 0.47);
     margin: 0; padding: 0;
     height: 100vh; height: 100dvh;
     overflow: hidden; background-color: #e9a856;
@@ -85,6 +86,26 @@
     width: 100%; height: auto;
 }
 
+.homepage .homelink {
+    position: relative; padding-top: 47.69%;
+    width: calc(100% / 1.05); margin: 0 auto;
+}
+
+.homelink picture {
+    position: absolute; inset: 0;
+}
+
+.homelink img {
+    display: block; width: 100%;
+    height: 100%; object-fit: contain;
+}
+
+.navbuttons {
+    display: grid; justify-items: center;
+    width: 100%; gap: 4px;
+    flex-shrink: 0;
+}
+
 .homeheading {
     margin: 0; font-size: inherit;
 }
@@ -120,20 +141,21 @@
 }
 
 .smallnav {
-    grid-template-columns: repeat(2,54px); gap: 2px;
+    grid-template-columns: repeat(2,var(--navsmall)); gap: 0;
 }
 
 .smallnav .navlink {
-    width: 54px; height: auto;
+    width: var(--navsmall); height: auto;
 }
 
+.smallnav .button, .navcompact .button {width: 100%}
 .buttons [fun] {display: none}
 
 .resourceblurb {
     margin: 0; text-align: center;
-    box-sizing: border-box;
-    font-size: 14px; line-height: 1.1;
-    flex-shrink: 0; padding: 0 8px 0 16px;
+    width: 100%; box-sizing: border-box;
+    font-size: 17px; line-height: 1.1;
+    padding: 2px 5px 0;
 }
 
 .sidebartoggle {
@@ -238,7 +260,7 @@
     .sidebar {
         --topbar-height: 95px;
         --navunit: clamp(21px,calc((100vw - 94px) / 8),34px);
-        --navlarge: calc(var(--navunit) * 2 + 2px);
+        --navlarge: calc(var(--navunit) * 2);
         flex-direction: column; align-items: center;
         width: 100%; height: var(--topbar-height);
         flex: 0 0 var(--topbar-height); padding: 3px 0;
@@ -274,11 +296,17 @@
         width: clamp(49px,17.5vw,98px); align-self: center;
         padding-bottom: 0;
     }
+    html:not(.oldhome) .homepage .homelink {padding-top: 63.4921%}
+    html:not(.oldhome) .navbuttons {
+        width: auto; align-items: center;
+        grid-template-columns: auto auto; gap: 3px 2px;
+    }
+    html:not(.oldhome) .navbuttons .navlink .button {width: 100%}
     .bignav {
-        display: grid; gap: 2px;
+        display: grid; gap: 0;
         grid-template-rows: repeat(2,var(--navunit)); grid-auto-columns: var(--navunit);
         grid-auto-flow: column dense;
-        order: 1;
+        grid-column: 1; grid-row: 1;
     }
     .bignav .navlink {
         grid-row: span 2; grid-column: span 2;
@@ -293,32 +321,37 @@
     }
     .smallnav {
         grid-template-columns: repeat(3,var(--navunit)); grid-template-rows: repeat(2,var(--navunit));
-        grid-auto-flow: column; gap: 2px;
-        order: 2;
+        grid-auto-flow: column; gap: 0;
+        grid-column: 2; grid-row: 1;
     }
     .smallnav .navlink {
         width: var(--navunit); height: var(--navunit);
     }
-    html:not(.oldmode) .sitenavigation.navminimal {
-        display: grid; grid-auto-flow: column;
-        grid-template-rows: repeat(2,var(--navunit)); grid-auto-columns: minmax(0,var(--navunit));
-        grid-template-columns: max-content;
-        align-content: center; justify-content: start;
+    html:not(.oldmode) .navminimal .navbuttons {
+        grid-auto-flow: column; gap: 0;
+        grid-template-columns: repeat(7,var(--navunit));
+        grid-template-rows: repeat(2,var(--navunit)) auto;
     }
-    html:not(.oldmode) .navminimal .sidebarlogo {grid-row: span 2}
     html:not(.oldmode) .navminimal .navlink {
+        grid-column: auto; grid-row: auto;
         width: 100%; height: auto;
         aspect-ratio: 1;
     }
     html:not(.oldmode) .navminimal .bignav,
     html:not(.oldmode) .navminimal .smallnav {display: contents}
-    html:not(.oldmode) .resourceblurb {
-        width: 100%; padding: 0 20px;
-        font-size: 13px; white-space: normal;
+    html:not(.oldhome) .resourceblurb {
+        grid-column: 1 / -1; grid-row: 2;
+        min-width: 0; padding: 0;
+        font-size: 16px; white-space: normal;
     }
+    html:not(.oldmode) .navminimal .resourceblurb {grid-row: 3}
     .buttondrawer {
         border-radius: 8px;
     }
+}
+
+@media (max-width: 360px) and (min-height: 501px) {
+    .sidebar {--topbar-height: 101px}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -333,11 +366,11 @@
 
 @media (min-width: 701px), (max-height: 500px) {
     .bignav {
-        grid-template-columns: repeat(2,54px); column-gap: 2px;
+        grid-template-columns: repeat(2,var(--navsmall)); column-gap: 0;
     }
-    .bignav .navlink {grid-column: span 2}
+    .bignav .navlink {grid-column: span 2; justify-self: center;}
     .bignav .navcompact {
-        grid-column: span 1; width: 54px;
+        grid-column: span 1; width: var(--navsmall);
     }
 
 }

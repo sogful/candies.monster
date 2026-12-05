@@ -176,6 +176,9 @@
     width: auto; margin: 0 2px;
 }
 
+.features img[src$="/objects/flying.png"],
+.leveltag img[src$="/objects/flying.webp"] {transform: translateY(14%)}
+
 .features img:nth-of-type(n+5) {display: none}
 
 .morefeatures {

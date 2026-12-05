@@ -13,6 +13,10 @@
     cursor: url("/assets/images/cursors/link.cur"),pointer;
 }
 
+.sitemaplogo img {
+    transform: scale(1.05); pointer-events: none;
+}
+
 .innerlogo {
     position: fixed; z-index: 100000001;
     top: 8px; left: 55px;
@@ -31,8 +35,8 @@
 :root.sitehaslogo {--sitelogospace: 72px}
 
 @media (min-width: 800px) {
-    .innerlogo {width: 142px}
-    :root.sitehaslogo {--sitelogospace: 150px}
+    .innerlogo {width: 88px; height: 44px}
+    :root.sitehaslogo {--sitelogospace: 96px}
 }
 
 .sitemap {

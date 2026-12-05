@@ -43,6 +43,7 @@
     </script>
 
     <link rel="preload" href="/assets/fonts/gooddog.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/images/candies/spinner.svg" as="image" type="image/svg+xml">
     <link rel="modulepreload" href="/assets/static/js/images/spinner.js">
     <link rel="modulepreload" href="/assets/static/js/images/loading.js">
     <link rel="stylesheet" href="/assets/static/css/spinner.css">
@@ -53,7 +54,7 @@
     <link rel="canonical" href="https://candies.monster/">
     <link rel="icon" type="image/png" href="/assets/images/candies/favicon.png">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
     <script async src="/assets/static/js/global.js"></script>
     <script type="module" src="/src/effects.js"></script>
 
@@ -103,64 +104,66 @@
         <div class="site">
             <aside aria-label="site navigation" class="sidebar">
                 <div class="sitenavigation">
-                <div class="sidebarlogo">
-                    <h1 class="homeheading">
-                        <button class="homelink sitemaplogo clickable" type="button" aria-expanded="false">
-                            <picture>
-                                <source media="(min-width: 701px), (max-height: 500px)" srcset="/assets/images/branding/logolight.webp" width="1250" height="250">
-                                <img width="600" height="400" alt="candies.monster, a site for Cut the Rope resources!" draggable="false" fetchpriority="high" src="/assets/images/branding/logotiny.webp">
-                            </picture>
-                        </button>
-                    </h1>
-                    <div class="fun"></div>
-                </div>
-                <div class="buttons bignav">
-                    <a class="navlink" href="/versions/" title="browse Cut the Rope, Om Nom and other Zeptolab game downloads!">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/versions.webp" alt="app archive">
-                    </a>
-                    <a class="navlink" href="/preview/" title="preview custom Cut the Rope levels online!">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/preview.webp" alt="level preview">
-                    </a>
-                    <a class="navlink" href="/raw2png/" title="decompress pesky .raw files">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/convert.webp" alt="raw2png">
-                    </a>
-                </div>
-                <div class="buttons small smallnav">
-                    <a class="navlink" href="/edit/" title="modify apk and ipa files related to Cut the Rope games!">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/edit.webp" alt="Package Editor">
-                    </a>
-                    <a class="navlink" href="/split/" title="split spritesheets with xml">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/split.webp" alt="spritesheet splitter">
-                    </a>
-                    <a class="navlink" href="/fonts/" title="generate the gooddog font with questionable accuracy">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/font.webp" alt="font maker">
-                    </a>
-                    <a class="navlink" href="/leaderboards/" title="view all-time google play leaderboards for cut the rope">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/leaderboard.webp" alt="leaderboards">
-                    </a>
-                    <a class="navlink" href="/music/" title="music player">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/music.webp" alt="music player">
-                    </a>
-                    <a class="navlink" href="/cards.html" title="winnable cards in newer cut the rope versions">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/cards.webp" alt="cards archive">
-                    </a>
-                    <a class="navlink" href="/comics.html" title="removed comics from cut the rope origins">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/comics.webp" alt="origins comics">
-                    </a>
-                    <a class="navlink" href="/snow.html" title="a simple cut the rope holiday gift snow effect!">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/snow.webp" alt="how jolly">
-                    </a>
-                    <a class="navlink" href="/merch/" title="om nom merch like plushies, figurines etc">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/merch.webp" alt="merch">
-                    </a>
-                    <a class="navlink" href="/xml2json/" title="convert between the two level formats. thankfully, there are only two! i hope.
+                    <div class="sidebarlogo">
+                        <h1 class="homeheading">
+                            <button class="homelink sitemaplogo clickable" type="button" aria-expanded="false">
+                                <picture>
+                                    <source media="(min-width: 701px), (max-height: 500px)" srcset="/assets/images/branding/logo.svg" width="4717" height="2362">
+                                    <img width="600" height="400" alt="candies.monster, a site for Cut the Rope resources!" draggable="false" fetchpriority="high" src="/assets/images/branding/logotiny.webp">
+                                </picture>
+                            </button>
+                        </h1>
+                        <div class="fun"></div>
+                    </div>
+                    <div class="navbuttons">
+                        <div class="buttons bignav">
+                            <a class="navlink" href="/versions/" title="browse Cut the Rope, Om Nom and other Zeptolab game downloads!">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/versions.webp" alt="app archive">
+                            </a>
+                            <a class="navlink" href="/preview/" title="preview custom Cut the Rope levels online!">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/preview.webp" alt="level preview">
+                            </a>
+                            <a class="navlink" href="/raw2png/" title="decompress pesky .raw files">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/convert.webp" alt="raw2png">
+                            </a>
+                        </div>
+                        <div class="buttons small smallnav">
+                            <a class="navlink" href="/edit/" title="modify apk and ipa files related to Cut the Rope games!">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/edit.webp" alt="Package Editor">
+                            </a>
+                            <a class="navlink" href="/split/" title="split spritesheets with xml">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/split.webp" alt="spritesheet splitter">
+                            </a>
+                            <a class="navlink" href="/fonts/" title="generate the gooddog font with questionable accuracy">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/font.webp" alt="font maker">
+                            </a>
+                            <a class="navlink" href="/leaderboards/" title="view all-time google play leaderboards for cut the rope">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/leaderboard.webp" alt="leaderboards">
+                            </a>
+                            <a class="navlink" href="/music/" title="music player">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/music.webp" alt="music player">
+                            </a>
+                            <a class="navlink" href="/cards.html" title="winnable cards in newer cut the rope versions">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/cards.webp" alt="cards archive">
+                            </a>
+                            <a class="navlink" href="/comics.html" title="removed comics from cut the rope origins">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/comics.webp" alt="origins comics">
+                            </a>
+                            <a class="navlink" href="/snow.html" title="a simple cut the rope holiday gift snow effect!">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/snow.webp" alt="how jolly">
+                            </a>
+                            <a class="navlink" href="/merch/" title="om nom merch like plushies, figurines etc">
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/merch.webp" alt="merch">
+                            </a>
+                            <a class="navlink" href="/xml2json/" title="convert between the two level formats. thankfully, there are only two! i hope.
 
 UPDATE: THERE ARE MORE THAN TWO AAAHHHH">
-                        <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/convertlevels.webp" alt="xml2json">
-                    </a>
+                                <img width="220" height="220" class="button clickable" draggable="false" src="/assets/images/buttons/pages/convertlevels.webp" alt="xml2json">
+                            </a>
+                        </div>
+                        <p class="resourceblurb">..also check out <a href="https://ctrhome.github.io/">CTR Home</a> for more resources!</p>
+                    </div>
                 </div>
-                </div>
-                <p class="resourceblurb">..also check out <a href="https://ctrhome.github.io/">CTR Home</a> for more resources!</p>
                 <nav class="sitemap" hidden></nav>
             </aside>
                 <div class="sbuttons buttondrawer" hidden>

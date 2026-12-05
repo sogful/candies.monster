@@ -13,8 +13,8 @@
     padding: 0 48px 0 var(--filterinset);
 }
 .levelsearch {
-    width: 260px; min-width: 0;
-    flex: 0 1 260px;
+    width: 360px; min-width: 0;
+    flex: 0 1 360px;
     box-sizing: border-box; border: 0;
     border-radius: 8px; padding: 5px 9px;
     background: rgba(0,0,0,0.5); color: #fff;
@@ -83,7 +83,7 @@
 
 .levelsearchfield {
     display: flex; align-items: center;
-    flex: 0 1 260px; min-width: 0;
+    flex: 0 1 360px; min-width: 0;
     background: rgba(0,0,0,0.5); border-radius: 8px;
     padding: 3px 6px; gap: 5px;
 }
@@ -236,7 +236,7 @@
 }
 @media (max-width: 700px) {
     .levelsort, .levelsearchfield {height: 34px}
-    .levelsearchfield {font-size: clamp(15px,4.5vw,18px)}
+    .levelsearchfield {font-size: clamp(16px,4.5vw,18px)}
     .levelsort {padding: 2px 5px}
 }
 
