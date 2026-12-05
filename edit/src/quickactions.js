@@ -2,7 +2,7 @@ import {popup} from "/src/js/browser/popup.js";
 import {openpackage, packageentries, readentry, replacementkey} from "./package.js";
 import {editasset, packageassets} from "./cuttherope.js";
 
-import {debugsymbols, readsymbols, symbolfiles} from "./symbolreports.js";
+import {debugsymbols, readsymbols, symbolfiles} from "./reports.js";
 import {binaryquads} from "./spritesplits.js";
 
 function uniquesegment(name, used) {

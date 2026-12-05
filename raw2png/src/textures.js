@@ -1,6 +1,69 @@
-import {concatenate, dimensions} from "./pixels.js";
+import {concatenate, dimensions, inflate, rgba} from "./pixels.js";
 import {ispng, encode as png} from "./png.js";
 import {compress, decompress, iszstd} from "./zstandard.js";
+
+async function decodeold(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = view.getUint16(2, true);
+    const height = view.getUint16(4, true);
+    const format = bytes[6];
+    dimensions(width, height);
+    const size = [4, 2, 2, 2, 1][format];
+    if (!size) throw new Error(`Unsupported pixel format: ${format}.`);
+    const expected = width * height * size;
+    let payload;
+    if (view.getUint16(0, true) === 0x07bd) {
+        if (bytes.length < 15) throw new Error("Incomplete compressed texture header.");
+        const unpacked = view.getUint32(7, true);
+        const packed = view.getUint32(11, true);
+        if (unpacked !== expected) throw new Error("Texture dimensions and declared pixel size disagree.");
+        if (bytes.length < packed + 15) throw new Error("Missing texture parts. Select the folder containing .raw, .raw1, .raw2 and later parts.");
+        payload = await inflate(bytes.subarray(15, packed + 15), expected);
+    } else {
+        payload = bytes.subarray(7);
+        if (payload.length < expected) throw new Error("Missing texture parts. Select the folder containing .raw, .raw1, .raw2 and later parts.");
+        if (payload.length > expected + 1) throw new Error("Unexpected bytes after the texture pixels.");
+    }
+    return rgba(payload, width, height, format);
+}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+async function decodemodern(bytes) {
+    if (bytes.length < 15) throw new Error("Incomplete compressed texture header.");
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = view.getUint16(2, true);
+    const height = view.getUint16(4, true);
+    const format = bytes[6];
+    dimensions(width, height);
+    const size = [4, 2, 2, 2, 1][format];
+    if (!size) throw new Error(`Unsupported pixel format: ${format}.`);
+    const expected = width * height * size;
+    const packed = view.getUint32(11, true);
+    if (view.getUint32(7, true) !== expected) throw new Error("Texture dimensions and declared pixel size disagree.");
+    if (bytes.length < packed + 15) throw new Error("Missing texture parts. Select the folder containing all parts.");
+    const payload = bytes.subarray(15, packed + 15);
+    if (!iszstd(payload)) throw new Error("The texture header declares Zstandard data, but the compressed payload has no Zstandard frame.");
+    return decodepixels(payload, width, height, format, expected);
+}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+function decodecompact(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const width = view.getUint16(2, true);
+    const height = view.getUint16(4, true);
+    dimensions(width, height);
+    return decodepixels(bytes.subarray(6), width, height, 0, width * height * 4);
+}
+
+async function decodepixels(payload, width, height, format, expected) {
+    const pixels = await decompress(payload, expected);
+    if (pixels.length !== expected) throw new Error(`Incomplete decompressed texture: expected ${expected} bytes, found ${pixels.length}.`);
+    return rgba(pixels, width, height, format);
+}
+
+/*//////////////////////////////////////////////////////////////////////*/
 
 export function join(parts) {
     if (!parts.length) throw new Error("No texture files selected.");
@@ -15,15 +78,10 @@ export async function decode(bytes) {
     }
     if (bytes.length < 7) throw new Error("Incomplete texture header.");
     const magic = bytes[0] | bytes[1] << 8;
-    if (magic === 0 && iszstd(bytes.subarray(6))) {
-        const {decodecompact} = await import("./moderngames.js");
-        return png(await decodecompact(bytes));
-    }
-    let decoder;
-    if (magic === 0x07bc || magic === 0x07bd) decoder = await import("./oldgames.js");
-    else if (magic === 0x08bd) decoder = await import("./moderngames.js");
-    else throw new Error(`Unrecognized texture format: header 0x${magic.toString(16).padStart(4, "0")}. Expected a ZeptoLab RAW texture or PNG.`);
-    return png(await decoder.decode(bytes));
+    if (magic === 0 && iszstd(bytes.subarray(6))) return png(await decodecompact(bytes));
+    if (magic === 0x07bc || magic === 0x07bd) return png(await decodeold(bytes));
+    if (magic === 0x08bd) return png(await decodemodern(bytes));
+    throw new Error(`Unrecognized texture format: header 0x${magic.toString(16).padStart(4, "0")}. Expected a ZeptoLab RAW texture or PNG.`);
 }
 
 /*//////////////////////////////////////////////////////////////////////*/

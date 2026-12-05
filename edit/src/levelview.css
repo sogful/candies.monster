@@ -63,3 +63,230 @@
 @media (max-width: 420px) {
     .pkglevelhints {bottom: calc(var(--overlayheight,0px) + 2px)}
 }
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.levelpicker[data-view="boxes"], .levelpicker[data-view="levels"] {
+    display: flex; flex: 1;
+    min-height: 0; overflow: hidden;
+    border-radius: 0.55em;
+}
+.levelpicker[data-view="boxes"] {
+    background: #ca8749 url("../art/levels/menu.webp") center/cover;
+}
+.levelpicker[data-view="boxes"][data-game="experiments"] {
+    background: #07385a url("/assets/images/bgs/experimentsmenu.webp") center/cover;
+}
+.levelpicker[data-view="boxes"][data-game="holiday"] {
+    background: #6e2920 url("/assets/images/bgs/holidaymenu.webp") center/cover;
+}
+.levelpicker[data-view="boxes"][data-game="timetravel"] {
+    background: #513d64 url("/assets/images/bgs/timetravelmenu.webp") center/cover;
+}
+.levelpickframes {
+    --packsize: clamp(148px,min(37cqw,45.833cqh),450px);
+    --strip: min(calc(100% - clamp(60px,12cqw,170px)),calc(3 * var(--packsize)));
+    --arrow: clamp(24px,8cqh,58px);
+    position: relative; display: flex;
+    justify-content: center; width: 100%;
+    min-height: 0;
+    container-type: size;
+}
+.levelpickstrip {
+    display: flex; align-items: center;
+    width: var(--strip); padding-inline: max(0px,calc((var(--strip) - var(--packsize)) / 2));
+    overflow: auto hidden; scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain; touch-action: pan-y;
+}
+.levelpickstrip.levelpickdragging {scroll-snap-type: none}
+.levelpickdragging, .levelpickdragging :is(.levelpack,.levelpicktile) {
+    cursor: grabbing; user-select: none;
+}
+.levelpickdragging :is(.levelpack,.levelpicktile):active {scale: 1}
+.levelpickframes::before, .levelpickframes::after {
+    content: ""; position: absolute;
+    inset: 50% auto auto calc((100% - var(--strip)) / 2);
+    width: calc(var(--packsize) * 0.147); aspect-ratio: 97 / 620;
+    translate: -100% -50%; pointer-events: none;
+    background: url("../art/levels/slot.webp") center/contain no-repeat;
+}
+.levelpickframes::after {
+    inset-inline: auto calc((100% - var(--strip)) / 2);
+    translate: 100% -50%; scale: -1 1;
+}
+.levelpack {
+    position: relative; flex: 0 0 var(--packsize);
+    aspect-ratio: 1; scroll-snap-align: center;
+    border: 0; padding: 0;
+    color: #fff; background: transparent;
+    font: inherit; text-align: center;
+    container-type: inline-size;
+    cursor: url("/assets/images/cursors/link.cur"),pointer;
+}
+.levelpackart {
+    position: absolute; inset: 0;
+    background-repeat: no-repeat;
+}
+.levelpackholidayart {
+    --opening-x: 48.67%; --opening-y: 73.16%;
+    inset: 10.87% 17.45% 11.85% 17.12%;
+}
+.levelpackholidayart::after {
+    content: ""; position: absolute;
+    inset: 0; background: url("../art/levels/holiday.webp") center/100% 100% no-repeat;
+    mask-image: radial-gradient(ellipse 19.13% 13.32% at var(--opening-x) var(--opening-y),transparent 98%,#000 100%);
+}
+.levelpackholidayopening {
+    position: absolute; left: var(--opening-x);
+    top: var(--opening-y); translate: -50% -50%;
+    width: 39%; height: 27.2%;
+    overflow: hidden; border-radius: 50%;
+    background: linear-gradient(125deg,#412617,#62401f);
+}
+.levelpackholidayopening::after {
+    content: ""; position: absolute;
+    inset: 0; border-radius: inherit;
+    box-shadow: inset 0 0 0 max(1px,0.65cqw) #492c1c; pointer-events: none;
+}
+.levelpackholidaymonster {
+    position: absolute; left: 50%;
+    top: -17%; translate: -50% 0;
+    width: 110%; max-width: none;
+    pointer-events: none;
+}
+.levelpackcomingsoon {background: url("../art/levels/comingsoon.webp") center/contain no-repeat}
+.levelpackpeek {
+    position: absolute; overflow: hidden;
+    left: 32.424%; top: 50.606%;
+    width: 35%; height: 28.03%;
+}
+.levelpackmonster {
+    position: absolute; width: 72.727%;
+    left: 15.152%; top: 9.73%;
+    max-width: none; pointer-events: none;
+    translate: calc(var(--peek-scroll,0px) - 392.857% * var(--peek-index)) 0;
+}
+.levelpacklabel {
+    position: absolute; inset: 21% 11% auto;
+    font-size: 11.36cqw; line-height: 0.9;
+    transform: scaleX(0.93); overflow-wrap: anywhere;
+}
+.levelpacktext {
+    display: inline-block; text-shadow: none;
+    -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
+    filter: drop-shadow(0 0.1em 0 #000);
+}
+.levelpicker[data-game="experiments"] .levelpacklabel, .levelpicker[data-game="timetravel"] .levelpacklabel,
+.levelpicker[data-game="holiday"] .levelpacklabel {inset: auto 8% 1%}
+.levelpack:is(:has(.levelpackcomingsoon),:not(:has(.levelpackart))) .levelpacklabel {
+    inset: 50% 11% auto; transform: translateY(-50%) scaleX(0.93);
+}
+.levelpickarrow, .levelpickback {
+    display: inline-grid; place-items: center;
+    border: 0; padding: 0;
+    background: transparent; cursor: url("/assets/images/cursors/link.cur"),pointer;
+}
+.levelpickarrow {
+    position: absolute; top: 50%;
+    width: var(--arrow); translate: 0 -50%;
+    z-index: 1;
+}
+.levelpickprevious {left: max(3px,calc((100% - var(--strip)) / 2 - var(--arrow) - 5px))}
+.levelpicknext {right: max(3px,calc((100% - var(--strip)) / 2 - var(--arrow) - 5px))}
+.levelpickarrow img {
+    display: block; width: 100%;
+    aspect-ratio: 115 / 134; object-fit: contain;
+}
+.levelpicknext img {transform: scaleX(-1)}
+.levelpickarrow:disabled {opacity: 0.35}
+.levelpickback {
+    width: 34px; aspect-ratio: 209 / 205;
+    background: url("/preview/dx/dist/wwwroot/content/images/menu_extra_buttons.webp") no-repeat 19.793% 33.333% / 607.656% 101.463%;
+}
+.levelpickback:active {background-position: 0.094% 50%; background-size: 613.527% 100.971%}
+:is(.levelpack,.levelpicktile,.levelpickarrow,.levelpickback):is(:hover,:focus-visible) {filter: brightness(1.15)}
+:is(.levelpack,.levelpicktile):active {scale: 0.96}
+.editorpage .levelpack.modifiedentry .levelpacklabel {
+    background: rgba(34,24,14,0.38); border-radius: 0.2em;
+}
+.editorpage .levelpicktile.modifiedentry::before {filter: sepia(0.42)}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.levelpickpanel {
+    position: relative; flex: 1;
+    min-width: 0; min-height: 0;
+    overflow: hidden; isolation: isolate;
+    background: #895b39; container-type: size;
+}
+.levelpickbackdrop {
+    position: absolute; inset: 0 auto 0 50%;
+    width: max(100%,calc(100cqh * 16 / 9)); translate: -50% 0;
+    display: flex; z-index: -1;
+    filter: brightness(0.85); pointer-events: none;
+}
+.levelpickhalf {
+    display: block; width: 50%;
+    overflow: hidden;
+}
+.levelpickhalf:nth-child(2) {transform: rotate(180deg)}
+.levelpickart {
+    display: block; width: calc(100% / var(--coverwidth,1));
+    height: 100%; max-width: none;
+    object-fit: fill;
+}
+.levelpickbackdrop.levelpicksingle, .levelpicksingle .levelpickhalf {width: 100%}
+.levelpicksingle .levelpickart {object-fit: cover}
+.levelpickportrait::before {
+    content: ""; position: absolute;
+    inset: -12px; background: var(--levelpickimage,none) center/cover;
+    filter: blur(12px);
+}
+.levelpickportrait .levelpickart {
+    position: relative; object-fit: contain;
+}
+.levelpickpanel .levelpickback {
+    position: absolute; top: 6px;
+    left: 6px; z-index: 1;
+    width: clamp(28px,9cqh,70px);
+}
+.levelpickscroll {
+    position: absolute; inset: 6px 9px;
+    display: flex; overflow-y: auto;
+    overscroll-behavior-block: contain; touch-action: pan-x;
+}
+.levelpickgrid {
+    --columns: 5;
+    --tilegap: clamp(3px,1.4vw,12px);
+    display: flex; flex-wrap: wrap;
+    justify-content: center; align-content: start;
+    gap: var(--tilegap);
+    width: min(100%,75dvh,calc(var(--columns) * 74.4px + (var(--columns) - 1) * var(--tilegap)));
+    margin: auto;
+}
+.levelpickgrid[data-columns="3"] {--columns: 3}
+.levelpickgrid[data-columns="4"] {--columns: 4}
+.levelpicktile {
+    position: relative; container-type: inline-size;
+    flex: 0 0 calc((100% - (var(--columns) - 1) * var(--tilegap)) / var(--columns));
+    aspect-ratio: 1; min-width: 0;
+    padding: 0; border: 0;
+    background: transparent; color: #fff;
+    font: inherit; cursor: url("/assets/images/cursors/link.cur"),pointer;
+}
+.levelpicktile::before {
+    content: ""; inset: 4.128% 7.799% 4.128% 4.128%;
+    position: absolute;
+    background: url("/preview/dx/dist/wwwroot/content/images/menu_level_ui.webp") no-repeat;
+    background-position: 71.21% 97.385%; background-size: 505.208% 660.101%;
+}
+.levelpicknumber {
+    position: absolute; inset: 4.128% 7.799% 4.128% 4.128%;
+    display: grid; place-items: center;
+    font-size: 46cqw; line-height: 1;
+    -webkit-text-stroke: 0.12em #000; text-shadow: 0 0.1em #000;
+    paint-order: stroke fill;
+}
+@media (max-width: 600px) {
+    .levelpickframes {--packsize: clamp(148px,min(74cqw,62cqh),310px); --arrow: clamp(22px,7cqw,38px)}
+}

@@ -1,15 +1,13 @@
 import {clicksound} from "../assets/static/js/clicksound.js";
-import {languageflag, languagename} from "./src/flags.js";
 import {distinctfiles, loadbatch, storebatch, storebatchedits} from "./src/batch.js";
 import "/assets/static/js/buttons/index.js";
 import {dropdown} from "/assets/static/js/controls/dropdown.js";
 import {popup} from "/src/js/browser/popup.js";
 import {exportpackage, openpackage, packageentries, packageicon, packageicons, readentry, replacementkey, resizeicon} from "./src/package.js";
 import {assetoutput, assettext, editasset, importasset, levelcatalog, packageassets, unitypackage} from "./src/cuttherope.js";
-import {readreport, reportblob} from "./src/reports.js";
+import {debugsymbols, readreport, readsymbols, reportblob, sourcepriority, symbolfiles} from "./src/reports.js";
 import {packageheader} from "./src/header.js";
 import {quickactions} from "./src/quickactions.js";
-import {debugsymbols, readsymbols, sourcepriority, symbolfiles} from "./src/symbolreports.js";
 import {clearlevel, renderlevel} from "./src/levelview.js";
 import {levelart, levelpicker} from "./src/levelpicker.js";
 import {spritebrowser} from "./src/spritebrowser.js";
@@ -17,7 +15,7 @@ import {mediapanel} from "./src/mediapanel.js";
 import {overlayreserve, resizablecolumns} from "./src/columns.js";
 import {encodehintlevels} from "./src/hints.js";
 import {decodelegacyhint, legacyhintname} from "./src/legacyhints.js";
-import {stringgroups, translation} from "./src/gamestrings.js";
+import {languageflag, languagename, stringgroups, translation} from "./src/gamestrings.js";
 import {mediaentries, textures} from "./src/sprites.js";
 
 const find = selector => document.querySelector(selector);

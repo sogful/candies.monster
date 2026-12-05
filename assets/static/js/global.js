@@ -21,10 +21,6 @@ import("./images/spinner.js").then(({spinner}) => {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-import("./images/loading.js").catch(error => console.warn("Image loading indicator unavailable.", error));
-
-/*//////////////////////////////////////////////////////////////////////*/
-
 class slslasheffect {
     constructor(slcanvas) {
         this.slcanvas = slcanvas; this.slctx = slcanvas.getContext("2d");
