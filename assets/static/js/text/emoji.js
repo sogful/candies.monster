@@ -14,6 +14,23 @@
     let parser;
     let names;
     let sprite;
+    const svgspace = "http://www.w3.org/2000/svg";
+    const sheet = document.createElementNS(svgspace, "svg");
+    sheet.setAttribute("class", "twemojisprite");
+    sheet.setAttribute("aria-hidden", "true");
+    sheet.innerHTML = `
+        <filter id="siteemojioutline" x="-20%" y="-20%" width="140%" height="150%" primitiveUnits="objectBoundingBox">
+            <feGaussianBlur in="SourceAlpha" stdDeviation=".042"/>
+            <feComponentTransfer result="outline">
+                <feFuncA type="linear" slope="6.5" intercept="-.47"/>
+            </feComponentTransfer>
+            <feOffset in="outline" dy=".095" result="shadow"/>
+            <feMerge>
+                <feMergeNode in="shadow"/>
+                <feMergeNode in="outline"/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>`;
 
     function spriteicons() {
         sprite ||= fetch("/assets/images/twemoji.svg").then(async response => {
@@ -21,11 +38,7 @@
             const source = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
             if (source.querySelector("parsererror")) throw new Error("Emoji sprite invalid");
             const symbols = [...source.querySelectorAll("symbol[id^='twemoji-']")];
-            const hidden = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            hidden.setAttribute("class", "twemojisprite");
-            hidden.setAttribute("aria-hidden", "true");
-            for (const symbol of symbols) hidden.append(document.importNode(symbol, true));
-            document.body.append(hidden);
+            for (const symbol of symbols) sheet.append(document.importNode(symbol, true));
             return new Set(symbols.map(symbol => symbol.id.slice(8)));
         }).catch(() => new Set());
         return sprite;
@@ -54,13 +67,13 @@
                 if (wrapper.isConnected) remoteimage(wrapper, code, emoji);
                 return;
             }
-            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            const svg = document.createElementNS(svgspace, "svg");
             svg.classList.add("siteemojiimage");
             svg.setAttribute("viewBox", "0 0 36 36");
             svg.setAttribute("role", "img");
             svg.setAttribute("aria-label", emoji);
             svg.title = wrapper.title;
-            const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+            const use = document.createElementNS(svgspace, "use");
             use.setAttribute("href", "#twemoji-" + code);
             use.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#twemoji-" + code);
             svg.append(use);
@@ -140,6 +153,7 @@
     function start() {
         parser = window.twemoji;
         if (!parser) return;
+        document.body.append(sheet);
         window.siteemoji = render;
         render();
         new MutationObserver(records => {

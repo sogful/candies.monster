@@ -1,17 +1,17 @@
 .siteemoji {
     display: inline-block; width: 1em;
     height: 1em; vertical-align: -0.12em;
-    margin: 0 0.04em; object-fit: contain;
+    margin: 0 0.04em; overflow: visible;
     -webkit-text-stroke: 0; text-shadow: none;
 }
 
 .siteemojiimage {
     display: block; width: 100%;
     height: 100%; object-fit: contain;
-    filter: drop-shadow(0.065em 0 0 #000) drop-shadow(-0.065em 0 0 #000)
-        drop-shadow(0 0.065em 0 #000) drop-shadow(0 -0.065em 0 #000)
-        drop-shadow(0 0.14em 0 #000);
+    overflow: visible; filter: url("#siteemojioutline");
 }
+
+.leveltag .siteemojiimage, .tagemoji .siteemojiimage {filter: none}
 
 .twemojisprite {
     position: absolute; width: 0;
