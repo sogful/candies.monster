@@ -1,5 +1,4 @@
 import {clicksound} from "../../../assets/static/js/clicksound.js";
-import {pagetips} from "./pagetips.js";
 
 const navigation = document.querySelector(".sidebar");
 const compact = matchMedia("(max-width: 700px) and (min-height: 501px)");
@@ -39,32 +38,31 @@ const homelink = document.querySelector(".homelink");
 const drawer = document.querySelector(".buttondrawer");
 
 function positionbuttons() {
-    if (drawer.hidden) return;
+    if (drawer.hidden || !document.documentElement.classList.contains("oldhome")) return;
     const bounds = homelink.getBoundingClientRect();
-    const side = navigation.getBoundingClientRect();
-    const below = compact.matches || document.documentElement.classList.contains("oldhome");
-    const left = below ? bounds.left : side.right + 4;
-    const top = below ? bounds.bottom + 4 : bounds.top;
-    drawer.style.left = Math.max(4, Math.min(left, innerWidth - drawer.offsetWidth - 4)) + "px";
-    drawer.style.top = Math.max(4, Math.min(top, innerHeight - drawer.offsetHeight - 4)) + "px";
+    drawer.style.left = Math.max(4, Math.min(bounds.left, innerWidth - drawer.offsetWidth - 4)) + "px";
+    drawer.style.top = Math.max(4, Math.min(bounds.bottom + 4, innerHeight - drawer.offsetHeight - 4)) + "px";
+}
+
+function showbuttons(visible) {
+    drawer.hidden = !visible;
+    drawer.closest(".siteattachments")?.classList.toggle("draweropen", visible);
+    document.querySelector(".sitemapbuttons")?.setAttribute("aria-expanded", String(visible));
+    if (visible) positionbuttons();
 }
 
 function closebuttons() {
-    drawer.hidden = true;
+    showbuttons(false);
 }
 
 document.addEventListener("closesitebuttons", closebuttons);
-document.addEventListener("showsitebuttons", () => {
-    drawer.hidden = false;
-    positionbuttons();
-});
-document.addEventListener("pointerdown", event => {
-    if (!drawer.contains(event.target) && !event.target.closest(".sitemapbuttons")) closebuttons();
-});
+document.addEventListener("showsitebuttons", () => showbuttons(true));
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !drawer.hidden) {
+        const opener = document.querySelector(".sitemap:not([hidden]) .sitemapbuttons") || document.querySelector(".sitesettings");
         closebuttons();
-        document.querySelector(".sitesettings")?.focus({preventScroll: true});
+        opener?.focus({preventScroll: true});
+        event.stopImmediatePropagation();
     }
 });
 
@@ -250,3 +248,90 @@ slider.addEventListener("input", () => {
     activated = true;
     slider.disabled = true;
 });
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+function pagetips(scroller) {
+    if (document.documentElement.classList.contains("oldmode")) return;
+
+    const tip = document.createElement("div");
+    tip.className = "downloadpopup sitepagetip";
+    tip.hidden = true;
+    const title = document.createElement("div");
+    title.className = "downloadheading";
+    const description = document.createElement("div");
+    description.className = "downloadnotes";
+    const visit = document.createElement("a");
+    visit.className = "sitevisit buttonart clickable";
+    visit.textContent = "visit";
+    tip.append(title, description, visit);
+    document.body.append(tip);
+
+    let current;
+    let touch = false;
+    const descriptions = new WeakMap();
+    const navlink = target => target.closest(".navlink");
+    function hide() {
+        current = null;
+        tip.hidden = true;
+    }
+    function show(link, tapped) {
+        const name = link.querySelector("img")?.alt;
+        if (!name) return;
+        if (!descriptions.has(link)) {
+            descriptions.set(link, link.title || "");
+            link.removeAttribute("title");
+        }
+        current = link;
+        touch = tapped;
+        tip.classList.toggle("tapped", tapped);
+        title.textContent = name;
+        description.textContent = descriptions.get(link);
+        visit.href = link.href;
+        visit.hidden = !tapped;
+        tip.hidden = false;
+        const bounds = link.getBoundingClientRect();
+        const beside = bounds.right + 10 + tip.offsetWidth < innerWidth &&
+            scroller.offsetHeight > scroller.offsetWidth;
+        const left = beside ? bounds.right + 10 : bounds.left + (bounds.width - tip.offsetWidth) / 2;
+        const below = Math.max(bounds.bottom, compact.matches ? navigation.getBoundingClientRect().bottom : 0) + 8;
+        const top = beside ? bounds.top : below + tip.offsetHeight < innerHeight ?
+            below : bounds.top - tip.offsetHeight - 8;
+        tip.style.left = Math.max(8, Math.min(left, innerWidth - tip.offsetWidth - 8)) + "px";
+        tip.style.top = Math.max(8, Math.min(top, innerHeight - tip.offsetHeight - 8)) + "px";
+    }
+
+    scroller.addEventListener("pointerover", event => {
+        const link = navlink(event.target);
+        if (link && event.pointerType === "mouse" && !link.contains(event.relatedTarget)) show(link, false);
+    });
+    scroller.addEventListener("pointerout", event => {
+        if (!touch && current?.contains(event.target) && !current.contains(event.relatedTarget)) hide();
+    });
+    let touchlink;
+    scroller.addEventListener("pointerdown", event => {
+        touchlink = event.pointerType === "touch" || event.pointerType === "pen" ? navlink(event.target) : null;
+    });
+    scroller.addEventListener("pointercancel", () => {touchlink = null});
+    scroller.addEventListener("click", event => {
+        const link = navlink(event.target);
+        if (!link || link !== touchlink || event.detail === 0 || event.defaultPrevented) return;
+        touchlink = null;
+        if (touch && current === link) return;
+        event.preventDefault();
+        show(link, true);
+    }, true);
+    scroller.addEventListener("focusin", event => {
+        const link = navlink(event.target);
+        if (link && link.matches(":focus-visible")) show(link, false);
+    });
+    scroller.addEventListener("focusout", event => {if (!touch && current === event.target) hide()});
+    document.addEventListener("pointerdown", event => {
+        if (!tip.contains(event.target) && !current?.contains(event.target)) hide();
+    });
+    document.addEventListener("keydown", event => {if (event.key === "Escape") hide()});
+    document.addEventListener("homeviewchange", hide);
+    document.addEventListener("closesitemap", hide);
+    window.addEventListener("resize", hide, {passive: true});
+    scroller.addEventListener("scroll", hide, {passive: true});
+}

@@ -17,28 +17,6 @@
     transform: scale(1.05); pointer-events: none;
 }
 
-.innerlogo {
-    position: fixed; z-index: 5000;
-    top: 8px; left: 55px;
-    width: 64px; height: 38px;
-}
-
-.innerlogo.logowithoutback {left: 8px}
-
-.innerlogo picture {display: contents}
-
-.innerlogo img {
-    width: 100%; height: 100%;
-    object-fit: contain; pointer-events: none;
-}
-
-:root.sitehaslogo {--sitelogospace: 72px}
-
-@media (min-width: 800px) {
-    .innerlogo {width: 88px; height: 44px}
-    :root.sitehaslogo {--sitelogospace: 96px}
-}
-
 .sitemap {
     position: fixed; z-index: 6001;
     top: 51px; right: 8px;
@@ -108,11 +86,6 @@
 .sitemap a:hover, .sitemap button:hover {background: rgba(255,255,255,0.2)}
 .sitemap button:disabled {opacity: 0.55}
 .sitemapstatus {font-size: 0.76em}
-
-@media (max-width: 450px) {
-    .innerlogo {width: 48px}
-    :root.sitehaslogo {--sitelogospace: 58px}
-}
 
 /*//////////////////////////////////////////////////////////////////////*/
 

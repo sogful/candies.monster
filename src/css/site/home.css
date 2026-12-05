@@ -172,8 +172,18 @@
 .homepage .sidebar > .sitesettings {
     position: absolute; inset: auto auto 6px calc(50% - 18px);
 }
-.homepage > .sitemap {
-    inset: auto auto 8px calc(var(--fullnavigationwidth) + 6px);
+.siteattachments {
+    position: fixed; inset: auto auto 0 var(--fullnavigationwidth);
+    z-index: 6001; display: flex;
+    align-items: flex-end; pointer-events: none;
+    max-width: calc(100vw - var(--fullnavigationwidth));
+}
+.siteattachments > .sitemap, .siteattachments > .buttondrawer {
+    position: relative; inset: auto;
+    border-radius: 0 9px 0 0; pointer-events: auto;
+}
+.siteattachments > .sitemap {
+    max-width: calc(100vw - var(--fullnavigationwidth) - 104px);
 }
 
 .sidebartoggle img {
@@ -298,10 +308,6 @@
     .homepage .sidebar > .sitesettings {
         inset: calc(50% - 18px) 5px auto auto;
     }
-    .homepage > .sitemap {
-        inset: calc(var(--topbar-height) + 6px) 8px auto auto;
-        max-height: calc(100dvh - var(--topbar-height) - 14px);
-    }
     .sitenavigation {
         flex-direction: row; align-items: center;
         gap: 0; height: 100%;
@@ -369,6 +375,24 @@
     html:not(.oldmode) .navminimal .resourceblurb {grid-row: 3}
     .buttondrawer {
         border-radius: 8px;
+    }
+    .siteattachments {
+        inset: var(--topbar-height) 0 auto auto;
+        flex-direction: column; align-items: stretch;
+        max-width: 100%;
+    }
+    .siteattachments > .sitemap, .siteattachments > .buttondrawer {
+        border-radius: 0 0 0 9px;
+    }
+    .siteattachments > .sitemap {
+        max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--topbar-height) - var(--drawerspace,0px));
+    }
+    .siteattachments > .buttondrawer {
+        box-sizing: border-box; width: auto;
+        min-width: 104px;
+    }
+    .siteattachments.draweropen > .sitemap {
+        --drawerspace: 120px; border-radius: 0;
     }
 }
 
