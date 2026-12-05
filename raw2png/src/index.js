@@ -98,7 +98,8 @@ async function convert(files, folder = false) {
         stage = "zip setup";
         const archive = batch ? new (await zipclass())() : null;
         stage = reverse ? "encoding png" : "decoding raw";
-        worker = new Worker(new URL("./worker.js", import.meta.url), {type: "module"});
+        const decoder = window.cdmoffline ? await import("./textures.js") : null;
+        if (!decoder) worker = new Worker(new URL("./worker.js", import.meta.url), {type: "module"});
         let id = 0;
         let succeeded = 0;
         let failed = 0;
@@ -112,7 +113,8 @@ async function convert(files, folder = false) {
                 const buffers = await Promise.all(parts.map(file => file.arrayBuffer()));
                 stage = reverse ? "encoding png" : "decoding raw";
                 const request = ++id;
-                const bytes = await new Promise((resolve, reject) => {
+                const bytes = decoder ? await (reverse ? decoder.encode : decoder.decode)(decoder.join(buffers.map(buffer => new Uint8Array(buffer)))) :
+                    await new Promise((resolve, reject) => {
                     const timeout = setTimeout(() => {
                         stalled = true;
                         worker.terminate();
