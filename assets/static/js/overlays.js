@@ -1,6 +1,6 @@
 const selector = [
     ".sitemap", ".buttondrawer", ".dropdownmenu", ".downloadpopup", ".tooltip", ".unsupportednotice",
-    ".archivesearchhelp", ".versionbackdrop", ".documentviews", ".levelshare", ".linkpopup", ".drag",
+    ".archivesearchhelp", ".versionbackdrop", ".documentviews", ".levelshare", ".linkpopup",
     ".features",
     ".fatal", ".failuredetails", ".editorpage .status", ".mediacontrols", ".mediaplayerror", ".discordmembership"
 ].join(",");
@@ -163,7 +163,7 @@ function update() {
         panels.push(fullscreen(document.documentElement, 80));
     }
     covering = panels.length > 0;
-    scrollaware = panels.some(panel => !panel.fullscreen && !panel.element.matches(".versionbackdrop,.drag"));
+    scrollaware = panels.some(panel => !panel.fullscreen && !panel.element.matches(".versionbackdrop"));
     const changes = new Map();
     const measurements = new Map();
     for (const panel of panels) {
