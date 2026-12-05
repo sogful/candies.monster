@@ -23,6 +23,8 @@ body {
     cursor: url("/assets/images/cursors/idle.cur"), default !important;
 }
 body.playing {overflow: hidden}
+.previewpage.playing > :is(.sitesettings,.sitemap),
+.previewpage.playing:not(.nativeplaying) > .pageback {display: none}
 .previewpage.nativeplaying .changever, .previewpage.nativeplaying .resetdata {display: none}
 .previewroot:has(.playing) {overflow: clip}
 .previewpage.playing {

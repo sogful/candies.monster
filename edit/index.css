@@ -112,7 +112,7 @@ label {min-width: 0}
     background: var(--panel); border-radius: 0.7em;
 }
 .editorheader {flex: none}
-.editorpage:has(.editor:not([hidden])) .pageback {display: none}
+.editorpage:has(.editor:not([hidden])) > :is(.pageback,.sitesettings,.sitemap) {display: none}
 .unitymessage {
     margin: 0; padding: 0.75em;
     text-align: center;

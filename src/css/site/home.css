@@ -203,6 +203,8 @@
 .navigationhidden .sidebartoggle img {transform: scaleX(-1)}
 
 .documentcredits .sidebartoggle {visibility: hidden}
+.documentopen .homepage .sitesettings,
+:is(.documentopen,.gameopen,.navigationhidden) .homepage > .siteattachments {visibility: hidden}
 
 /*//////////////////////////////////////////////////////////////////////*/
 

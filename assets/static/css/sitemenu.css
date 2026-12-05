@@ -32,10 +32,11 @@
 }
 
 .sitesettings {
+    --settingssize: 36px;
     position: fixed; z-index: 6000;
     top: 8px; right: 8px;
     display: grid; place-items: center;
-    width: 36px; height: 36px;
+    width: var(--settingssize); height: var(--settingssize);
     padding: 7px; border: 0;
     cursor: url("/assets/images/cursors/link.cur"),pointer;
 }
@@ -55,8 +56,19 @@
     top: calc(13px + var(--archivecontrol));
 }
 
-.editorpage .intakegithub {right: 52px}
-.editorpage .editorheader {padding-right: 47px}
+.settingsbesideback {
+    --settingsleft: calc(var(--pagebackinset,10px) + var(--pagebacksize,42px) + 5px);
+}
+.settingsbesideback > .sitesettings {
+    top: calc(var(--pagebackinset,10px) + (var(--pagebacksize,42px) - var(--settingssize)) / 2);
+    right: auto; left: var(--settingsleft);
+}
+.settingsbesideback > .sitemap {
+    top: calc(var(--pagebackinset,10px) + var(--pagebacksize,42px) + 5px);
+    right: auto; left: var(--settingsleft);
+    max-width: calc(100vw - var(--settingsleft) - 8px);
+}
+.settingsbesideback:has(> .pageback[hidden]) > :is(.sitesettings,.sitemap) {display: none}
 
 .sitemap[hidden], .sitemapstatus:empty {display: none}
 
