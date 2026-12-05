@@ -1,0 +1,16 @@
+.overlaymasked {
+    -webkit-mask-image: var(--overlaymask);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-origin: border-box; -webkit-mask-clip: no-clip;
+    mask-image: var(--overlaymask); mask-repeat: no-repeat;
+    mask-origin: border-box; mask-clip: no-clip;
+}
+.overlayimage {
+    -webkit-mask-size: calc(100% + 32px) calc(100% + 32px); -webkit-mask-position: -16px -16px;
+    mask-size: calc(100% + 32px) calc(100% + 32px); mask-position: -16px -16px;
+}
+.overlaydefinitions {
+    position: fixed; top: 0;
+    left: 0; width: 0;
+    height: 0; pointer-events: none;
+}
