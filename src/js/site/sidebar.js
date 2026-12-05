@@ -29,36 +29,9 @@ toggle.addEventListener("click", () => {
     navigation.setAttribute("aria-hidden", String(hidden));
     toggle.focus({preventScroll: true});
     if (hidden) {
-        closebuttons();
         document.dispatchEvent(new Event("closesitemap"));
     }
 });
-
-const drawer = document.querySelector(".buttondrawer");
-
-function showbuttons(visible) {
-    if (document.documentElement.classList.contains("oldhome")) return;
-    drawer.hidden = !visible;
-    drawer.closest(".siteattachments")?.classList.toggle("draweropen", visible);
-    document.querySelector(".sitemapbuttons")?.setAttribute("aria-expanded", String(visible));
-}
-
-function closebuttons() {
-    showbuttons(false);
-}
-
-document.addEventListener("closesitebuttons", closebuttons);
-document.addEventListener("showsitebuttons", () => showbuttons(true));
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !drawer.hidden && !document.documentElement.classList.contains("oldhome")) {
-        const opener = document.querySelector(".sitemap:not([hidden]) .sitemapbuttons") || document.querySelector(".sitesettings");
-        closebuttons();
-        opener?.focus({preventScroll: true});
-        event.stopImmediatePropagation();
-    }
-});
-
-document.addEventListener("homeviewchange", closebuttons);
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -82,7 +55,6 @@ if (window.ResizeObserver) new ResizeObserver(fitnavigation).observe(scroller);
 for (const image of scroller.querySelectorAll("img")) image.addEventListener("load", fitnavigation, {once: true});
 fitnavigation();
 pagetips(scroller);
-if (new URLSearchParams(location.search).has("buttons")) document.dispatchEvent(new Event("showsitebuttons"));
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -91,74 +63,6 @@ document.addEventListener("click", event => {
     if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
     if (control.closest(".level") && !getSelection().isCollapsed) return;
     clicksound(event);
-});
-
-/*//////////////////////////////////////////////////////////////////////*/
-
-document.addEventListener("auxclick", (e) => {
-    let el = e.target.closest(".sbutton, .ctrgame"); if (!el) return;
-    if (e.button === 1) {
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-
-        let copiablebutton;
-        if (el.tagName === "IMG") {copiablebutton = el.parentElement}
-        else {copiablebutton = el}
-        let clone = copiablebutton.cloneNode(true);
-
-        function fixsrc(node) {
-            if (node.tagName === "IMG" && node.src) {
-                let src = node.getAttribute("src");
-                if (src && src.includes("/assets/") && !src.includes("//candies.monster/")) {
-                    if (src.startsWith("/")) {node.setAttribute("src", "//candies.monster" + src)}
-                    else {node.setAttribute("src", "//candies.monster/" + src)}
-                }
-            } else if (node.tagName === "SCRIPT") {
-                let scripttext = node.textContent;
-                if (scripttext && scripttext.includes("/assets/") && !scripttext.includes("//candies.monster/")) {
-                    scripttext = scripttext.replace(/(['"])\/assets\//g, "$1//candies.monster/assets/");
-                    scripttext = scripttext.replace(/(['"])assets\//g, "$1//candies.monster/assets/");
-                    node.textContent = scripttext;
-                }
-            }
-            for (let child of node.childNodes) {if (child.nodeType === 1) fixsrc(child)}
-        }; fixsrc(clone);
-
-        function removegarbage(node) {
-            if (node.removeAttribute) {
-                node.removeAttribute("style");
-                node.removeAttribute("class");
-            }
-            for (let child of node.childNodes) {removegarbage(child)}
-        }; removegarbage(clone);
-
-        if (copiablebutton.classList.contains("ctrgame")) {
-            clone.style.cssText = "position:relative;display:inline-block;width:88px;height:31px";
-            const image = clone.querySelector("img");
-            image.src = "//candies.monster/assets/images/buttons/88x31/game1.gif";
-            image.style.cssText = "width:88px;height:31px;pointer-events:none;image-rendering:pixelated";
-            const slider = clone.querySelector("input");
-            slider.disabled = false;
-            slider.value = "50";
-            slider.setAttribute("value", "50");
-            slider.style.cssText = "position:absolute;left:0;top:0;width:40px;height:15px;opacity:0";
-            const script = document.createElement("script");
-            script.textContent = `(() => {
-    const badge = document.currentScript.parentElement;
-    const slider = badge.querySelector("input");
-    slider.addEventListener("input", () => {
-        if (![0,100].includes(Number(slider.value))) return;
-        badge.querySelector("img").src = "//candies.monster/assets/images/buttons/88x31/game2.gif";
-        slider.disabled = true;
-    });
-})();`;
-            clone.appendChild(script);
-        }
-        navigator.clipboard.writeText(clone.outerHTML).catch(() => {});
-        document.querySelector(".copied a").textContent = "copied!";
-        document.querySelector(".copied").style.opacity = "1";
-        setTimeout(function() {document.querySelector(".copied").style.opacity = "0"}, 1000);
-        return false;
-    }
 });
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -227,17 +131,6 @@ document.addEventListener("auxclick", (e) => {
     });
 })();
 
-
-/*//////////////////////////////////////////////////////////////////////*/
-
-const slider = document.querySelector(".ctrslider");
-let activated = false;
-slider.addEventListener("input", () => {
-    if (activated || ![0,100].includes(Number(slider.value))) return;
-    document.querySelector(".ctrimg").src = "/assets/images/buttons/88x31/game2.gif";
-    activated = true;
-    slider.disabled = true;
-});
 
 /*//////////////////////////////////////////////////////////////////////*/
 

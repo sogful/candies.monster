@@ -72,7 +72,7 @@
 
 .sitemap[hidden], .sitemapstatus:empty {display: none}
 
-.sitemap a, .sitemap button {
+.sitemap > :is(a,button) {
     display: block; padding: 1px 3px;
     border: 0; border-radius: 10px;
     color: #fff; text-align: left;
@@ -93,11 +93,79 @@
     background: rgba(255,255,255,0.32); pointer-events: none;
 }
 
-.sitemap a:any-link {color: #fff}
+.sitemap > a:any-link {color: #fff}
 
-.sitemap a:hover, .sitemap button:hover {background: rgba(255,255,255,0.2)}
-.sitemap button:disabled {opacity: 0.55}
+.sitemap > :is(a,button):hover {background: rgba(255,255,255,0.2)}
+.sitemap > button:disabled {opacity: 0.55}
 .sitemapstatus {font-size: 0.76em}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.sitemap.draweropen {
+    grid-template-columns: auto 88px; column-gap: 12px;
+    overflow: visible;
+}
+
+.sitemap > .buttondrawer {
+    grid-column: 2; grid-row: 1 / span 6;
+    position: relative; align-self: center;
+    padding: 0; background: none;
+}
+
+.sitemap > .buttondrawer .middleclick {left: auto; right: 0; transform: none}
+
+.buttondrawer {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    position: fixed; z-index: 8;
+    width: 88px; padding: 8px;
+    border-radius: 0 8px 8px 0; background: rgba(0,0,0,0.5);
+    pointer-events: auto;
+}
+
+.buttondrawer[hidden] {display: none}
+
+.buttondrawer :is(.badgeimage,.sbutton) {
+    display: block; width: 88px;
+    height: 31px; image-rendering: pixelated;
+}
+
+.buttondrawer .ctrgame {
+    position: relative; display: block;
+    width: 88px; height: 31px;
+}
+
+.buttondrawer .ctrimg {pointer-events: none}
+
+.buttondrawer .ctrslider {
+    position: absolute; left: 0;
+    top: 0; width: 40px;
+    height: 15px; opacity: 0;
+}
+
+.buttondrawer .middleclick {
+    display: none; width: 110px;
+    height: 32px; pointer-events: none;
+    position: absolute; top: -34px;
+    left: calc(50% + 59px); transform: translateX(-50%);
+}
+
+@media (hover: hover) {
+    .buttondrawer .middleclick {
+        display: block; opacity: 0;
+    }
+    .buttondrawer:hover .middleclick, .buttondrawer:focus-within .middleclick {opacity: 1}
+}
+
+.homepage .copied, .badgecopied {
+    position: fixed; left: 50%;
+    top: 50%; transform: translate(-50%,-50%);
+    padding: 5px 10px; font-size: 32px;
+    color: #fff; z-index: 100000005;
+    pointer-events: none; opacity: 0;
+    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
+    text-shadow: 0 0.15em 0 #000;
+}
 
 /*//////////////////////////////////////////////////////////////////////*/
 

@@ -1,3 +1,5 @@
+import {clicksound} from "../clicksound.js";
+import {createbadges, bindbadges} from "./badges.js";
 
 function element(tag, classname, text) {
     const node = document.createElement(tag);
@@ -48,7 +50,8 @@ async function initialize() {
     const legacyfooter = () => document.documentElement.classList.contains("oldhome");
 
     const menu = document.querySelector(".sitemap") || element("nav", "sitemap");
-    const drawer = homepage ? document.querySelector(".buttondrawer") : null;
+    let drawer = homepage ? document.querySelector(".buttondrawer") : null;
+    if (drawer) bindbadges(drawer);
     menu.hidden = !legacyfooter();
     if (homepage && !document.documentElement.classList.contains("oldmode")) {
         const attachments = element("div", "siteattachments");
@@ -59,9 +62,8 @@ async function initialize() {
     const docs = link("docs", homepage ? "#documentation" : live + "/#documentation");
     const credits = link("credits", homepage ? "#credits" : live + "/#credits");
     const github = link("github", "https://github.com/sogful/candies.monster");
-    const buttons = homepage ? element("button", "sitemapbuttons clickable", "buttons") :
-        link("buttons", live + "/?buttons=1");
-    if (homepage) buttons.setAttribute("aria-expanded", String(!drawer.hidden));
+    const buttons = element("button", "sitemapbuttons clickable", "buttons");
+    buttons.setAttribute("aria-expanded", String(Boolean(drawer && !drawer.hidden)));
     const feedbackbutton = offline ? link("feedback", live + "/?feedback=1") : element("button", "clickable", "feedback");
     feedbackbutton.classList.add("sitemapsection");
     const download = offline ? link("download", live + "/") : element("button", "clickable", "download");
@@ -71,35 +73,60 @@ async function initialize() {
     status.setAttribute("role", "status");
     menu.append(status);
 
+    function showbuttons(visible) {
+        if (legacyfooter()) return;
+        if (!drawer && visible) {
+            drawer = createbadges();
+            bindbadges(drawer);
+            menu.append(drawer);
+        }
+        if (!drawer) return;
+        drawer.hidden = !visible;
+        (drawer.closest(".siteattachments") || menu).classList.toggle("draweropen", visible);
+        buttons.setAttribute("aria-expanded", String(visible));
+    }
+
     function close() {
         menu.hidden = !legacyfooter();
         trigger.setAttribute("aria-expanded", "false");
-        if (drawer && !drawer.hidden) document.dispatchEvent(new Event("closesitebuttons"));
+        showbuttons(false);
     }
-    trigger.addEventListener("click", () => {
+    function open() {
+        menu.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+    }
+    trigger.addEventListener("click", event => {
+        clicksound(event, true);
         if (!menu.hidden) close();
-        else {
-            menu.hidden = false;
-            trigger.setAttribute("aria-expanded", "true");
-        }
+        else open();
     });
     document.dispatchEvent(new Event("sitemapready"));
     menu.addEventListener("click", event => {
-        if (event.target.closest("a, .archiveinfobutton")) close();
-    });
+        const control = event.target.closest("button, a[href]");
+        if (control && !control.disabled && control.getAttribute("aria-disabled") !== "true") clicksound(event, true);
+        if (event.target.closest("a[href], .archiveinfobutton")) close();
+    }, true);
     document.addEventListener("pointerdown", event => {
         if (!menu.contains(event.target) && !trigger.contains(event.target) && !drawer?.contains(event.target)) close();
     });
     document.addEventListener("keydown", event => {
-        if (event.key !== "Escape" || menu.hidden || legacyfooter() || drawer && !drawer.hidden) return;
+        if (event.key !== "Escape" || menu.hidden || legacyfooter()) return;
+        if (drawer && !drawer.hidden) {
+            showbuttons(false);
+            buttons.focus({preventScroll: true});
+            event.stopImmediatePropagation();
+            return;
+        }
         close();
         trigger.focus({preventScroll: true});
     });
     for (const type of ["closesitemap", "homeviewchange"]) document.addEventListener(type, close);
 
-    if (homepage) buttons.addEventListener("click", () => {
-        document.dispatchEvent(new Event(drawer.hidden ? "showsitebuttons" : "closesitebuttons"));
-    });
+    buttons.addEventListener("click", () => showbuttons(!drawer || drawer.hidden));
+    if (!legacyfooter() && new URLSearchParams(location.search).has("buttons")) {
+        open();
+        showbuttons(true);
+    }
     if (!homepage) {
         for (const [control, view] of [[docs, "documentation"], [credits, "credits"]]) {
             control.addEventListener("click", async event => {

@@ -208,62 +208,6 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-.sbuttons {
-    display: flex; flex-direction: column;
-    align-items: center; gap: 4px;
-}
-
-.buttondrawer {
-    position: fixed; z-index: 8;
-    width: 88px; padding: 8px;
-    border-radius: 0 8px 8px 0; background: rgba(0,0,0,0.5);
-    pointer-events: auto;
-}
-
-.buttondrawer[hidden] {display: none}
-
-.sbutton {
-    display: block; width: 88px;
-    height: 31px; image-rendering: pixelated;
-}
-
-.ctrgame {
-    position: relative; display: block;
-    width: 88px; height: 31px;
-}
-
-.ctrimg {pointer-events: none}
-
-.ctrslider {
-    position: absolute; left: 0;
-    top: 0; width: 40px;
-    height: 15px; opacity: 0;
-}
-
-.middleclick {
-    display: none; width: 110px;
-    height: 32px; pointer-events: none;
-    position: absolute; top: -34px;
-    left: calc(50% + 59px); transform: translateX(-50%);
-}
-
-@media (hover: hover) {
-    .middleclick {
-        display: block; opacity: 0;
-    }
-    .sbuttons:hover .middleclick, .sbuttons:focus-within .middleclick {opacity: 1}
-}
-
-.copied {
-    position: fixed; left: 50%;
-    top: 50%; transform: translate(-50%,-50%);
-    padding: 5px 10px; font-size: 32px;
-    color: #fff; z-index: 10;
-    pointer-events: none; opacity: 0;
-    -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
-    text-shadow: 0 0.15em 0 #000;
-}
-
 .effects {
     position: fixed; inset: 0;
     width: 100%; height: 100%;
@@ -278,7 +222,7 @@
         --navunit: clamp(21px,calc((100vw - 137px) / 8),34px);
     }
     .site {flex-direction: column}
-    .middleclick {display: none}
+    .homepage .buttondrawer .middleclick {display: none}
     .sidebar {
         --navlarge: calc(var(--navunit) * 2);
         flex-direction: column; align-items: center;

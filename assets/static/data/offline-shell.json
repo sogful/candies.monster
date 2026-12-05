@@ -1,5 +1,5 @@
 {
-  "version": "48fc2c5400c8161f",
+  "version": "c6d7d7b4d99b01f6",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -275,14 +275,14 @@
     "/assets/static/css/overlays/downloadpopover.css": "da57cb3a094cdb20",
     "/assets/static/css/overlays/overlays.css": "822799e368c16c66",
     "/assets/static/css/overlays/sharing.css": "b2050424ed045f04",
-    "/assets/static/css/sitemenu.css": "260afdad04ef175e",
+    "/assets/static/css/sitemenu.css": "b4af03d037332ca4",
     "/assets/static/css/text.css": "7aac692c987eeee1",
     "/assets/static/css/text/emoji.css": "dd318f3586feae8c",
     "/assets/static/css/text/selection.css": "fc09b79d46a9a4f4",
     "/assets/static/data/ads.json": "af1d0fa92e941999",
     "/assets/static/data/backgrounds.json": "94cd0cb9d65e18fa",
     "/assets/static/data/candylist.json": "3dd244912c00074f",
-    "/assets/static/data/credits.json": "2972bb7bc8b04aa1",
+    "/assets/static/data/credits.json": "aba52e8cb3deaad0",
     "/assets/static/data/emojinames.json": "d4f2940f950a0b21",
     "/assets/static/data/levels/contests.json": "f3e4699f14eaafdb",
     "/assets/static/data/levels/homeemojis.json": "3ebe5d604ba407fe",
@@ -312,9 +312,10 @@
     "/assets/static/js/levels/conversion.js": "8e1a58b8dc56e3dc",
     "/assets/static/js/levels/repair.js": "b1f064e024c204f9",
     "/assets/static/js/overlays.js": "1a9baa787d05b88a",
+    "/assets/static/js/siteui/badges.js": "165a0486d6804590",
     "/assets/static/js/siteui/documentoverlay.js": "2544b929d64b93af",
     "/assets/static/js/siteui/feedback.js": "8b1bb2949b945dc6",
-    "/assets/static/js/siteui/menu.js": "1ea174163b86a78f",
+    "/assets/static/js/siteui/menu.js": "797b525edb9dda40",
     "/assets/static/js/siteui/offline.js": "b5c73c28f10fad50",
     "/assets/static/js/text/emoji.js": "37afbe8398722be1",
     "/assets/static/js/text/fonts.js": "e84f326de602b49d",
@@ -344,7 +345,7 @@
     "/src/css/browser/renderer.css": "51c8aad0223ef5db",
     "/src/css/site/documents.css": "fb1045b5c4070bad",
     "/src/css/site/effects.css": "6974865ff2b4beca",
-    "/src/css/site/home.css": "c3304c54b04fe5de",
+    "/src/css/site/home.css": "72515721a89171c0",
     "/src/css/site/legacy.css": "12f074bb3386ab7b",
     "/src/css/site/morestuff.css": "2f0f1c083d81e7e5",
     "/src/effects.js": "090eed60200042a2",
@@ -408,7 +409,7 @@
     "/src/js/site/rope/index.js": "3392052b5be1c6fa",
     "/src/js/site/rope/motion.js": "ea0e66ae25cfc960",
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
-    "/src/js/site/sidebar.js": "2e176c791b5e2904"
+    "/src/js/site/sidebar.js": "0b1f7eb99ceb3b2d"
   },
-  "bytes": 11443343
+  "bytes": 11444091
 }
