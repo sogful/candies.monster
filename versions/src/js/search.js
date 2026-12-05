@@ -2,6 +2,7 @@ import {gameroute, readhash, routehash} from "./links.js";
 import {packageheader, versionpanel} from "./catalogue/versions.js";
 import {findresults, searchindex} from "./catalogue.js";
 import {setoverlay} from "./overlays.js";
+import {gametab, updateversiontabs, versionscroller} from "./versiontabs.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -60,6 +61,7 @@ export function startsearch(options) {
     }
     form.append(help);
     const screen = document.querySelector(".searchresults");
+    const scroll = versionscroller(screen);
     const status = screen.querySelector(".searchstatus");
     const empty = screen.querySelector(".searchempty");
     const clear = form.querySelector(".searchclear");
@@ -72,6 +74,16 @@ export function startsearch(options) {
     let frame = 0;
     let entries = [];
     let offset = 0;
+    let regional = false;
+
+    function selected() {
+        return regional ? "regional" : options.selected();
+    }
+
+    function select(tab) {
+        regional = tab === "regional";
+        if (!regional) options.select(tab);
+    }
 
     function showhelp(target = document.activeElement) {
         const visible = (target === input || help.contains(target)) && !input.value.trim();
@@ -91,6 +103,7 @@ export function startsearch(options) {
 
     function hide(write = true) {
         request++;
+        regional = false;
         if (!shown) return;
         shown = false;
         screen.hidden = true;
@@ -177,33 +190,35 @@ export function startsearch(options) {
         screen.hidden = false;
         document.body.classList.add("searchopen");
         document.querySelector(".backbutton").classList.add("active");
-        if (write) options.write(query, replace);
+        if (write) options.write(query, replace, regional ? "regional" : "");
         const current = ++request;
-        for (const button of platforms) button.disabled = false;
+        updateversiontabs(platforms, selected(), new Set());
         entries = [];
         offset = 0;
         columns.clear();
         list.replaceChildren();
         more.hidden = true;
-        screen.scrollTop = 0;
+        scroll.scrollTop = 0;
+        scroll.classList.remove("fadeabove");
         status.textContent = "Searching...";
         try {
             const ready = await options.ready();
             if (current !== request) return;
             const found = findresults(searchindex(ready), query, options.showunavailable());
             dim(found.games);
-            const matchingplatforms = new Set(found.results.map(result => result.record.platform));
-            if (matchingplatforms.size === 1 && !matchingplatforms.has(options.selected()) && /(?:^|\s)platform:/i.test(query)) {
-                options.select(matchingplatforms.values().next().value);
-                if (write) options.write(query, true);
+            const bytab = new Map();
+            for (const result of found.results) {
+                const tab = gametab(result.record.game);
+                if (!bytab.has(tab)) bytab.set(tab, []);
+                bytab.get(tab).push(result);
             }
-            for (const button of platforms) {
-                const selected = button.dataset.platform === options.selected();
-                button.setAttribute("aria-pressed", String(selected));
-                button.classList.toggle("gold", selected);
-                button.disabled = !matchingplatforms.has(button.dataset.platform);
+            if (bytab.size && !bytab.has(selected())) {
+                const first = platforms.find(button => bytab.has(button.dataset.platform));
+                if (first) select(first.dataset.platform);
+                if (write) options.write(query, true, regional ? "regional" : "");
             }
-            const results = found.results.filter(result => result.record.platform === options.selected());
+            updateversiontabs(platforms, selected(), bytab);
+            const results = bytab.get(selected()) || [];
             for (let index = 0; index < results.length; index += 2) {
                 const pair = results.slice(index, index + 2);
                 entries.push(...pair.map(result => ({...result, version: null})));
@@ -230,9 +245,9 @@ export function startsearch(options) {
 
     for (const button of platforms) {
         button.addEventListener("click", () => {
-            if (button.dataset.platform === options.selected()) return;
+            if (button.disabled || button.dataset.platform === selected()) return;
             cancelAnimationFrame(frame);
-            options.select(button.dataset.platform);
+            select(button.dataset.platform);
             void run();
         });
     }
@@ -285,19 +300,23 @@ export function startsearch(options) {
             hide();
         }
     });
-    screen.addEventListener("scroll", () => {
-        if (screen.scrollHeight - screen.scrollTop - screen.clientHeight < 500) append();
+    scroll.addEventListener("scroll", () => {
+        if (scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 500) append();
     }, {passive: true});
     if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver(items => {
             if (items.some(item => item.isIntersecting)) append();
-        }, {root: screen, rootMargin: "400px"});
+        }, {root: scroll, rootMargin: "400px"});
         observer.observe(more);
     }
     return {
         hide,
         refresh: () => run(false),
         get shown() {return shown},
-        restore: async value => {input.value = value; await run(false)}
+        restore: async (value, tab) => {
+            regional = tab === "regional";
+            input.value = value;
+            await run(false);
+        }
     };
 }

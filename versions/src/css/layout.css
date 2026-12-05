@@ -35,12 +35,6 @@
 
 .versionscreen.active {display: flex}
 
-.archiveclusters {
-    flex-wrap: wrap; flex-shrink: 0;
-}
-
-.archiveclusters[hidden] {display: none}
-
 .versionstatus.versionempty {
     position: absolute; top: 50%; left: 50%;
     width: calc(100% - 1.4em); padding: 0;
@@ -216,7 +210,8 @@
     cursor: text;
 }
 
-.versionscreen {padding: 0.65em 0.7em}
+.versionscreen {padding: 0.65em 0 0}
+.versionscreen .archivescroll {padding: 0.1em 0.7em 0.65em}
 .gameinfo .gamename {
     font-size: 2.3em; line-height: 1;
 }

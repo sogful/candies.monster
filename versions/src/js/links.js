@@ -95,7 +95,10 @@ export function routehash(route) {
     if (route.package) query.set("package", route.package);
     if (route.version) query.set("version", route.version);
     if (route.info) query.set("info", "1");
-    if (route.search) query.set("search", route.search);
+    if (route.search) {
+        query.set("search", route.search);
+        if (route.searchtab === "regional") query.set("tab", route.searchtab);
+    }
     if (route.room) query.set("room", "1");
     const layer = route.layer && route.layer !== "omnom" ? `${route.layer}/` : "";
     const path = `#${layer}${platformname(route.platform)}${route.game ? `/${encodeURIComponent(route.game)}` : ""}`;
@@ -133,6 +136,7 @@ export function readhash(hash = location.hash) {
         return {platform: platformname(platform), layer: moved ? "omnom" : holiday ? "fangames" : selected, moved: moved || gamehouse || holiday,
             game: key, package: parameters.get("package") || "", version: gamehouse ? "Windows GameHouse 1.0.0.24" : version,
             info: parameters.get("info") === "1", search: parameters.get("search") || "",
+            searchtab: parameters.get("tab") === "regional" ? "regional" : "",
             room: selected === "fangames" && platform === "ios" && !game && parameters.get("room") === "1"};
     } catch {
         return {platform: "android", layer: "omnom", game: "", package: "", version: "", info: false};
@@ -179,6 +183,7 @@ export async function revealroute(game, route, iscurrent) {
     if (!iscurrent()) return;
     const key = route.package || packagekey(game);
     const screen = document.querySelector(".versionscreen");
+    const scroll = screen.querySelector(".archivescroll") || screen;
     const candidates = [...screen.querySelectorAll(route.version ? ".versionpanel" : ".gameinfo")]
         .filter(node => node.getClientRects().length && node.dataset.routepackage === key);
     let target = candidates.find(node => !route.version || node.dataset.version === route.version);
@@ -190,7 +195,7 @@ export async function revealroute(game, route, iscurrent) {
     }
     if (!target) return;
     const flash = (route.version && target.querySelector(".versioncontent")) || target;
-    screen.scrollTop += flash.getBoundingClientRect().top - screen.getBoundingClientRect().top - 16;
+    scroll.scrollTop += flash.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 16;
     flash.classList.remove("routeflash");
     void flash.offsetWidth;
     flash.classList.add("routeflash");

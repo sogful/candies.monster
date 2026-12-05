@@ -280,7 +280,10 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
             info.append(...header.childNodes);
         }
         list.replaceChildren();
-        document.querySelector("#versionscreen").scrollTop = 0;
+        const screen = document.querySelector(".versionscreen");
+        const scroll = screen.querySelector(".archivescroll") || screen;
+        scroll.scrollTop = 0;
+        scroll.classList.remove("fadeabove");
         const fragment = document.createDocumentFragment();
         if (grouped) {
             for (const section of sections) {

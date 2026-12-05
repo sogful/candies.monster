@@ -6,6 +6,7 @@ import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
 import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
+import {gametab, relatedgametabs, updateversiontabs, versionscroller} from "./versiontabs.js";
 import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
@@ -59,6 +60,10 @@ let latestview = null;
 let positions = new Map();
 let heading = null;
 let search = null;
+let detailtabs = new Map();
+const detailscreen = document.querySelector(".versionscreen");
+const detailbuttons = [...detailscreen.querySelectorAll(".archiveclusters .searchplatform")];
+versionscroller(detailscreen);
 
 document.body.classList.add("archivepage");
 document.querySelector(".loading")?.remove();
@@ -513,26 +518,33 @@ function updateview(view, user) {
     }
 }
 
-function showclusters(game, platform) {
-    const bar = document.querySelector(".archiveclusters");
-    const family = platform.games?.filter(item => item.familykey === game.familykey &&
-        (settings.unavailable || item.available)) || [];
-    bar.replaceChildren();
-    bar.hidden = family.length < 2;
-    if (bar.hidden) return;
-    family.sort((first, second) => Number(Boolean(first.channel)) - Number(Boolean(second.channel)));
-    for (const item of family) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "searchplatform buttonart clickable";
-        button.textContent = platform.orbits.find(([circle]) => circle === item.circle)?.[1] || "main";
-        button.classList.toggle("gold", item === game);
-        button.setAttribute("aria-pressed", String(item === game));
-        button.addEventListener("click", () => {
-            if (item !== currentgame) void selectgame(item);
-        });
-        bar.append(button);
+async function updatedetailtabs(game, home, loadid) {
+    const selected = gametab(game);
+    const related = platforms.filter(platform => platform.layer === game.layer);
+    function update() {
+        detailtabs = relatedgametabs(game, home, related, settings.unavailable);
+        updateversiontabs(detailbuttons, selected, detailtabs);
     }
+    update();
+    const pending = related.filter(platform => !platform.games && !platform.error);
+    if (!pending.length) return;
+    await Promise.all(pending.map(fetchplatform));
+    if (loadid !== currentloadid) return;
+    for (const platform of pending) {
+        try {
+            prepareplatform(platform);
+        } catch (error) {
+            platformfailure(platform, error);
+        }
+    }
+    update();
+}
+
+for (const button of detailbuttons) {
+    button.addEventListener("click", () => {
+        const game = detailtabs.get(button.dataset.platform);
+        if (game && game !== currentgame) void selectgame(game);
+    });
 }
 
 async function selectgame(game, write = true) {
@@ -548,7 +560,7 @@ async function selectgame(game, write = true) {
         markselection(getplatform(previous.layer, previous.platform));
     }
     markselection(platform);
-    showclusters(game, platform);
+    void updatedetailtabs(game, platform, loadid);
     viewport.inert = window.innerWidth <= 650;
     document.body.classList.add("gameopen");
     const packages = Array.isArray(game.package) ? game.package : [game.package];
@@ -558,7 +570,7 @@ async function selectgame(game, write = true) {
 function goback(write = true) {
     if (write) {navigation++; document.documentElement.classList.remove("routepending")}
     currentloadid++;
-    document.querySelector("#versionscreen").classList.remove("active");
+    detailscreen.classList.remove("active");
     document.querySelector(".backbutton").classList.remove("active");
     const previous = currentgame && getplatform(currentgame.layer, currentgame.platform);
     currentgame = null;
@@ -638,7 +650,7 @@ async function restoreview(route) {
         prepareplatform(platform);
         if (route.search && !route.game) {
             document.documentElement.classList.remove("routepending");
-            await search.restore(route.search);
+            await search.restore(route.search, route.searchtab);
             return;
         }
         route = expandroute(route, platform.games || []);
@@ -717,7 +729,9 @@ search = startsearch({
         document.documentElement.classList.remove("routepending");
         if (currentgame) goback(false);
     },
-    write: (query, replace) => links.write({platform: activeplatform.name, layer: activeplatform.layer, search: query}, replace),
+    write: (query, replace, searchtab) => links.write({
+        platform: activeplatform.name, layer: activeplatform.layer, search: query, searchtab
+    }, replace),
     open: async route => {links.write(route); await restoreview(route)}
 });
 function applysettingclasses() {
@@ -745,7 +759,8 @@ function applysettings(name) {
         for (const platform of platforms) layoutplatform(platform);
         camera.reflow();
         if (search.shown) void search.refresh();
-        else if (!currentgame && readhash().game) void links.restore(true);
+        else if (currentgame?.available || currentgame && settings.unavailable) void selectgame(currentgame, false);
+        else if (readhash().game) void links.restore(true);
     }
 }
 const initial = new URL(location.href);

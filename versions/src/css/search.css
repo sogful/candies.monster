@@ -93,8 +93,8 @@
     right: 0; width: 50vw;
     height: 100vh; height: 100dvh;
     z-index: 99999; box-sizing: border-box;
-    padding: 0.85em 0.8em 3.5em; overflow-y: auto;
-    overflow-x: hidden; overscroll-behavior: contain;
+    display: flex; flex-direction: column;
+    padding: 0.85em 0 0; overflow: hidden;
     color: #fff;
 }
 
@@ -104,21 +104,37 @@
 
 
 .searchplatforms {
-    display: flex; gap: 0.3em;
-    margin-bottom: 0.35em;
+    display: flex; justify-content: center;
+    align-items: center; flex-shrink: 0;
+    gap: clamp(0.12em,0.65vw,0.35em); margin-bottom: 0.35em;
 }
+
+.platformdivider {
+    width: 2px; height: 1.15em;
+    flex: 0 0 2px; border-radius: 2px;
+    background: rgba(255,255,255,0.5); box-shadow: 0 1px 1px #000;
+}
+
+.archivescroll {
+    position: relative; flex: 1 1 auto;
+    min-height: 0; overflow-x: hidden;
+    overflow-y: auto; overscroll-behavior: contain;
+    scroll-padding-top: 12px;
+}
+
+.searchresults .archivescroll {padding: 0.1em 0.8em 3.5em}
 
 .searchplatform {
     --buttonvertical: 15px; --buttonhorizontal: 26px;
-    min-width: 5em; min-height: 31px;
-    padding: 0.25em 0.75em; border: 0;
+    min-width: 0; min-height: 31px;
+    padding: 0.25em clamp(0.52em,1.6vw,0.85em); border: 0;
     background: transparent; color: #fff;
     font: inherit; cursor: url("/assets/images/cursors/link.cur"), pointer;
     -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
     text-shadow: 0 0.12em 0 #000;
 }
 
-.searchresults .searchplatform:disabled {
+.searchplatform:disabled {
     opacity: 0.4; cursor: inherit;
 }
 
@@ -177,7 +193,7 @@
         width: 100vw; padding-top: calc(var(--archivecontrol) + 2 * var(--archiveinset));
     }
 
-    .searchempty {top: calc(var(--archivecontrol) + 2 * var(--archiveinset))}
+    .gameopen .innerlogo {display: none}
     .searchopen .gamepanels {visibility: hidden}
     .searchopen .versionbackdrop {width: 100vw}
 }

@@ -1,0 +1,93 @@
+const profiles = new WeakMap();
+const artgroups = new WeakMap();
+
+export function gametab(game) {
+    return game.circle === "regional" || game.channel === "regional" ? "regional" : game.platform;
+}
+
+export function updateversiontabs(buttons, selected, available) {
+    for (const button of buttons) {
+        const tab = button.dataset.platform;
+        const active = tab === selected;
+        button.classList.toggle("gold", active);
+        button.setAttribute("aria-pressed", String(active));
+        button.disabled = !available.has(tab);
+    }
+}
+
+export function versionscroller(panel) {
+    const scroll = panel.querySelector(".archivescroll") || panel;
+    scroll.addEventListener("scroll", () => scroll.classList.toggle("fadeabove", scroll.scrollTop > 0), {passive: true});
+    return scroll;
+}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+function cataloguetitle(value, system) {
+    let title = String(value || "").normalize("NFKC").toLowerCase();
+    const suffix = system && " (" + system.toLowerCase() + ")";
+    if (suffix && title.endsWith(suffix)) title = title.slice(0, -suffix.length);
+    return title.replace(/\s+free$/, "").replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+function familyprofile(game) {
+    if (profiles.has(game)) return profiles.get(game);
+    const titles = [game.name].flat().map(name => cataloguetitle(name, game.system)).filter(name => name && name !== "unknowntitle");
+    const art = [game.icon].flat().map(icon => icon?.match(/\/icons\/games\/([^/]+)\//)?.[1])
+        .filter(icon => icon && icon !== "unknown");
+    const profile = {
+        titles: new Set(titles),
+        art: new Set(art),
+        packages: new Set([game.package].flat().filter(Boolean))
+    };
+    profiles.set(game, profile);
+    return profile;
+}
+
+function platformart(games) {
+    if (artgroups.has(games)) return artgroups.get(games);
+    const seen = new Set();
+    const shared = new Set();
+    for (const game of games.filter(game => !game.channel)) {
+        for (const icon of familyprofile(game).art) {
+            if (seen.has(icon)) shared.add(icon);
+            seen.add(icon);
+        }
+    }
+    artgroups.set(games, shared);
+    return shared;
+}
+
+function familymatch(left, right, sharedart) {
+    const title = [...left.titles].some(value => right.titles.has(value));
+    const art = [...left.art].filter(value => right.art.has(value));
+    if ([...left.packages].some(value => right.packages.has(value))) return 4;
+    if (title && art.length) return 3;
+    if (title && (!left.titles.has("cuttherope") || !left.art.size || !right.art.size)) return 2;
+    return art.some(value => !sharedart.has(value)) ? 1 : 0;
+}
+
+export function relatedgametabs(game, home, platforms, showunavailable) {
+    const selected = gametab(game);
+    const matches = new Map([[selected, game]]);
+    const scores = new Map();
+    const homefamily = home.games.find(candidate => candidate.familykey === game.familykey && !candidate.channel);
+    const identity = familyprofile(homefamily || game);
+    const related = platforms.filter(platform => platform.layer === game.layer && platform.games);
+    const sharedart = new Set(related.flatMap(platform => [...platformart(platform.games)]));
+    for (const platform of related) {
+        const families = new Map(platform.games.filter(candidate => !candidate.channel).map(candidate => [candidate.familykey, candidate]));
+        for (const candidate of platform.games) {
+            const tab = gametab(candidate);
+            if (tab === selected || !showunavailable && !candidate.available) continue;
+            const local = platform === home && candidate.familykey === game.familykey;
+            const similarity = local ? 5 : familymatch(identity, familyprofile(families.get(candidate.familykey) || candidate), sharedart);
+            if (!similarity) continue;
+            const score = similarity * 100 + (platform === home ? 20 : 0) + candidate.importance;
+            if (score <= (scores.get(tab) || 0)) continue;
+            scores.set(tab, score);
+            matches.set(tab, candidate);
+        }
+    }
+    return matches;
+}
