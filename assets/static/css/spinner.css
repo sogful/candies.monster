@@ -13,3 +13,22 @@
 @keyframes candyturn {
     to {transform: rotate(360deg)}
 }
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.imageloading {opacity: 0 !important}
+
+.imageloadingspinner {
+    position: absolute; pointer-events: none;
+    width: min(80%,32px); aspect-ratio: 1;
+    left: 50%; top: 50%;
+    margin: 0; z-index: 1;
+    transform: translate(-50%,-50%);
+    background: center / contain no-repeat url("/assets/images/candies/spinner.svg");
+    animation: imagecandy 2.4s linear infinite;
+}
+
+@keyframes imagecandy {
+    from {transform: translate(-50%,-50%) rotate(0deg)}
+    to {transform: translate(-50%,-50%) rotate(360deg)}
+}

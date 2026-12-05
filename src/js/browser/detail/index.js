@@ -1,3 +1,4 @@
+import {spinnerimage} from "/assets/static/js/images/spinner.js";
 import {dropdown} from "/assets/static/js/controls/dropdown.js";
 import {feather} from "/assets/static/js/controls/feather.js";
 import {unsupported, requiredgame, objectrequirements} from "../catalogue/unsupported.js";
@@ -380,9 +381,7 @@ export function leveldetails() {
                 const loading = create("div", "levelloading");
                 loading.setAttribute("role", "status");
                 loading.setAttribute("aria-label", "Loading level");
-                void import("/assets/static/js/images/loading.js").then(({loadingsvg}) => {
-                    if (loading.isConnected) loading.innerHTML = loadingsvg;
-                });
+                loading.append(spinnerimage());
                 panel.append(loading);
             }
         }
