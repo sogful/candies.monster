@@ -3,6 +3,7 @@ import {downloadattribute, downloadidentity, orbitdescription, renderdownloads, 
 import {hasdownload, resolveiconpath, resolveiconsrcset, resolverawiconpath, resolveversionlabel} from "./load.js";
 import {platformbadges, releaseplatform} from "./platforms.js";
 import {fittitle} from "../titlefit.js";
+import {formatversioncounts} from "../versiontabs.js";
 import {loadcataloguedata} from "./data.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -252,6 +253,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
     if (!iscurrent(loadid)) return;
     const list = document.querySelector("#versionslist");
     const info = document.querySelector("#gameinfo");
+    const status = document.querySelector(".detailstatus");
     if (lastview?.game === game && lastview.cache === cache && lastview.showunavailable === showunavailable && lastview.complete) {
         updatelegacyicons(list);
         showversions();
@@ -268,6 +270,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
             const versions = versionsfor(cache, key).filter(version => showunavailable || !version.unavailable);
             return {pkg, index, versions, target: list};
         }).filter(section => showunavailable || section.versions.length);
+        status.textContent = formatversioncounts(sections.length, sections.reduce((count, section) => count + section.versions.length, 0));
         const grouped = sections.length > 1;
         list.classList.toggle("multipackage", grouped);
         info.replaceChildren();
@@ -336,6 +339,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
     } catch (error) {
         if (!iscurrent(loadid)) return;
         console.error("Unable to show game versions", error);
+        status.textContent = "";
         const message = document.createElement("div");
         message.className = "versionstatus";
         message.setAttribute("role", "alert");

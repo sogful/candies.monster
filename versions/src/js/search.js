@@ -2,7 +2,7 @@ import {gameroute, readhash, routehash} from "./links.js";
 import {packageheader, versionpanel} from "./catalogue/versions.js";
 import {findresults, searchindex} from "./catalogue.js";
 import {setoverlay} from "./overlays.js";
-import {isregionalgame, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
+import {formatversioncounts, isregionalgame, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -186,7 +186,7 @@ export function startsearch(options) {
             }
             const versions = results.reduce((count, result) => count + result.versions.length, 0);
             const games = new Set(results.map(result => result.record.game)).size;
-            status.textContent = `${games} ${games === 1 ? "game" : "games"}\n${versions} ${versions === 1 ? "version" : "versions"}`;
+            status.textContent = formatversioncounts(games, versions);
             empty.hidden = games > 0;
             append();
         } catch (error) {

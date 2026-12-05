@@ -512,19 +512,21 @@
                             <span class="searchparamvalue">mega.webp</span>
                         </button>
                     </div>
-                    <small class="searchparamdescription">download link sorting by domain/url/button texture</small>
+                    <small class="searchparamdescription">links by domain/url/button texture</small>
                 </div>
             </li>
         </ul>
     </form>
     <section class="searchresults" hidden>
-        <div class="searchstatus" role="status" aria-live="polite"></div>
-        <div class="searchplatforms" role="group" aria-label="Search platform">
-            <button class="searchplatform buttonart clickable" type="button" data-platform="other" aria-pressed="false" disabled>other</button>
-            <button class="searchplatform buttonart clickable" type="button" data-platform="android" aria-pressed="false" disabled>android</button>
-            <button class="searchplatform buttonart clickable" type="button" data-platform="ios" aria-pressed="false" disabled>ios</button>
-            <span class="platformdivider" aria-hidden="true"></span>
-            <button class="searchplatform buttonart clickable" type="button" data-platform="regional" aria-pressed="false" disabled>regional</button>
+        <div class="archivepanelheader">
+            <div class="searchplatforms" role="group" aria-label="Search platform">
+                <button class="searchplatform buttonart clickable" type="button" data-platform="other" aria-pressed="false" disabled>other</button>
+                <button class="searchplatform buttonart clickable" type="button" data-platform="android" aria-pressed="false" disabled>android</button>
+                <button class="searchplatform buttonart clickable" type="button" data-platform="ios" aria-pressed="false" disabled>ios</button>
+                <span class="platformdivider" aria-hidden="true"></span>
+                <button class="searchplatform buttonart clickable" type="button" data-platform="regional" aria-pressed="false" disabled>regional</button>
+            </div>
+            <div class="searchstatus archivepanelcount" role="status" aria-live="polite"></div>
         </div>
         <div class="archivescroll textfeather">
             <div class="searchempty" hidden>
@@ -585,13 +587,16 @@
 
     <div class="versionbackdrop" aria-hidden="true"></div>
     <div class="versionscreen" id="versionscreen">
-        <div class="searchplatforms archiveclusters" role="group">
-            <div class="detailplatforms">
-                <button class="searchplatform buttonart clickable" type="button" data-platform="other" aria-pressed="false" disabled>other</button>
-                <button class="searchplatform buttonart clickable" type="button" data-platform="android" aria-pressed="false" disabled>android</button>
-                <button class="searchplatform buttonart clickable" type="button" data-platform="ios" aria-pressed="false" disabled>ios</button>
+        <div class="archivepanelheader">
+            <div class="searchplatforms archiveclusters" role="group">
+                <div class="detailplatforms">
+                    <button class="searchplatform buttonart clickable" type="button" data-platform="other" aria-pressed="false" disabled>other</button>
+                    <button class="searchplatform buttonart clickable" type="button" data-platform="android" aria-pressed="false" disabled>android</button>
+                    <button class="searchplatform buttonart clickable" type="button" data-platform="ios" aria-pressed="false" disabled>ios</button>
+                </div>
+                <div class="detailclusters" hidden></div>
             </div>
-            <div class="detailclusters" hidden></div>
+            <div class="detailstatus archivepanelcount" role="status"></div>
         </div>
         <div class="archivescroll textfeather">
             <div class="gameinfo" id="gameinfo"></div>

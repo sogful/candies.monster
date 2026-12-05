@@ -209,11 +209,21 @@
 }
 
 .versionscreen {padding: var(--archiveinset) 0 0}
+.archivepanelheader {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    align-items: start; column-gap: 0.45em;
+    padding-inline: calc(var(--archivecontrol) + 2 * var(--archiveinset)) var(--archiveinset);
+}
+.archivepanelcount {
+    display: grid; align-content: center;
+    width: 5em; min-height: var(--archivecontrol);
+    white-space: pre-line; text-align: right;
+    font-size: clamp(0.77rem,2.5vw,0.94rem); line-height: 1;
+}
 .versionscreen .archiveclusters {
     min-height: var(--archivecontrol); flex-wrap: wrap;
     justify-content: flex-start; align-items: flex-start;
     gap: 0 0.45em;
-    padding-inline: calc(var(--archivecontrol) + 2 * var(--archiveinset)) var(--archiveinset);
 }
 .detailplatforms, .detailclusters {
     display: flex; align-items: center;

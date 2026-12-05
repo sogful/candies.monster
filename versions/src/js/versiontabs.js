@@ -29,6 +29,10 @@ export function versionscroller(panel) {
     return scroll;
 }
 
+export function formatversioncounts(games, versions) {
+    return `${games} ${games === 1 ? "game" : "games"}\n${versions} ${versions === 1 ? "version" : "versions"}`;
+}
+
 /*//////////////////////////////////////////////////////////////////////*/
 
 function cataloguetitle(value, system) {

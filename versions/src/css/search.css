@@ -120,9 +120,8 @@
     right: 0; width: 50vw;
     height: 100vh; height: 100dvh;
     z-index: 99999; box-sizing: border-box;
-    display: grid; grid-template-rows: var(--archivecontrol) minmax(0,1fr);
-    grid-template-columns: calc(var(--archivecontrol) + 2 * var(--archiveinset)) fit-content(7em) minmax(0,1fr);
-    padding: var(--archiveinset) var(--archiveinset) 0 0; overflow: hidden;
+    display: flex; flex-direction: column;
+    padding: var(--archiveinset) 0 0; overflow: hidden;
     row-gap: 0.35em;
     color: #fff;
 }
@@ -138,8 +137,9 @@
     gap: clamp(0.12em,0.65vw,0.35em); margin-bottom: 0.35em;
 }
 .searchresults .searchplatforms {
-    grid-column: 3; grid-row: 1;
-    margin: 0; padding-left: 4px;
+    justify-content: flex-start; flex-wrap: wrap;
+    max-width: 26em; min-height: var(--archivecontrol);
+    margin: 0;
 }
 
 .platformdivider {
@@ -155,9 +155,7 @@
     scroll-padding-top: 12px;
 }
 
-.searchresults .archivescroll {
-    grid-column: 1 / -1; padding: 0.1em 0.45em 0.65em 0.8em;
-}
+.searchresults .archivescroll {padding: 0.1em 0.45em 0.65em 0.8em}
 
 .searchplatform {
     --buttonvertical: 15px; --buttonhorizontal: 26px;
@@ -175,15 +173,9 @@
     opacity: 0.4; cursor: inherit;
 }
 
-.searchstatus, .searchempty {
+.archivepanelcount, .searchempty {
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em 0 #000;
-}
-.searchstatus {
-    grid-column: 2; grid-row: 1;
-    display: grid; align-content: center;
-    white-space: pre-line; font-size: clamp(0.77rem,2.5vw,0.94rem);
-    line-height: 1;
 }
 .searchresults .package {overflow-wrap: anywhere}
 
