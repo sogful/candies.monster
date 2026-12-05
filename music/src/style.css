@@ -36,6 +36,7 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
 
 .songlistcontainer {
     padding: 2em; max-width: 1200px;
+    padding-left: max(2em,calc(var(--pagebackinset,10px) + var(--pagebacksize,42px) + 8px));
     margin-bottom: 5em;
 }
 

@@ -25,7 +25,7 @@ body {
 body:active, body:focus, body:focus-within, body:target, body:active * {
     cursor: url("/assets/images/cursors/active.cur"), default !important;
 }
-:any-link, .scalelink {
+.page :any-link, .scalelink {
     color: #8feeff !important; text-decoration: none !important;
     cursor: url("/assets/images/cursors/link.cur"), default !important;
 }
@@ -42,7 +42,7 @@ p {margin: 0}
 .page {
     display: flex; flex-direction: column;
     width: min(90vw, 1000px); min-height: 90vh;
-    color: white; font-size: 1em;
+    color: white; font-size: 1.25rem;
     -webkit-text-stroke: 0.175em black;
     text-shadow: 0 0.15em 0 black;
     paint-order: stroke fill;
@@ -57,7 +57,7 @@ p {margin: 0}
 }
 
 .tiny {
-    color: rgb(255, 255, 255); font-size: 0.75em; /* the color isn't faded because there's too much tiny text on this page */
+    color: #fff; font-size: 0.85em;
     -webkit-text-stroke: 0.175em black;
     text-shadow: 0 0.15em 0 black;
     paint-order: stroke fill; margin: 0;
@@ -134,8 +134,10 @@ li::before {
     container-type: inline-size;
 }
 
-.productdesc {width: 100%; word-wrap: break-word; line-height: 0.8}
-.productdesc .tiny {line-height: 0.75}
+.productdesc {
+    width: 100%; overflow-wrap: anywhere;
+    line-height: 1.12;
+}
 .productdesc.collapsed {
     display: -webkit-box;
     -webkit-line-clamp: 6; line-clamp: 6;
@@ -205,13 +207,13 @@ li::before {
     .product .searchbutton {width: 37.5px; height: 37.5px}
     .product .search img, .product div[search] img {width: 18.75px}
     .product a:not(.tiny), .product span:not(.tiny), .product p:not(.tiny) {
-        font-size: 0.75em;
+        font-size: 0.85rem;
         -webkit-text-stroke: 0.15em black;
         text-shadow: 0 0.15em 0 black;
         paint-order: stroke fill;
     }
     .product .tiny {
-        font-size: 0.5em;
+        font-size: 0.8rem;
         -webkit-text-stroke: 0.215em black;
         text-shadow: 0 0.215em 0 black;
         paint-order: stroke fill;

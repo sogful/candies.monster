@@ -38,7 +38,8 @@
             text-shadow: 0 0.15em 0 black;
             paint-order: stroke fill;
             padding: 0; margin: 0;
-            background-color: black;
+            background: linear-gradient(#0006,#0006), url("/assets/images/bgs/holiday.webp");
+            background-size: cover; background-attachment: fixed;
 
             cursor: url("/assets/images/cursors/idle.cur"), default !important;
         }
@@ -54,14 +55,6 @@
             scrollbar-width: none; scrollbar-color: #ffffff #ffffff;
         }
         *::-webkit-scrollbar {width: 0px}
-
-        .bg {
-            position: fixed; display: flex;
-            justify-content: center; align-items: center;
-            inset: 0; width: 100vw; height: 100vh;
-            background: url("/assets/images/bgs/holiday.webp") repeat;
-            background-size: cover; opacity: 0.6; z-index: -2;
-        }
 
         /*//////////////////////////////////////////////////////////////////////*/
 
@@ -123,7 +116,6 @@
 
     <audio class="click" src="/assets/audio/tap.mp3" preload="auto"></audio>
 
-    <div class="bg"></div>
     <div class="copied"><a>copied!</a></div>
     <noscript><style>
         html, body {margin: 0; padding: 0; height: 100%}
