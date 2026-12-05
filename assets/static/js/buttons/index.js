@@ -20,9 +20,11 @@ function resize(node) {
     const width = node.clientWidth;
     const height = node.clientHeight;
     if (!width || !height) return;
-    const scale = Math.min(height / 138, width / 328);
-    node.style.setProperty("--buttonvertical", Math.min(48 * scale, height / 2) + "px");
-    node.style.setProperty("--buttonhorizontal", Math.min(105 * scale, width / 2) + "px");
+    const scale = height / 138;
+    const slice = Math.min(105, width / (2 * scale));
+    node.style.setProperty("--buttonslicex", String(slice));
+    node.style.setProperty("--buttonvertical", 48 * scale + "px");
+    node.style.setProperty("--buttonhorizontal", slice * scale + "px");
 }
 
 const sizes = window.ResizeObserver ? new ResizeObserver(entries => {
