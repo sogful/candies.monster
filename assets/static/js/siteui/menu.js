@@ -73,16 +73,71 @@ async function initialize() {
     status.setAttribute("role", "status");
     menu.append(status);
 
+    function placedrawer() {
+        if (drawer.hidden) return;
+        const bounds = menu.getBoundingClientRect();
+        const style = getComputedStyle(menu);
+        const shown = bounds.width && bounds.height && style.visibility !== "hidden";
+        drawer.style.visibility = shown ? "" : "hidden";
+        if (!shown) return;
+        const edge = 8;
+        const width = drawer.offsetWidth;
+        const height = drawer.scrollHeight;
+        const leftspace = bounds.left - edge;
+        const rightspace = document.documentElement.clientWidth - bounds.right - edge;
+        const side = Math.max(leftspace, rightspace) < width ? "below" : leftspace >= rightspace ? "left" : "right";
+        drawer.classList.toggle("drawerleft", side === "left");
+        drawer.classList.toggle("drawerright", side === "right");
+        drawer.classList.toggle("drawerbelow", side === "below");
+        let left = side === "left" ? bounds.left - width : bounds.right;
+        let top = Math.max(edge, Math.min(bounds.top, innerHeight - height - edge));
+        if (side === "below") {
+            menu.style.setProperty("--sitemapdrawerlimit", `${Math.max(40, innerHeight - bounds.top - height - edge)}px`);
+            const anchor = menu.getBoundingClientRect();
+            left = leftspace >= rightspace ? Math.max(edge, anchor.right - width) : anchor.left;
+            top = anchor.bottom;
+        } else {
+            menu.style.removeProperty("--sitemapdrawerlimit");
+        }
+        const available = Math.max(0, innerHeight - top - edge);
+        drawer.classList.toggle("drawerscroll", height > available);
+        drawer.style.maxHeight = height > available ? `${available}px` : "";
+        drawer.style.left = `${left}px`;
+        drawer.style.top = `${top}px`;
+        drawer.style.zIndex = style.zIndex;
+    }
+
     function showbuttons(visible) {
         if (legacyfooter()) return;
         if (!drawer && visible) {
             drawer = createbadges();
+            drawer.classList.add("sitemenudrawer");
             bindbadges(drawer);
-            menu.append(drawer);
+            menu.after(drawer);
+            let frame = 0;
+            const reposition = () => {
+                if (drawer.hidden || frame) return;
+                frame = requestAnimationFrame(() => {
+                    frame = 0;
+                    placedrawer();
+                });
+            };
+            window.addEventListener("resize", reposition, {passive: true});
+            if (window.ResizeObserver) {
+                const sizing = new ResizeObserver(reposition);
+                sizing.observe(menu);
+                sizing.observe(drawer);
+            }
+            const layout = new MutationObserver(reposition);
+            layout.observe(document.body, {attributes: true, attributeFilter: ["class"]});
         }
         if (!drawer) return;
         drawer.hidden = !visible;
-        (drawer.closest(".siteattachments") || menu).classList.toggle("draweropen", visible);
+        drawer.closest(".siteattachments")?.classList.toggle("draweropen", visible);
+        if (drawer.classList.contains("sitemenudrawer")) {
+            if (visible) placedrawer();
+            else menu.style.removeProperty("--sitemapdrawerlimit");
+        }
         buttons.setAttribute("aria-expanded", String(visible));
     }
 

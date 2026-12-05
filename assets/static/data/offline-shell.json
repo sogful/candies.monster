@@ -1,5 +1,5 @@
 {
-  "version": "a8cbcdf5bd0be848",
+  "version": "8bce4311b46cd73d",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -275,7 +275,7 @@
     "/assets/static/css/overlays/downloadpopover.css": "da57cb3a094cdb20",
     "/assets/static/css/overlays/overlays.css": "822799e368c16c66",
     "/assets/static/css/overlays/sharing.css": "b2050424ed045f04",
-    "/assets/static/css/sitemenu.css": "b4af03d037332ca4",
+    "/assets/static/css/sitemenu.css": "7360a4337a3852ed",
     "/assets/static/css/text.css": "7aac692c987eeee1",
     "/assets/static/css/text/emoji.css": "dd318f3586feae8c",
     "/assets/static/css/text/selection.css": "fc09b79d46a9a4f4",
@@ -315,7 +315,7 @@
     "/assets/static/js/siteui/badges.js": "165a0486d6804590",
     "/assets/static/js/siteui/documentoverlay.js": "2544b929d64b93af",
     "/assets/static/js/siteui/feedback.js": "8b1bb2949b945dc6",
-    "/assets/static/js/siteui/menu.js": "797b525edb9dda40",
+    "/assets/static/js/siteui/menu.js": "e07c9c6cdc652454",
     "/assets/static/js/siteui/offline.js": "b5c73c28f10fad50",
     "/assets/static/js/text/emoji.js": "37afbe8398722be1",
     "/assets/static/js/text/fonts.js": "e84f326de602b49d",
@@ -411,5 +411,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "0b1f7eb99ceb3b2d"
   },
-  "bytes": 11444130
+  "bytes": 11447071
 }

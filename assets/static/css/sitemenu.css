@@ -23,6 +23,7 @@
     display: grid; min-width: 104px;
     max-width: calc(100vw - 16px); box-sizing: border-box;
     max-height: calc(100dvh - 59px); overflow-y: auto;
+    max-height: min(calc(100dvh - 59px),var(--sitemapdrawerlimit,100dvh));
     gap: 3px; padding: 8px 12px;
     border-radius: 9px; background: rgba(0,0,0,0.5);
     font: 21px/1.1 var(--sitefont,"Good Dog"),sans-serif;
@@ -101,19 +102,6 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-.sitemap.draweropen {
-    grid-template-columns: auto 88px; column-gap: 12px;
-    overflow: visible;
-}
-
-.sitemap > .buttondrawer {
-    grid-column: 2; grid-row: 1 / span 6;
-    position: relative; align-self: center;
-    padding: 0; background: none;
-}
-
-.sitemap > .buttondrawer .middleclick {left: auto; right: 0; transform: none}
-
 .buttondrawer {
     display: flex; flex-direction: column;
     align-items: center; gap: 4px;
@@ -124,6 +112,19 @@
 }
 
 .buttondrawer[hidden] {display: none}
+
+.sitemenudrawer {
+    width: 104px; box-sizing: border-box;
+    border-radius: 9px;
+}
+.sitemenudrawer.drawerleft {border-radius: 9px 0 0 9px}
+.sitemenudrawer.drawerright {border-radius: 0 9px 9px 0}
+.sitemenudrawer.drawerbelow {border-radius: 0 0 9px 9px}
+.sitemenudrawer.drawerscroll {
+    overflow-y: auto; scrollbar-width: none;
+}
+.sitemenudrawer > a {flex: none}
+.sitemap[hidden] + .sitemenudrawer {display: none}
 
 .buttondrawer :is(.badgeimage,.sbutton) {
     display: block; width: 88px;
@@ -149,6 +150,8 @@
     position: absolute; top: -34px;
     left: calc(50% + 59px); transform: translateX(-50%);
 }
+
+.sitemenudrawer .middleclick {left: 50%}
 
 @media (hover: hover) {
     .buttondrawer .middleclick {
