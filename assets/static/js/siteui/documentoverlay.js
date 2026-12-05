@@ -1,5 +1,4 @@
-import {popup} from "/src/js/browser/popup.js";
-import {loadcredits} from "/src/js/site/credits.js";
+import {credits} from "/src/js/site/credits.js";
 
 let source;
 
@@ -14,31 +13,57 @@ function documents() {
     return source;
 }
 
-export async function opendocument(logo, view) {
-    if (document.querySelector(".sitedocument[open]")) return;
-    const {dialog, actions, open} = popup(logo, "", view);
-    dialog.classList.add("sitedocument");
+export async function opendocument(trigger, view) {
+    if (document.querySelector(".sitedocument")) return;
+    const creditview = view === "credits";
+    const dialog = document.createElement("dialog");
+    dialog.className = "sitedocument " + (creditview ? "sitedocumentcredits" : "sitedocumentation");
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = creditview ? "documentclose clickable" : "documentback clickable";
+    const icon = document.createElement("img");
+    icon.src = creditview ? "/assets/images/icons/x.svg" : "/assets/images/buttons/back.png";
+    icon.alt = creditview ? "close credits" : "back";
+    icon.draggable = false;
+    dismiss.append(icon);
+
     const scroll = document.createElement("div");
     scroll.className = "documentscroll";
     scroll.tabIndex = 0;
-    scroll.textContent = "loading…";
     scroll.setAttribute("aria-busy", "true");
-    actions.append(scroll);
-    open();
-    logo.setAttribute("aria-expanded", "false");
+    const status = document.createElement("p");
+    status.className = "documentpage documentloadstatus";
+    status.setAttribute("role", "status");
+    status.textContent = "loading…";
+    scroll.append(status);
+
+    let roll;
+    dismiss.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+        roll?.destroy();
+        dialog.remove();
+        if (trigger.isConnected) trigger.focus({preventScroll: true});
+    }, {once: true});
+    dialog.append(dismiss, scroll);
+    document.body.append(dialog);
+    dialog.showModal();
+    dismiss.focus({preventScroll: true});
+    trigger.setAttribute("aria-expanded", "false");
+
     try {
         const content = (await documents()).querySelector("." + view + "view");
         if (!content) throw new Error("missing site information");
         if (!dialog.open) return;
         const article = document.importNode(content, true);
         scroll.replaceChildren(article);
-        const credits = article.querySelector(".creditscontent");
-        if (credits) {
-            await loadcredits(credits);
-            article.classList.add("creditsready");
+        if ("ariaLabelledByElements" in dialog) dialog.ariaLabelledByElements = [article.querySelector(".documenttitle")];
+        if (creditview) {
+            roll = credits(scroll, article);
+            await roll.open();
         }
     } catch {
-        scroll.textContent = "could not load " + view;
+        status.textContent = "could not load " + view;
+        scroll.replaceChildren(status);
         source = null;
     } finally {
         scroll.removeAttribute("aria-busy");

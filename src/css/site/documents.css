@@ -8,8 +8,11 @@
 .homepage::before {
     content: ""; position: fixed;
     inset: 0; pointer-events: none;
-    background: linear-gradient(#0005,#0005), #55aabb url("/assets/images/bgs/exp.webp") center repeat;
     opacity: 0; transition: opacity 300ms ease;
+}
+
+.homepage::before, dialog.sitedocumentation {
+    background: linear-gradient(#0005,#0005), #55aabb url("/assets/images/bgs/exp.webp") center repeat;
 }
 
 .documentopen.documentdocumentation .homepage::before {opacity: 1}
@@ -65,12 +68,12 @@
     background: rgba(0,0,0,0.5); z-index: 20;
 }
 
-.documentcredits .documentscroll {
+.documentcredits .documentscroll, .sitedocumentcredits .documentscroll {
     position: relative; z-index: 2;
     cursor: grab; touch-action: pan-y pinch-zoom;
 }
 
-.documentcredits .documentscroll:active {cursor: grabbing}
+.documentcredits .documentscroll:active, .sitedocumentcredits .documentscroll:active {cursor: grabbing}
 
 .creditsview {
     width: min(96%,1000px); padding: 0;
@@ -235,23 +238,32 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-.sitedocument.discordmembership {
-    width: min(760px,calc(100vw - 32px)); padding: 20px;
-    text-align: left;
+dialog.sitedocument {
+    position: fixed; inset: 0;
+    width: 100%; max-width: none;
+    height: 100%; height: 100dvh; max-height: none;
+    margin: 0; padding: 0;
+    border: 0; overflow: hidden;
+    color: #fff; font-family: var(--sitefont,"Good Dog");
 }
 
-.sitedocument .membershipactions {display: block}
+dialog.sitedocument::backdrop {background: transparent}
+dialog.sitedocumentcredits {background: rgba(0,0,0,0.5)}
 
-.sitedocument .documentscroll {
-    max-height: min(75vh,680px); padding: 3px 10px;
-    box-sizing: border-box;
-}
-
-.sitedocument .documentpage {
-    display: block; width: 100%;
-    padding: 0;
-}
-
+.sitedocument[open] {animation: documentreveal 300ms ease}
+.sitedocument .documentpage,
+.sitedocument .documentclose, .sitedocument .documentback {display: block}
 .sitedocument .documentpage a {color: #8feeff}
-.sitedocument .creditssequence {padding-block: 0.75em}
-.sitedocument .documenttitle {font-size: 2em}
+
+.documentloadstatus {
+    text-align: center; padding-top: 64px;
+}
+
+@keyframes documentreveal {
+    from {opacity: 0}
+    to {opacity: 1}
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sitedocument[open] {animation: none}
+}
