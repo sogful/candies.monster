@@ -65,7 +65,8 @@ async function initialize() {
     const feedbackbutton = offline ? link("feedback", live + "/?feedback=1") : element("button", "clickable", "feedback");
     feedbackbutton.classList.add("sitemapsection");
     const download = offline ? link("download", live + "/") : element("button", "clickable", "download");
-    menu.prepend(docs, credits, github, feedbackbutton, download, buttons);
+    menu.prepend(docs, credits, github, feedbackbutton, buttons);
+    // buttons.before(download);
     const status = element("small", "sitemapstatus");
     status.setAttribute("role", "status");
     menu.append(status);
