@@ -1,8 +1,8 @@
+const tapsound = import("../../assets/static/js/clicksound.js");
 // click sfx
 document.querySelectorAll(".clickable").forEach(function(element) {
-    element.addEventListener("click", function() {
-        document.querySelector(".click").currentTime = 0;
-        document.querySelector(".click").play();
+    element.addEventListener("click", event => {
+        void tapsound.then(({clicksound}) => clicksound(event));
     });
 });
 

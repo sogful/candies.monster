@@ -1,3 +1,4 @@
+import {clicksound} from "../../../../assets/static/js/clicksound.js";
 import {strand, paint} from "./physics.js";
 import {dangle, resist, transition, advance} from "./motion.js";
 
@@ -175,12 +176,7 @@ export function morestuff() {
         handle.focus({preventScroll: true});
     });
     shade.addEventListener("click", event => {
-        const sound = document.querySelector(".click");
-        if (sound) {
-            event.soundplayed = true;
-            sound.currentTime = 0;
-            void sound.play().catch(() => {});
-        }
+        clicksound(event);
         open(false);
     });
     document.addEventListener("keydown", event => {

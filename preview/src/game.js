@@ -1,3 +1,4 @@
+import {clicksound} from "../../assets/static/js/clicksound.js";
 import {createsession} from "./playtest.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -35,8 +36,7 @@ export function createcontroller({frame, onerror, onclose, ontoolong, onprogress
 
     function leave() {
         if (!nonce) return;
-        const sound = typeof document === "undefined" ? null : document.querySelector(".click");
-        if (sound) {sound.currentTime = 0; void sound.play().catch(() => {})}
+        clicksound();
         onclose();
     }
 

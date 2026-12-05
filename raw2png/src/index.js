@@ -1,3 +1,4 @@
+import {clicksound} from "../../assets/static/js/clicksound.js";
 import {reporterror} from "./diagnostics.js";
 
 const status = document.querySelector(".progressinfo");
@@ -178,11 +179,7 @@ copyerrors.addEventListener("click", async () => {
     }
 });
 document.querySelectorAll(".clickable").forEach(element => {
-    element.addEventListener("click", () => {
-        const audio = document.querySelector(".click");
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-    });
+    element.addEventListener("click", clicksound);
 });
 
 const overlay = document.querySelector(".drag");

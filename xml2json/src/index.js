@@ -1,11 +1,9 @@
+import {clicksound} from "../../assets/static/js/clicksound.js";
 import {highlight, highlightjson} from "./editor.js";
 import {convertxmltojson} from "./conversion.js";
 
 document.querySelectorAll(".clickable").forEach(function(element) {
-    element.addEventListener("click", function() {
-        document.querySelector(".click").currentTime = 0;
-        document.querySelector(".click").play();
-    });
+    element.addEventListener("click", clicksound);
 });
 
 /*//////////////////////////////////////////////////////////////////////*/

@@ -1,3 +1,4 @@
+import {clicksound} from "../../../assets/static/js/clicksound.js";
 import {parsegamescsv, hasdownload, resolveiconpath} from "./catalogue/load.js";
 import {loadcataloguedata} from "./catalogue/data.js";
 import {isdownloadbuttonvisible, loadversions} from "./catalogue/versions.js";
@@ -584,11 +585,7 @@ function goback(write = true) {
 document.addEventListener("click", event => {
     const control = event.target.closest?.(".clickable");
     if (!control) return;
-    const sound = document.querySelector(".click");
-    if (sound) {
-        sound.currentTime = 0;
-        sound.play().catch(() => {});
-    }
+    clicksound(event);
     if (control.classList.contains("gameicon")) {
         const game = elements.get(control);
         if (game) void selectgame(game);

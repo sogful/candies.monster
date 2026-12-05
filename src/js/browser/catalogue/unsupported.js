@@ -1,3 +1,4 @@
+import {clicksound} from "../../../../assets/static/js/clicksound.js";
 export function requiredgame(entry) {
     const text = (entry.title || "") + " " + (entry.description || "");
     if (/\barchivecore\b/i.test(text)) return "Archivecore";
@@ -57,8 +58,7 @@ export function unsupported(button, engine) {
         pinned = !pinned;
         popup.hidden = !pinned;
         position();
-        const sound = document.querySelector(".click");
-        if (sound) {sound.currentTime = 0; void sound.play().catch(() => {})}
+        clicksound(event);
     }, options);
     document.addEventListener("pointerdown", event => {
         if (button.contains(event.target)) return;

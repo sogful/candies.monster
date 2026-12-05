@@ -1,3 +1,4 @@
+import {clicksound} from "../../../assets/static/js/clicksound.js";
 import {spinner} from "/assets/static/js/images/spinner.js";
 import {pagegestures} from "./pages.js";
 import {leveldetails} from "./detail/index.js";
@@ -30,10 +31,7 @@ const gestures = pagegestures(list, previous, next, {
     prepare(offset) {return neighbor(page + offset)},
     discard(adjacent) {placepage(adjacent)},
     commit(offset, adjacent, silent) {
-        if (!silent) {
-            const sound = document.querySelector(".click");
-            if (sound) {sound.currentTime = 0; void sound.play().catch(() => {})}
-        }
+        if (!silent) clicksound();
         saveposition();
         const saved = list;
         saved.dataset.page = String(page);
@@ -337,12 +335,7 @@ for (const [control, offset, sprite] of [[previous, -1, "up"], [next, 1, "down"]
     const arrow = control.querySelector(".arrow");
     function release() {arrow.src = `/assets/images/buttons/${sprite}.png`}
     control.addEventListener("click", event => {
-        const sound = document.querySelector(".click");
-        if (sound) {
-            event.soundplayed = true;
-            sound.currentTime = 0;
-            void sound.play().catch(() => {});
-        }
+        clicksound(event);
         gestures.turn(offset, true);
     });
     control.addEventListener("pointerdown", event => {

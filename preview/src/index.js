@@ -1,3 +1,4 @@
+import {clicksound} from "../../assets/static/js/clicksound.js";
 import {repairxml} from "/assets/static/js/levels/repair.js";
 import {createcontroller} from "./game.js";
 import {createerrors} from "./errors.js";
@@ -124,7 +125,6 @@ import {createsharing} from "./sharing.js";
     const backbtn = document.querySelector(".back");
     const frame = document.querySelector(".gameframe");
     const oopsaudio = document.querySelector(".oopsaudio");
-    const clickaudio = document.querySelector(".click");
 
     const nopicker = false;
     
@@ -170,11 +170,7 @@ import {createsharing} from "./sharing.js";
     /*//////////////////////////////////////////////////////////////////////*/
 
     document.querySelectorAll(".clickable").forEach((element) => {
-        element.addEventListener("click", () => {
-            if (!clickaudio) return;
-            clickaudio.currentTime = 0;
-            clickaudio.play().catch(() => {});
-        });
+        element.addEventListener("click", clicksound);
     });
 
     /*//////////////////////////////////////////////////////////////////////*/

@@ -1,3 +1,4 @@
+import {clicksound} from "../assets/static/js/clicksound.js";
 import {languageflag, languagename} from "./src/flags.js";
 import {distinctfiles, loadbatch, storebatch, storebatchedits} from "./src/batch.js";
 import "/assets/static/js/buttons/index.js";
@@ -63,7 +64,7 @@ const spritefiles = spritebrowser(find(".spritebrowser"), () => void run(media.d
     item => item.parts?.some(part => state?.session.replacements.has(replacementkey(part))));
 const media = mediapanel(find(".spritepanel"), {
     current: () => ({selected: selectedsprite(), entries: state.files, replacements: state.session.replacements, filename: state.pkg.file.name}),
-    run, download, press, refresh: () => spritefiles.refresh()
+    run, download, press: clicksound, refresh: () => spritefiles.refresh()
 });
 const refreshfooters = overlayreserve(find(".editorcontent"));
 resizablecolumns(find(".resulttable"), [16, 20, 64]);
@@ -735,12 +736,6 @@ function backdialog(trigger) {
     open();
 }
 
-function press() {
-    const sound = find(".click");
-    sound.currentTime = 0;
-    void sound.play().catch(() => {});
-}
-
 /*//////////////////////////////////////////////////////////////////////*/
 
 back.addEventListener("click", event => {
@@ -748,14 +743,14 @@ back.addEventListener("click", event => {
     event.preventDefault();
     event.stopImmediatePropagation();
     if (working) return;
-    press();
+    clicksound(event);
     if (sessions.some(unsaved)) backdialog(back);
     else closepackage();
 }, {capture: true});
 
 document.addEventListener("click", event => {
     const control = event.target.closest("button, a[href]");
-    if (control && control !== back && !control.matches(".mediaplay") && !control.disabled && control.getAttribute("aria-disabled") !== "true") press();
+    if (control && control !== back && !control.matches(".mediaplay") && !control.disabled && control.getAttribute("aria-disabled") !== "true") clicksound(event);
 }, {capture: true});
 window.addEventListener("beforeunload", event => {
     if (departing || !sessions.some(unsaved)) return;

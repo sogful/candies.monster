@@ -1,3 +1,4 @@
+import {clicksound} from "../../../assets/static/js/clicksound.js";
 import {pagetips} from "./pagetips.js";
 
 const navigation = document.querySelector(".sidebar");
@@ -102,14 +103,10 @@ if (new URLSearchParams(location.search).has("buttons")) document.dispatchEvent(
 /*//////////////////////////////////////////////////////////////////////*/
 
 document.addEventListener("click", event => {
-    if (event.soundplayed) return;
     const control = event.target.closest(".clickable, button, a[href]");
     if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
     if (control.closest(".level") && !getSelection().isCollapsed) return;
-    const sound = document.querySelector(".click");
-    if (!sound) return;
-    sound.currentTime = 0;
-    sound.play().catch(() => {});
+    clicksound(event);
 });
 
 /*//////////////////////////////////////////////////////////////////////*/

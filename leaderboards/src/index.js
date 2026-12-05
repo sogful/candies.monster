@@ -1,3 +1,4 @@
+import {clicksound} from "../../assets/static/js/clicksound.js";
 import {spinner} from "/assets/static/js/images/spinner.js";
 import {suspicious, formatscore} from "./scores.js";
 
@@ -10,12 +11,6 @@ let reasons = new Map();
 let selected = "";
 
 /*//////////////////////////////////////////////////////////////////////*/
-
-function sound() {
-    const audio = document.querySelector(".click");
-    audio.currentTime = 0;
-    void audio.play().catch(() => {});
-}
 
 function element(tag, classname, text) {
     const node = document.createElement(tag);
@@ -55,7 +50,7 @@ function select(write = false) {
 navigation.addEventListener("click", event => {
     const button = event.target.closest("button[data-board]");
     if (!button) return;
-    sound();
+    clicksound();
     if (selected === button.dataset.board) return;
     location.hash = button.dataset.board;
 });
