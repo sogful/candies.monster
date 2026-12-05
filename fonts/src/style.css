@@ -510,6 +510,16 @@ p {margin: 0}
 .downloadsection .settinglabel {font-size: 0.95em; line-height: 0.8}
 .downloadsection .settinginput {width: 40px}
 
+@media (max-width: 375px) {
+    .downloadsection {
+        gap: 0.25em; right: 0.5em;
+    }
+    .downloadsection .settinggroup {
+        flex-direction: column; gap: 0.15em;
+    }
+    .downloadsection .downloadbutton span {font-size: 1.65em}
+}
+
 /*//////////////////////////////////////////////////////////////////////*/
 
 .checkboxline {

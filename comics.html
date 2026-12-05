@@ -155,6 +155,7 @@
         .pageviewer.active {
             display: flex;
         }
+        body:has(.pageviewer.active) :is(.pageback,.sitesettings,.sitemap) {display: none}
         .pagedisplay {
             position: relative; display: flex; flex-direction: column;
             align-items: center; justify-content: center;
@@ -219,7 +220,7 @@
     <link rel="stylesheet" href="/assets/static/css/controls/back.css">
     <script defer src="/assets/static/js/back.js"></script>
 </head>
-<body>
+<body class="settingsbesideback">
     <a class="pageback clickable" href="/" aria-label="Back to home">
         <img src="/assets/images/buttons/back.png" alt="" draggable="false">
     </a>
