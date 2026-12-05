@@ -2,7 +2,6 @@ import {clicksound} from "../../../assets/static/js/clicksound.js";
 import {pagetips} from "./pagetips.js";
 
 const navigation = document.querySelector(".sidebar");
-const logo = navigation.querySelector(".homelink");
 const compact = matchMedia("(max-width: 700px) and (min-height: 501px)");
 const toggle = document.createElement("button");
 toggle.type = "button";
@@ -17,21 +16,19 @@ toggle.append(arrow);
 
 function placetoggle() {
     if (document.documentElement.classList.contains("navigationhidden")) navigation.after(toggle);
-    else logo.append(toggle);
+    else navigation.append(toggle);
 }
 
 placetoggle();
-compact.addEventListener("change", placetoggle);
 
 toggle.addEventListener("click", () => {
     const hidden = document.documentElement.classList.toggle("navigationhidden");
     placetoggle();
     toggle.setAttribute("aria-expanded", String(!hidden));
     toggle.title = hidden ? "show navigation" : "hide navigation";
-    for (const section of navigation.querySelectorAll(".sitenavigation, .resourceblurb")) {
-        section.inert = hidden;
-        section.setAttribute("aria-hidden", String(hidden));
-    }
+    navigation.inert = hidden;
+    navigation.setAttribute("aria-hidden", String(hidden));
+    toggle.focus({preventScroll: true});
     if (hidden) {
         closebuttons();
         document.dispatchEvent(new Event("closesitemap"));

@@ -21,6 +21,8 @@ export function feedback(logo) {
     const label = element("p", "", "If you don't use either but still want to suggest additions/changes, you can do so here:");
     const editor = composer({label: "Feedback text", changed: refresh});
     const {status} = editor;
+    const input = element("div", "feedbackeditor");
+    input.append(editor.heading, editor.surface);
     const note = document.createElement("small");
     note.className = "feedbacknote sitetiny";
     note.textContent = "Note that this website's Cut the Rope DX copy and raw2png converter already anonymously send error logs, so you don't have to mirror them here.";
@@ -28,7 +30,7 @@ export function feedback(logo) {
     submit.className = "membershipbutton buttonart clickable";
     submit.type = "button";
     submit.textContent = "Submit";
-    fields.append(label, editor.heading, editor.surface, note, submit);
+    fields.append(label, input, note, submit);
     actions.append(intro, fields);
     let pending = false;
     let timer;

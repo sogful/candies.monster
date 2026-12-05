@@ -62,7 +62,8 @@ async function initialize() {
     gear.draggable = false;
     trigger.title = "settings";
     trigger.append(gear);
-    document.body.append(trigger);
+    const controls = homepage ? document.querySelector(".sidebar") : document.body;
+    controls.append(trigger);
 
     const legacyfooter = () => document.documentElement.classList.contains("oldhome");
 

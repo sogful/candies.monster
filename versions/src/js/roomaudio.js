@@ -1,4 +1,4 @@
-const src = "/assets/audio/room/ambience.mp3";
+const src = "/assets/audio/ambience.mp3";
 const fadein = 0.035;
 /*//////////////////////////////////////////////////////////////////////*/
 

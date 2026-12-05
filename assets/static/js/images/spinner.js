@@ -1,4 +1,4 @@
-const stylesheet = "/assets/static/css/spinner.css";
+const stylesheet = "/assets/static/css/controls/spinner.css";
 if (!document.querySelector('link[rel="stylesheet"][href$="' + stylesheet + '"]')) {
     const style = document.createElement("link");
     style.rel = "stylesheet";

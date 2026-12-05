@@ -1,5 +1,5 @@
-@import url("/assets/static/css/textbox.css");
-@import url("/assets/static/css/sharing.css");
+@import url("/assets/static/css/controls/textbox.css");
+@import url("/assets/static/css/overlays/sharing.css");
 
 @font-face {
     font-family: "Good Dog";

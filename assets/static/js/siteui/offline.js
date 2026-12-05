@@ -2,7 +2,7 @@ const documentpath = "/index.html";
 const assettype = /\.(?:avif|css|csv|cur|eot|gif|glb|ico|jpe?g|js|json|mjs|mp3|mp4|ogg|otf|png|svg|ttf|wasm|wav|webm|webp|woff2?|xml|zip)$/i;
 const fonttype = /\.(?:eot|otf|ttf|woff2?)$/i;
 const datatype = /\.(?:csv|glb|json|wasm|xml|zip)$/i;
-const roomaudio = "/assets/audio/room/ambience.mp3";
+const roomaudio = "/assets/audio/ambience.mp3";
 const importpattern = /(\b(?:from|import)\s+|\bimport\s*\(\s*)(["'])([^"'\r\n]+)\2/g;
 const csspattern = /url\(\s*(["']?)([^"')]+)\1\s*\)|(@import\s+)(["'])([^"']+)\4/g;
 const quotepaths = /(["'\x60])((?:\/(?!\/)|\.\.?\/)[^"'\x60\r\n<>\s]*?\.[a-z\d]+)(?=[?"'\x60#])/gi;
@@ -146,7 +146,7 @@ export async function downloadpage(report = () => {}) {
         for (const group of ["", "fangames/", "zeptolab/"]) {
             for (const platform of ["android", "ios", "other"]) asset(root + group + platform + ".csv");
         }
-        for (const path of ["downloads.json", "icons.json", "legacy.json"]) asset(root + path);
+        for (const path of ["downloads.json", "icons.json", "legacyicons.json"]) asset(root + path);
         asset("/assets/images/omnom/omnom.glb");
         asset("/assets/images/omnom/omnom.png");
         asset(roomaudio);

@@ -1,7 +1,7 @@
 document.documentElement.classList.add("textselection");
 const selectionstyle = document.createElement("link");
 selectionstyle.rel = "stylesheet";
-selectionstyle.href = "/assets/static/css/selection.css";
+selectionstyle.href = "/assets/static/css/text/selection.css";
 document.head.append(selectionstyle);
 
 document.addEventListener("focusin", event => {

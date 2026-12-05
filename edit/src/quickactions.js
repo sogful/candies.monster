@@ -99,7 +99,7 @@ async function extract(mode, sessions, message, download, packageinfo) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 const explosionart = "/assets/images/edit/explosion.gif";
-const explosionsound = "/assets/audio/edit/explosion.wav";
+const explosionsound = "/assets/audio/explosion.wav";
 
 async function explode(save, leave, sound) {
     const image = document.createElement("img");

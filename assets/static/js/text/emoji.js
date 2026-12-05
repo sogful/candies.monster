@@ -1,7 +1,7 @@
 (() => {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "/assets/static/css/emoji.css";
+    stylesheet.href = "/assets/static/css/text/emoji.css";
     document.head.append(stylesheet);
     const excluded = "script,style,textarea,input,select,option,code,pre,svg,math,[contenteditable],.siteemoji,[data-noemoji]";
     const failed = new Set();

@@ -1,5 +1,5 @@
-@import url("/assets/static/css/textbox.css");
-@import url("/assets/static/css/downloadpopover.css");
+@import url("/assets/static/css/controls/textbox.css");
+@import url("/assets/static/css/overlays/downloadpopover.css");
 
 @font-face {
     font-family: "Good Dog"; font-display: swap;
@@ -156,8 +156,14 @@
     width: 100%; gap: 7px;
 }
 
-.feedbackfields .editorsurface {
-    width: 100%; height: min(160px,26vh);
+.feedbackeditor {
+    display: grid; gap: 5px;
+    min-width: 0; padding: 6px;
+    border-radius: 8px; background: rgba(0,0,0,0.22);
+}
+.feedbackeditor .editortoolbar {justify-content: center}
+.feedbackeditor .editorsurface {
+    min-width: 0; height: min(160px,26vh);
 }
 .feedbackfields .editorcontent {text-align: left}
 .feedbacknote {

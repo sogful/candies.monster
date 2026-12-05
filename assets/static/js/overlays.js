@@ -11,7 +11,7 @@ const shapes = new WeakMap();
 const linked = window.CSS?.supports("mask-image", "url(#overlaymask)");
 const modalquery = window.CSS?.supports("selector(:modal)") ? "dialog:modal" : "dialog[open]";
 const translucency = "rgba(0, 0, 0, 0.5)";
-const stylesheet = "/assets/static/css/overlays.css";
+const stylesheet = "/assets/static/css/overlays/overlays.css";
 
 let definitions = null;
 let sequence = 0;
@@ -43,28 +43,19 @@ function level(element) {
     return 0;
 }
 
-function fullscreen(element, z, backdrop = false) {
-    return {element, bounds: {left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight},
-        level: z, radius: 0, fullscreen: true, backdrop};
-}
-
 function foreground(element) {
     const style = getComputedStyle(element);
-    if (element.matches("dialog[open]") && modalroot(element) === element) {
-        if (getComputedStyle(element, "::backdrop").backgroundColor === translucency) return fullscreen(element, Infinity, true);
-    }
     if (style.backgroundColor !== translucency) return null;
     const panel = measure(element, style);
-    return panel && {...panel, level: level(element), modal: modalroot(element)};
+    if (!panel) return null;
+    const {left, top, right, bottom} = panel.bounds;
+    if (left < 1 && top < 1 && right > innerWidth - 1 && bottom > innerHeight - 1) return null;
+    return {...panel, level: level(element), modal: modalroot(element)};
 }
 
 function behind(element, cover) {
     if (element === cover.element || element.contains(cover.element) || cover.element.contains(element)) return false;
     const modal = modalroot(element);
-    if (cover.backdrop) {
-        if (!modal) return true;
-        return Boolean(cover.element.compareDocumentPosition(modal) & Node.DOCUMENT_POSITION_PRECEDING);
-    }
     if (modal !== (cover.modal || null)) return false;
     const current = level(element);
     return current < cover.level || current === cover.level &&
@@ -128,23 +119,17 @@ function maskimage(target, covers) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-function candidate(element, targets, cover) {
+function candidate(element, targets) {
     if (element.classList.contains("archiveviewport")) {
         for (const content of element.querySelectorAll(".gamepanels,.archivelabels")) targets.add(content);
-    } else if (cover.fullscreen && cover.element === document.documentElement && element.classList.contains("site")) {
-        for (const content of element.querySelectorAll(".sidebar,.levelfilters,.levels")) targets.add(content);
     } else if (!element.matches("script,style,link,template,.overlaydefinitions")) targets.add(element);
 }
 
 function below(cover) {
     const targets = new Set();
-    if (cover.fullscreen) {
-        for (const element of document.body.children) candidate(element, targets, cover);
-    } else {
-        for (let node = cover.element; node && node !== document.body; node = node.parentElement) {
-            for (const sibling of node.parentElement.children) {
-                if (sibling !== node) candidate(sibling, targets, cover);
-            }
+    for (let node = cover.element; node && node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+            if (sibling !== node) candidate(sibling, targets);
         }
     }
     return targets;
@@ -158,19 +143,13 @@ function intersect(target, cover) {
 function update() {
     frame = 0;
     const panels = [...new Set([...watched.keys(), ...manual])].filter(element => element.isConnected).map(foreground).filter(Boolean);
-    if (document.documentElement.classList.contains("gameloading") &&
-        getComputedStyle(document.body, "::after").backgroundColor === translucency) {
-        panels.push(fullscreen(document.documentElement, 80));
-    }
     covering = panels.length > 0;
-    scrollaware = panels.some(panel => !panel.fullscreen && !panel.element.matches(".versionbackdrop"));
+    scrollaware = panels.some(panel => !panel.element.matches(".versionbackdrop"));
     const changes = new Map();
     const measurements = new Map();
     for (const panel of panels) {
         for (const element of below(panel)) {
-            if (panel.element === document.documentElement) {
-                if (modalroot(element) || level(element) >= panel.level) continue;
-            } else if (!behind(element, panel)) continue;
+            if (!behind(element, panel)) continue;
             if (!measurements.has(element)) {
                 const style = getComputedStyle(element);
                 measurements.set(element, style.maskImage && style.maskImage !== "none" && !masked.has(element) ? null : measure(element, style));
