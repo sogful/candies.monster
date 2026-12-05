@@ -211,16 +211,24 @@
 .versionscreen {padding: var(--archiveinset) 0 0}
 .versionscreen .archiveclusters {
     min-height: var(--archivecontrol); flex-wrap: wrap;
+    justify-content: flex-start; align-items: flex-start;
+    gap: 0 0.45em;
     padding-inline: calc(var(--archivecontrol) + 2 * var(--archiveinset)) var(--archiveinset);
 }
 .detailplatforms, .detailclusters {
-    display: flex; justify-content: center;
-    gap: inherit; min-width: 0;
+    display: flex; align-items: center;
+    gap: 0.25em 0.4em; min-height: var(--archivecontrol);
+    min-width: 0;
 }
-.detailplatforms {flex: 1 0 11em; max-width: 20em}
+.detailplatforms {flex: 0 0 auto; width: min(100%,15em)}
 .detailclusters {
-    flex: 1 1 12em; flex-wrap: wrap;
-    padding-inline-start: 0.35em; border-inline-start: 2px solid #ffffff80;
+    flex-wrap: wrap; max-width: 100%;
+    box-sizing: border-box; padding-inline-start: 0.45em;
+    border-inline-start: 2px solid #ffffff80;
+}
+.detailclusters .searchplatform {
+    flex: 0 0 auto; width: 4.5em;
+    max-width: none;
 }
 .detailclusters[hidden] {display: none}
 .versionscreen .archivescroll {padding: 0.1em 0.7em 0.65em}
