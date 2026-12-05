@@ -1,4 +1,5 @@
 .communityreactions {
+    --reactionheight: calc(var(--stat-icon-size) * 1.25);
     display: flex; flex-wrap: wrap;
     align-items: center; gap: 0.2em;
     max-width: min(100%,210px); margin-top: 4px;
@@ -8,7 +9,8 @@
     font: inherit; color: #fff;
     border: 0; border-radius: 6px;
     display: inline-flex; align-items: center;
-    gap: 0.2em; padding: 0.15em 0.35em;
+    gap: 0.2em; padding: 0 0.35em;
+    height: var(--reactionheight); box-sizing: border-box;
     background: rgba(0,0,0,0.5);
 }
 .reactioncount {
@@ -26,7 +28,7 @@
 .commentcomposer {
     display: flex; flex-direction: row;
     align-items: center; gap: 5px;
-    padding: 5px 0 2px; flex-shrink: 0;
+    padding: 5px 0; flex-shrink: 0;
     position: relative; min-width: 0;
     flex-wrap: wrap;
 }
@@ -72,8 +74,8 @@
 .levelreactions[hidden] {display: none}
 .reactionadd {
     display: inline-flex; align-items: center;
-    justify-content: center; width: calc(var(--stat-icon-size) * 1.25);
-    height: calc(var(--stat-icon-size) * 1.25); padding: 0.2em;
+    justify-content: center; width: var(--reactionheight);
+    height: var(--reactionheight); padding: 0.2em;
     box-sizing: border-box; font: inherit;
     border: 0; border-radius: 6px;
     background: rgba(0,0,0,0.5);

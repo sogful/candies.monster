@@ -1,3 +1,4 @@
+import {clicksound} from "../../../../assets/static/js/clicksound.js";
 import {configuration} from "../catalogue/service.js";
 import {commenteditor} from "./editor/index.js";
 import {emojipicker, homeemojis} from "./emojis.js";
@@ -140,8 +141,9 @@ export function communitycontrols(entry) {
             item.querySelector("img")?.setAttribute("title", item.title);
             item.setAttribute("aria-label", emoji === "⭐" ? "Favourite" : "React " + reaction.name);
             item.setAttribute("aria-pressed", String(state.selected.includes(emoji)));
-            item.addEventListener("click", async () => {
+            item.addEventListener("click", async event => {
                 if (!allowed) return;
+                clicksound(event);
                 if (!await identity()) {signin(); return}
                 item.disabled = true;
                 if (emoji === "⭐") row.closest(".leveldetail")?.querySelector(".levelfavourites")?.setAttribute("aria-busy", "true");

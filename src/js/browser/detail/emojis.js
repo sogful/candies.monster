@@ -1,3 +1,5 @@
+import {clicksound} from "../../../../assets/static/js/clicksound.js";
+
 let active = null;
 
 export const homeemojis = fetch("/assets/static/data/levels/homeemojis.json").then(response => {
@@ -35,7 +37,8 @@ export function emojipicker(anchor, emojis, selected) {
             image.loading = "lazy";
             image.decoding = "async";
             button.append(image);
-            button.addEventListener("click", async () => {
+            button.addEventListener("click", async event => {
+                clicksound(event);
                 button.disabled = true;
                 try {await selected(emoji); close()}
                 catch (error) {status.textContent = error.message; button.disabled = false}
