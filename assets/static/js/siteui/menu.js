@@ -83,23 +83,29 @@ async function initialize() {
         const edge = 8;
         const width = drawer.offsetWidth;
         const height = drawer.scrollHeight;
+        const archive = document.body.matches(".archivepage:is(.gameopen,.searchopen)");
+        const scene = archive && document.querySelector(".archiveviewport")?.getBoundingClientRect();
+        const right = scene?.right ?? document.documentElement.clientWidth;
+        const bottom = scene?.bottom ?? innerHeight;
         const leftspace = bounds.left - edge;
-        const rightspace = document.documentElement.clientWidth - bounds.right - edge;
+        const rightspace = right - bounds.right - edge;
         const side = Math.max(leftspace, rightspace) < width ? "below" : leftspace >= rightspace ? "left" : "right";
         drawer.classList.toggle("drawerleft", side === "left");
         drawer.classList.toggle("drawerright", side === "right");
         drawer.classList.toggle("drawerbelow", side === "below");
         let left = side === "left" ? bounds.left - width : bounds.right;
-        let top = Math.max(edge, Math.min(bounds.top, innerHeight - height - edge));
+        const entry = buttons.getBoundingClientRect();
+        const center = Math.max(bounds.top, Math.min(bounds.bottom, entry.top + entry.height / 2));
+        let top = Math.max(edge, Math.min(center - height / 2, bottom - height - edge));
         if (side === "below") {
-            menu.style.setProperty("--sitemapdrawerlimit", `${Math.max(40, innerHeight - bounds.top - height - edge)}px`);
+            menu.style.setProperty("--sitemapdrawerlimit", `${Math.max(40, bottom - bounds.top - height - edge)}px`);
             const anchor = menu.getBoundingClientRect();
             left = leftspace >= rightspace ? Math.max(edge, anchor.right - width) : anchor.left;
             top = anchor.bottom;
         } else {
             menu.style.removeProperty("--sitemapdrawerlimit");
         }
-        const available = Math.max(0, innerHeight - top - edge);
+        const available = Math.max(0, bottom - top - edge);
         drawer.classList.toggle("drawerscroll", height > available);
         drawer.style.maxHeight = height > available ? `${available}px` : "";
         drawer.style.left = `${left}px`;
@@ -123,6 +129,7 @@ async function initialize() {
                 });
             };
             window.addEventListener("resize", reposition, {passive: true});
+            menu.addEventListener("scroll", reposition, {passive: true});
             if (window.ResizeObserver) {
                 const sizing = new ResizeObserver(reposition);
                 sizing.observe(menu);

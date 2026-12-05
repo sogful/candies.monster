@@ -1,5 +1,5 @@
 {
-  "version": "8bce4311b46cd73d",
+  "version": "1079bd71bc437751",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -315,7 +315,7 @@
     "/assets/static/js/siteui/badges.js": "165a0486d6804590",
     "/assets/static/js/siteui/documentoverlay.js": "2544b929d64b93af",
     "/assets/static/js/siteui/feedback.js": "8b1bb2949b945dc6",
-    "/assets/static/js/siteui/menu.js": "e07c9c6cdc652454",
+    "/assets/static/js/siteui/menu.js": "12a6db330109804b",
     "/assets/static/js/siteui/offline.js": "b5c73c28f10fad50",
     "/assets/static/js/text/emoji.js": "37afbe8398722be1",
     "/assets/static/js/text/fonts.js": "e84f326de602b49d",
@@ -411,5 +411,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "0b1f7eb99ceb3b2d"
   },
-  "bytes": 11447071
+  "bytes": 11447583
 }
