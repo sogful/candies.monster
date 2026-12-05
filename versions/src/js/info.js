@@ -13,8 +13,8 @@ export function startinfo(change) {
             panel = null;
             previous.close();
         } else {
-            const opener = document.querySelector(".sitesettings") || button;
-            const next = popup(opener, "", "app archive");
+            document.dispatchEvent(new Event("closesitemap"));
+            const next = popup(button, "", "app archive");
             next.dialog.classList.add("archiveinfodialog");
             next.actions.append(infocontent);
             next.dialog.querySelector(".membershipclose").autofocus = true;

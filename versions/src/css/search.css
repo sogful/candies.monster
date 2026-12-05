@@ -208,9 +208,12 @@
     :root {--archivecontrol: 44px}
 
     .archivesearch {
-        width: min(18rem, calc(100vw - 2 * var(--archivecontrol) - 4 * var(--archiveinset) - 5px - var(--sitelogospace, 0px)));
+        --archiveactions: calc(2 * var(--archivecontrol) + var(--archiveinset) + 5px);
+        width: min(18rem, calc(100vw - var(--archivesearchleft) - var(--archiveactions) - var(--archiveinset)));
         font-size: 1.125rem;
     }
+
+    .searchopen .archivesearch {--archiveactions: calc(var(--archivecontrol) + var(--archiveinset))}
 
     .archivesearchhelp {
         left: calc(var(--archiveinset) - var(--archivesearchleft)); width: calc(100vw - 2 * var(--archiveinset));

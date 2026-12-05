@@ -12,8 +12,8 @@ const filters = [
     ["hasdownloads", "/assets/images/icons/download.svg", toggles, "versions with available download links"],
     ["isteraleak", "/assets/images/buttons/download/48/appstore.webp", toggles, "links from the testflight teraleak"],
     ["iszeptoapp", "/assets/images/icons/games/zeptoapp/enterprise/ios/64.webp", toggles, "links from the zeptoapp leak"],
-    ["isunlocked", "/assets/images/icons/warning.png", toggles, "links for sketchy infinite money mods"],
-    ["size", "/assets/images/boxes/cardboard.webp", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
+    ["isunlocked", "/assets/images/icons/archive/unlock.webp", toggles, "links for sketchy infinite money mods"],
+    ["size", "/assets/images/icons/archive/emptybox.webp", [">100mb", "<100mb", "=100mb"], "download size above, below or equal to a value in kb, mb or gb"],
     ["arch", "/assets/images/icons/editor/code.png", ["arm64", "x64"], "download architecture, such as arm64, x64 or x86"],
     ["source", "/assets/images/icons/link.svg", ["mega.nz", "mega.webp"], "download source by URL, domain or button filename"]
 ];
