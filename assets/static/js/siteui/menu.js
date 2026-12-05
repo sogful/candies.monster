@@ -59,6 +59,7 @@ async function initialize() {
     const buttons = homepage ? element("button", "sitemapbuttons clickable", "buttons") :
         link("buttons", live + "/?buttons=1");
     const feedbackbutton = offline ? link("feedback", live + "/?feedback=1") : element("button", "clickable", "feedback");
+    feedbackbutton.classList.add("sitemapsection");
     const download = offline ? link("download", live + "/") : element("button", "clickable", "download");
     menu.prepend(docs, credits, github, feedbackbutton, download, buttons);
     const status = element("small", "sitemapstatus");

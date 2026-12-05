@@ -2,6 +2,7 @@ let old = false;
 try {old = localStorage.getItem("homeversion") === "old"} catch {}
 const footer = document.querySelector(".sitemap");
 const switcher = document.createElement("a");
+switcher.className = "sitemapsection";
 switcher.href = location.pathname;
 switcher.textContent = old ? "new" : "old";
 switcher.addEventListener("click", event => {

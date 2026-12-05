@@ -51,6 +51,11 @@
     cursor: url("/assets/images/cursors/link.cur"),pointer;
 }
 
+.sitemap .sitemapsection {
+    margin-top: 2px; padding-top: 5px;
+    border-top: 1px solid rgba(255,255,255,0.32); border-radius: 0;
+}
+
 .sitemap a:hover, .sitemap button:hover {background: rgba(255,255,255,0.2)}
 .sitemap button:disabled {opacity: 0.55}
 .sitemapstatus {font-size: 0.76em}
