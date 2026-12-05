@@ -1,5 +1,6 @@
 import {clicksound} from "../../assets/static/js/clicksound.js";
 import {drawframe, quadparse} from "/assets/static/js/images/atlas.js";
+import {findpreset} from "./presets.js";
 
 // click sfx
 document.querySelectorAll(".clickable").forEach(function(element) {
@@ -9,7 +10,14 @@ document.querySelectorAll(".clickable").forEach(function(element) {
 /*//////////////////////////////////////////////////////////////////////*/
 
 let sheetfilename = "sprite";
-const commonxml = await fetch("/assets/static/data/commonxml.json").then(response => {if (!response.ok) throw new Error("Sheet metadata unavailable"); return response.json()});
+let imageversion = 0;
+let xmlversion = 0;
+let assigned = false;
+let pendingimage;
+let assignmenttimer;
+const commonxml = fetch("/assets/static/data/commonxml.json")
+    .then(response => response.ok ? response.json() : {})
+    .catch(() => ({}));
 
 function savecursorpos(element) {
     const selection = window.getSelection();
@@ -70,6 +78,8 @@ const xmleditor = document.querySelector(".thexml");
 if (xmleditor) {
     highlight(xmleditor);
     xmleditor.addEventListener("input", function() {
+        xmlversion++;
+        assigned = false;
         clearTimeout(this._t); this._t = setTimeout(() => {
             highlight(this); parserender()
         }, 100)
@@ -129,11 +139,16 @@ imgpicker.addEventListener("change", e => {
 });
 
 function loadxml(file) {
+    const reading = ++xmlversion;
     const reader = new FileReader();
-    reader.onload = (e) => {
-        const content = e.target.result || ""; xmleditor.textContent = content;
-        highlight(xmleditor); parserender()
-    }; reader.readAsText(file)
+    reader.onload = e => {
+        if (reading !== xmlversion) return;
+        assigned = false;
+        xmleditor.textContent = e.target.result || "";
+        highlight(xmleditor);
+        parserender();
+    };
+    reader.readAsText(file);
 }
 
 function layoutimage() {
@@ -146,42 +161,74 @@ function layoutimage() {
     img.style.width = w + "px";
     img.style.height = h + "px";
 }
- function loadimagefile(file) {
-    const url = URL.createObjectURL(file); const img = document.querySelector(".sheet");
+function loadimagefile(file) {
+    const opening = ++imageversion;
+    const editing = xmlversion;
+    hideassigned();
+    if (assigned) {
+        assigned = false;
+        xmleditor.textContent = "";
+        highlight(xmleditor);
+        cleanoverlay();
+    }
+    if (pendingimage) URL.revokeObjectURL(pendingimage);
+    const url = URL.createObjectURL(file);
+    pendingimage = url;
+
+    const img = document.querySelector(".sheet");
     const upload = document.querySelector(".uploadinput");
     const backbutton = document.querySelector(".backbutton");
-    img.onload = () => {
+    const exportbutton = document.querySelector(".exportbutton");
+    sheetfilename = file.name.replace(/\.[^/.]+$/, "").replace(/[^\w-]+/g, "_");
+    img.onload = async () => {
+        if (opening !== imageversion || img.src !== url) return;
         URL.revokeObjectURL(url);
+        pendingimage = undefined;
         if (upload) upload.style.display = "none";
-         if (img) {img.style.display = "block"; layoutimage()}
-         if (backbutton) backbutton.style.display = "block";
-         const exportbutton = document.querySelector(".exportbutton");
-         if (exportbutton) exportbutton.style.display = "flex";
-         parserender()
-    }; img.src = url
-    if (file && file.name) {
-        const base = file.name.replace(/\.[^/.]+$/, "");
-        sheetfilename = base.replace(/[^\w\-]+/g, "_");
-        // autoassign
-        if (commonxml[sheetfilename]) {
-            xmleditor.textContent = commonxml[sheetfilename];
-            highlight(xmleditor);
-            parserender(); showassigned();
-        }
-    }
+        img.style.display = "block";
+        if (backbutton) backbutton.style.display = "block";
+        if (exportbutton) exportbutton.style.display = "flex";
+        parserender();
+
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+        if (editing !== xmlversion || xmleditor.textContent.trim()) return;
+        const xml = await findpreset(file, width, height, await commonxml).catch(() => null);
+        if (!xml || opening !== imageversion || editing !== xmlversion || xmleditor.textContent.trim()) return;
+        assigned = true;
+        xmleditor.textContent = xml;
+        highlight(xmleditor);
+        parserender();
+        showassigned();
+    };
+    img.onerror = () => {
+        if (pendingimage !== url) return;
+        URL.revokeObjectURL(url);
+        pendingimage = undefined;
+    };
+    img.src = url;
+}
+
+function hideassigned() {
+    clearTimeout(assignmenttimer);
+    const note = document.querySelector(".preassigned");
+    if (note) note.style.display = "none";
 }
 
 function showassigned() {
-    let n = document.querySelector('.preassigned');
-    if (!n) {
-        n = document.createElement('div');
-        n.className = 'preassigned';
-        n.textContent = 'Existing xml assigned!';
-        const wrap = document.querySelector('.sheetwrap');
-        if (wrap) wrap.appendChild(n);
+    let note = document.querySelector(".preassigned");
+    if (!note) {
+        note = document.createElement("div");
+        note.className = "preassigned";
+        note.textContent = "existing xml assigned!";
+        document.querySelector(".sheetwrap")?.appendChild(note);
     }
-    n.style.display = 'block'; n.style.opacity = '1';
-    setTimeout(() => {n.style.opacity = '0'; setTimeout(()=>{n.style.display='none'}, 300)}, 1200);
+    note.style.display = "block";
+    note.style.opacity = "1";
+    assignmenttimer = setTimeout(() => {
+        note.style.opacity = "0";
+        assignmenttimer = setTimeout(hideassigned, 300);
+    }, 1200);
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -265,6 +312,13 @@ imageuploadtext.textContent = imageuploadtextinit;
 const backbutton = document.querySelector(".backbutton");
 if (backbutton) {
     backbutton.addEventListener("click", function() {
+        imageversion++;
+        xmlversion++;
+        assigned = false;
+        hideassigned();
+        if (pendingimage) URL.revokeObjectURL(pendingimage);
+        pendingimage = undefined;
+        imgpicker.value = "";
         const img = document.querySelector(".sheet");
         const upload = document.querySelector(".uploadinput");
         const xmleditor = document.querySelector(".thexml");
