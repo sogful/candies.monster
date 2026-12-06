@@ -1,5 +1,5 @@
 import {feather} from "/assets/static/js/controls/feather.js";
-import {creatorlink} from "../catalogue/creator.js";
+import {confirmcreator, creatorlink} from "../catalogue/creator.js";
 import {spinner} from "/assets/static/js/images/spinner.js";
 import {imageviewer} from "./inspection.js";
 import {discordmd} from "./markdown.js";
@@ -147,6 +147,7 @@ export function comments(entry) {
             if (!section.isConnected || panel?.hidden || lifetime.signal.aborted) return;
             const fragment = document.createDocumentFragment();
             for (const message of data.messages) {
+                if (message.profile?.id === message.authorid) confirmcreator(message.profile);
                 if (seen.has(message.id)) continue;
                 seen.add(message.id);
                 const item = document.createElement("article");

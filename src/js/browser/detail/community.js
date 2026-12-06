@@ -1,5 +1,6 @@
 import {clicksound} from "../../../../assets/static/js/clicksound.js";
 import {configuration} from "../catalogue/service.js";
+import {bindcreator, confirmcreator, refreshcreator} from "../catalogue/creator.js";
 import {commenteditor} from "./editor/index.js";
 import {emojipicker, homeemojis} from "./emojis.js";
 
@@ -63,6 +64,13 @@ export async function communityrequest(path, method = "GET", value) {
         if (response.status === 401) {sessiontoken(null); account = null; user = null}
         throw new Error(data.error || "Request failed");
     }
+    if (data.profile) {
+        confirmcreator(data.profile);
+        if (user?.id === data.profile.id) user = data.profile;
+    }
+    else if (method !== "GET" && path.startsWith("/community/") && user?.id) {
+        void refreshcreator(user.id, communitybase).catch(() => {});
+    }
     return data;
 }
 
@@ -71,6 +79,10 @@ export function identity() {
     account ||= communityrequest("/session").then(value => {
         user = value.user;
         if (!user) sessiontoken(null);
+        else {
+            if (Number.isFinite(user.checked)) confirmcreator(user);
+            void refreshcreator(user.id, communitybase).catch(() => {});
+        }
         return user;
     }).catch(error => {account = null; throw error});
     return account;
@@ -195,7 +207,7 @@ export function composer(entry, reload, section) {
         if (!form.isConnected) return;
         const label = document.createElement("span");
         label.className = "communityidentity";
-        label.textContent = person?.name || "";
+        bindcreator(label, person?.id, person?.name);
         const logout = button("Sign out", "communitylogout descbutton");
         logout.addEventListener("click", async () => {
             try {

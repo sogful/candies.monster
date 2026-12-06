@@ -5,6 +5,7 @@ import {communitybase} from "../detail/community.js";
 import {configuration} from "./service.js";
 import {synclibrary} from "./library.js";
 import {offline} from "./offline.js";
+import {confirmcreator, trackcreators} from "./creator.js";
 
 export async function catalogue() {
     const {endpoint, forum} = await configuration;
@@ -16,6 +17,9 @@ export async function catalogue() {
     await tagdata;
     if (!Array.isArray(data.levels)) throw new Error("Invalid catalogue");
     const names = new Map(data.levels.filter(level => level.author?.name && !/^\d{17,22}$/.test(level.author.name)).map(level => [level.author.id, level.author.name]));
+    for (const author of new Map(data.levels.filter(level => level.author?.checked).map(level => [level.author.id, level.author])).values()) {
+        confirmcreator(author);
+    }
     const entries = data.levels.flatMap(level => {
         if (!/^\d{17,22}$/.test(level.id) || !Array.isArray(level.files)) return [];
         const file = level.files.find(file => /^\d{17,22}$/.test(file.id) && (level.primaryfile === undefined ? /\.(xml|json)$/i.test(file.name) : file.id === level.primaryfile));
@@ -41,6 +45,7 @@ export async function catalogue() {
             downloads: null, likes: null, objects: Number.isSafeInteger(level.objects) ? level.objects : null
         }];
     });
+    trackcreators(entries);
     return attach(entries, await additional);
 }
 

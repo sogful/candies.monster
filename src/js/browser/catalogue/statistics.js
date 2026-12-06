@@ -1,5 +1,6 @@
 import {requiredgame} from "./unsupported.js";
 import {offline} from "./offline.js";
+import {confirmcreator} from "./creator.js";
 
 export async function refresh(entry) {
     if (!entry.detailurl || offline()) return entry;
@@ -24,9 +25,10 @@ export async function refresh(entry) {
     if (!entry.revision && entry.requirementsfile !== entry.file && Array.isArray(data.requirements)) entry.requirements = data.requirements;
     const engine = requiredgame(entry);
     if (engine !== entry.engine) {entry.engine = engine; entry.filechanged = true}
-    const name = data.author?.name;
-    entry.creator = name && !/^\d{17,22}$/.test(name) ? name : entry.creator || "Deleted User";
     entry.creatorid = data.author?.id || entry.creatorid;
+    const name = data.author?.name;
+    const verified = confirmcreator({...data.author, checked: data.author?.checked || data.reactionsupdated});
+    entry.creator = verified?.name || (name && !/^\d{17,22}$/.test(name) ? name : entry.creator);
     return entry;
 }
 
