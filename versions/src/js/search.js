@@ -192,7 +192,7 @@ export function startsearch(options) {
         } catch (error) {
             if (current !== request) return;
             console.error("Unable to search versions", error);
-            status.textContent = "unable to search versions";
+            status.textContent = "unable to search\nversions";
         }
     }
 

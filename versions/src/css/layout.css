@@ -219,9 +219,10 @@
     padding-inline: calc(var(--archivecontrol) + 2 * var(--archiveinset)) var(--archiveinset);
 }
 .archivepanelcount {
-    display: grid; align-content: center;
-    width: 5em; min-height: var(--archivecontrol);
-    white-space: pre-line; text-align: right;
+    display: grid; grid-template-columns: minmax(0,1fr);
+    align-content: center; width: 5.75em;
+    min-height: var(--archivecontrol); color: #fff;
+    white-space: pre; text-align: right;
     font-size: clamp(0.77rem,2.5vw,0.94rem); line-height: 1;
 }
 .versionscreen .archiveclusters {
