@@ -1,0 +1,54 @@
+.scrollrow {
+    position: relative;
+    --scrollrowarrow: 20px; --scrollrowfade: 16px;
+    --scrollrowstart: #000; --scrollrowend: #000;
+}
+
+.scrollrow:not(.scrollrowvertical) > .scrollrowviewport {
+    overflow-x: auto; overflow-y: hidden;
+}
+.scrollrowvertical > .scrollrowviewport {
+    overflow-x: hidden; overflow-y: auto;
+}
+.scrollrowviewport {scrollbar-width: none}
+.scrollrowviewport::-webkit-scrollbar {display: none}
+.scrollrowbefore {--scrollrowstart: transparent}
+.scrollrowafter {--scrollrowend: transparent}
+
+.scrollrowfeather:is(.scrollrowbefore,.scrollrowafter) > .scrollrowviewport {
+    --scrollrowmask: linear-gradient(to right,var(--scrollrowstart),#000 var(--scrollrowfade),#000 calc(100% - var(--scrollrowfade)),var(--scrollrowend));
+    -webkit-mask-image: var(--scrollrowmask); mask-image: var(--scrollrowmask);
+}
+.scrollrowvertical.scrollrowfeather:is(.scrollrowbefore,.scrollrowafter) > .scrollrowviewport {
+    --scrollrowmask: linear-gradient(to bottom,var(--scrollrowstart),#000 var(--scrollrowfade),#000 calc(100% - var(--scrollrowfade)),var(--scrollrowend));
+}
+
+.scrollrowarrow {
+    position: absolute; top: 50%; z-index: 1;
+    display: grid; place-items: center;
+    width: var(--scrollrowarrow); height: var(--scrollrowarrow);
+    padding: 0; border: 0;
+    background: none; transform: translateY(-50%);
+    touch-action: none;
+}
+.scrollrowarrow[hidden] {display: none}
+.scrollrowarrow img {
+    display: block; width: 100%;
+    height: 100%; object-fit: contain;
+    pointer-events: none;
+}
+.scrollrowprevious {left: 0}
+.scrollrownext {right: 0}
+.scrollrownext img {transform: scaleX(-1)}
+.scrollrowvertical > .scrollrowarrow {
+    left: 50%; right: auto;
+    transform: translateX(-50%);
+}
+.scrollrowvertical > .scrollrowprevious {top: 0}
+.scrollrowvertical > .scrollrownext {top: auto; bottom: 0}
+.scrollrowvertical > .scrollrowprevious img {transform: rotate(90deg)}
+.scrollrowvertical > .scrollrownext img {transform: rotate(-90deg)}
+.scrollrowdragging, .scrollrowdragging * {
+    cursor: url("/assets/images/cursors/active.cur"),grabbing;
+    user-select: none;
+}
