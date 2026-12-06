@@ -144,7 +144,6 @@ export function startsearch(options) {
         list.replaceChildren();
         more.hidden = true;
         scroll.scrollTop = 0;
-        scroll.classList.remove("fadeabove");
         status.textContent = "searching...";
         try {
             const ready = await options.ready();

@@ -24,7 +24,11 @@ function packageiconhtml(game, index) {
 }
 
 function iconpixels(size) {
-    return size * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    return Math.min(128, size * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1));
+}
+
+function versionpixels() {
+    return iconpixels(window.innerWidth <= 650 ? 60 : 50);
 }
 
 export function isdownloadbuttonvisible(download) {
@@ -127,8 +131,9 @@ function updatelegacyicons(list) {
     list.querySelectorAll("[data-legacyversion]").forEach(image => {
         const icon = legacyicons[image.dataset.legacyversion];
         if (icon) {
-            image.srcset = resolveiconsrcset(icon);
-            image.src = resolveiconpath(icon);
+            const size = versionpixels();
+            image.srcset = resolveiconsrcset(icon, size);
+            image.src = resolveiconpath(icon, size);
             image.closest(".versionicon").href = resolverawiconpath(icon);
         }
     });
@@ -201,8 +206,9 @@ export function versionpanel(version, legacy, game, index) {
     const historical = !version.icon && legacy;
     const fallback = Array.isArray(game.icon) ? game.icon[index] : game.icon;
     const source = version.icon || (historical && legacyicons?.[version.version]) || fallback || "unknown/default";
-    const icon = resolveiconpath(source, iconpixels(50));
-    const srcset = resolveiconsrcset(source, iconpixels(50));
+    const pixels = versionpixels();
+    const icon = resolveiconpath(source, pixels);
+    const srcset = resolveiconsrcset(source, pixels);
     const badges = platformbadges(release.icons);
     const title = downloadattribute(version.version);
     const recommendation = version.starred ? "recommended by Cut the Rope Home" : "";
@@ -312,7 +318,6 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
         const screen = document.querySelector(".versionscreen");
         const scroll = screen.querySelector(".archivescroll") || screen;
         scroll.scrollTop = 0;
-        scroll.classList.remove("fadeabove");
         const fragment = document.createDocumentFragment();
         if (grouped) {
             for (const section of sections) {

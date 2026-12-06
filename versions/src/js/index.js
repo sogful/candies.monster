@@ -276,18 +276,21 @@ function slowconnection() {
 }
 
 function updateicon(image, size) {
-    let pixels = size * camera.scale * (window.devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    const zoom = camera.scale * (window.visualViewport?.scale || 1);
+    const maximum = zoom >= 2.5 ? 256 : 128;
+    let pixels = size * zoom * (window.devicePixelRatio || 1);
     if (settings.layout === "simple") {
-        const minimum = image.parentElement.classList.contains("unavailable") ? 128 : 256;
+        const minimum = image.parentElement.classList.contains("unavailable") ? 64 : 128;
         pixels = Math.max(minimum, pixels * 1.7);
     }
-    const source = resolveiconpath(image.dataset.source, slowconnection() && camera.scale <= 2 ? Math.min(128, pixels) : pixels);
+    const source = resolveiconpath(image.dataset.source, Math.min(maximum, pixels));
     const current = image.getAttribute("src");
     if (current === source) return;
     const tier = /^(.*)\/(64|128|256)\.webp$/;
     const existing = current?.match(tier);
     const requested = source.match(tier);
-    if (existing && requested && existing[1] === requested[1] && Number(existing[2]) > Number(requested[2])) return;
+    if (existing && requested && existing[1] === requested[1] &&
+        Number(existing[2]) <= maximum && Number(existing[2]) > Number(requested[2])) return;
     image.src = source;
 }
 
@@ -298,11 +301,6 @@ function updatevisibleicons() {
             if (!node.hidden) updateicon(node.querySelector("img"), parseFloat(node.style.width));
         }
     }
-}
-
-function updatesimplefade(circle) {
-    circle.classList.toggle("simplepast", circle.scrollTop > 1);
-    circle.classList.toggle("simplemore", circle.scrollTop + circle.clientHeight < circle.scrollHeight - 1);
 }
 
 function layoutsimplenodes(platform, nodes, width, larger) {
@@ -320,7 +318,6 @@ function layoutsimplenodes(platform, nodes, width, larger) {
         node.style.width = node.style.height = size + "px";
         if (platform === activeplatform) updateicon(node.querySelector("img"), size);
     }
-    updatesimplefade(platform.circle);
 }
 
 function simplefamilies(games) {
@@ -367,14 +364,10 @@ function layoutplatform(platform) {
     const larger = mobile || settings.larger;
     const width = platform.circle.clientWidth;
     const style = getComputedStyle(platform.screen);
-    const sceneheight = simple ? viewport.clientHeight : document.body.clientHeight;
-    const height = Math.max(1, sceneheight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+    const height = Math.max(1, document.body.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
     const reflow = defaultlayout && larger && !mobile;
     const stamp = `${width},${height},${mobile},${settings.layout},${larger},${reflow && settings.unavailable}`;
-    if (platform.stamp === stamp) {
-        if (simple) updatesimplefade(platform.circle);
-        return;
-    }
+    if (platform.stamp === stamp) return;
     platform.stamp = stamp;
     if (mobile) nodes.sort((first, second) => Number(elements.get(second).available) - Number(elements.get(first).available));
     nodes.forEach((node, index) => {
@@ -678,7 +671,6 @@ function schedulelayout() {
 }
 
 viewport.addEventListener("scroll", event => {
-    if (settings.layout === "simple" && event.target === activeplatform.circle) updatesimplefade(activeplatform.circle);
     if (latestview && event.target === activeplatform.screen && settings.layout === "default") updateview(latestview, false);
 }, {capture: true, passive: true});
 window.addEventListener("resize", schedulelayout, {passive: true});

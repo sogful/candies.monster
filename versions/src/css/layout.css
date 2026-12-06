@@ -344,12 +344,11 @@
 
 @media (max-width: 650px) {
     .archivepanelheader .searchplatform {
-        --buttonvertical: 9px; --buttonhorizontal: 14px;
+        --buttonvertical: 13px; --buttonhorizontal: 15px;
         flex: 0 0 auto; width: auto;
-        min-height: 20px; min-width: max-content;
-        padding: 0 0.4em; font-size: 0.86rem;
+        min-height: 30px; min-width: max-content;
+        padding: 0 0.55em; font-size: 0.86rem;
     }
-    .archivepanelheader .platformdivider {display: none}
     .archivepanelheader .searchplatforms {
         flex-wrap: nowrap; align-items: center;
         gap: 3px; min-width: 0;
@@ -360,9 +359,10 @@
         max-width: none; gap: 3px;
     }
     .detailclusters {
-        padding: 0; border: 0; flex-wrap: nowrap;
+        padding-inline-start: 0.25em; border-inline-start-width: 1px;
+        min-height: 30px; flex-wrap: nowrap;
     }
-    .archivepanelheader .compactplatformicons .searchplatform {padding-inline: 0.25em}
+    .archivepanelheader .compactplatformicons .searchplatform {padding-inline: 0.35em}
     .compactplatformicons .archiveplatformword {
         position: absolute; width: 1px;
         height: 1px; overflow: hidden;
@@ -380,13 +380,15 @@
 }
 
 @media (max-width: 410px) {
-    .archivepanelheader .searchplatform {padding-inline: 0.25em}
+    .archivepanelheader .searchplatform {padding-inline: 0.4em}
 }
 
 @media (max-width: 360px) {
+    .archivepanelcount {width: 5em; font-size: 0.74rem}
     .archivepanelheader .compactplatformicons,
     .compactplatformicons :is(.detailplatforms,.detailclusters) {gap: 1px}
     .archivepanelheader .compactplatformicons .searchplatform {
-        padding-inline: 0.18em; font-size: 0.75rem;
+        padding-inline: 0.25em; font-size: 0.75rem;
     }
+    .compactplatformicons .archiveplatformicon {width: 14px}
 }

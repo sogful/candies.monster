@@ -24,12 +24,14 @@ export function startcamera(viewport, onview, blocked) {
     let artwidth;
     let artheight;
     let map;
+    let simple;
 
     function measure() {
         viewportbounds = viewport.getBoundingClientRect();
         worldwidth = canvas.offsetWidth;
         worldheight = canvas.offsetHeight;
         map = viewport.classList.contains("archivemap");
+        simple = viewport.classList.contains("archivesimple");
         artwidth = map ? art.parentElement.clientWidth : viewportbounds.width;
         artheight = map ? art.parentElement.clientHeight : viewportbounds.height;
         if (surface) {
@@ -58,8 +60,10 @@ export function startcamera(viewport, onview, blocked) {
         frame = 0;
         const {width, height} = viewportbounds;
         const canvasscale = surface ? 1 : scale;
-        const transform = "translate(" + (width / 2 - (surface ? centerx : x * scale)) + "px,"
-            + (height / 2 - (surface ? centery : y * scale)) + "px) scale(" + canvasscale + ")";
+        const paintwidth = simple ? art.parentElement.clientWidth : width;
+        const paintheight = simple ? art.parentElement.clientHeight : height;
+        const transform = "translate(" + (paintwidth / 2 - (surface ? centerx : x * scale)) + "px,"
+            + (paintheight / 2 - (surface ? centery : y * scale)) + "px) scale(" + canvasscale + ")";
         canvas.style.transform = transform;
         if (map) art.style.transform = transform;
         if (surface) {

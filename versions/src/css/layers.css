@@ -32,8 +32,12 @@
     touch-action: none; outline: none;
 }
 
-.archiveviewport.archivesimple {
-    --cellwidth: var(--archivescenewidth); --cellheight: var(--archivesceneheight);
+:is(.gameopen,.searchopen) .archiveviewport {overflow: visible}
+:is(.gameopen,.searchopen) .archivepaged .gamescreen[inert] {visibility: hidden}
+
+.archiveprojection {
+    position: fixed; inset: 0;
+    overflow: hidden;
 }
 
 .archivepage .archivebackground {
@@ -250,32 +254,19 @@
 .archivepaged ~ .archivegesture {display: none}
 
 .archivesimple .gamecircle {
+    --textfeather-size: 30px;
     display: grid; grid-template-columns: repeat(var(--simplecolumns,2),minmax(0,1fr));
     grid-auto-rows: calc(var(--simplecell,1px) + 18px); grid-auto-flow: row dense;
     place-items: start center; align-content: start;
     gap: 6px; width: 100%;
     height: 100%; margin: 0 auto;
+    box-sizing: border-box;
     overflow: hidden auto; scrollbar-width: none;
     overscroll-behavior: contain;
 }
 
 .archivesimple .gameicon:not(.unavailable) {
     grid-column: span 2; grid-row: span 2;
-}
-
-.archivesimple .gamecircle.simplemore {
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 30px),transparent);
-    mask-image: linear-gradient(#000 calc(100% - 30px),transparent);
-}
-
-.archivesimple .gamecircle.simplepast {
-    -webkit-mask-image: linear-gradient(transparent,#000 30px);
-    mask-image: linear-gradient(transparent,#000 30px);
-}
-
-.archivesimple .gamecircle.simplepast.simplemore {
-    -webkit-mask-image: linear-gradient(transparent,#000 30px,#000 calc(100% - 30px),transparent);
-    mask-image: linear-gradient(transparent,#000 30px,#000 calc(100% - 30px),transparent);
 }
 
 .archivesimple .gamecircle::-webkit-scrollbar, .archivesimple .orbitlabel {display: none}
@@ -295,6 +286,8 @@
     text-shadow: 0 0.15em #000;
     cursor: url("/assets/images/cursors/link.cur"), pointer;
 }
+
+:is(.gameopen,.searchopen) .archivearrow {font-size: 0.8em}
 
 .archivearrow img {
     display: block; width: 2.2em;
@@ -357,6 +350,10 @@
     .archivesimplearrows .archivearrow img {width: 2.9em; height: 2.9em}
     .archivesimplearrows .archiveup {left: calc(var(--archivescenewidth) / 2 - 2.6em)}
     .archivesimplearrows .archivedown {left: calc(var(--archivescenewidth) / 2 + 2.6em)}
+    :is(.gameopen,.searchopen) .archivearrow {font-size: 0.7em}
+    :is(.gameopen,.searchopen) .archivesimplearrows .archivearrow img {
+        width: 2.2em; height: 2.2em;
+    }
 }
 
 .archivesimple .gamescreen {

@@ -44,9 +44,7 @@ export function versionscroller(panel) {
         window.addEventListener("resize", fitplatforms, {passive: true});
         document.fonts?.addEventListener("loadingdone", fitplatforms);
     }
-    const scroll = panel.querySelector(".archivescroll") || panel;
-    scroll.addEventListener("scroll", () => scroll.classList.toggle("fadeabove", scroll.scrollTop > 0), {passive: true});
-    return scroll;
+    return panel.querySelector(".archivescroll") || panel;
 }
 
 export function fitversiontabs(panel) {
