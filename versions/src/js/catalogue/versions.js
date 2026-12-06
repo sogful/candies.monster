@@ -3,7 +3,7 @@ import {downloadattribute, downloadidentity, orbitdescription, renderdownloads, 
 import {hasdownload, resolveiconpath, resolveiconsrcset, resolverawiconpath, resolveversionlabel} from "./load.js";
 import {platformbadges, releaseplatform} from "./platforms.js";
 import {fittitle} from "../titlefit.js";
-import {formatversioncounts} from "../versiontabs.js";
+import {fitversiontabs, formatversioncounts} from "../versiontabs.js";
 import {loadcataloguedata} from "./data.js";
 import {scrollrow} from "/assets/static/js/scrollrow.js";
 
@@ -256,7 +256,9 @@ const packagegrid = new ResizeObserver(entries => {
 });
 
 function showversions(list) {
-    document.querySelector("#versionscreen").classList.add("active");
+    const screen = list.closest(".versionscreen");
+    screen.classList.add("active");
+    fitversiontabs(screen);
     document.querySelector(".backbutton").classList.add("active");
     if (list.classList.contains("multipackage")) fitpackagegrid(list, list.getBoundingClientRect().width, true);
 }

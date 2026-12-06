@@ -211,34 +211,22 @@
 .searchmore {height: 1px}
 
 @media (max-width: 650px) {
-    :root {--archivecontrol: 44px}
-
     .archivesearch {
         --archiveactions: calc(2 * var(--archivecontrol) + var(--archiveinset) + 5px);
         width: min(18rem, calc(100vw - var(--archivesearchleft) - var(--archiveactions) - var(--archiveinset)));
-        font-size: 1.125rem;
     }
 
     .archivesearchhelp {
-        left: calc(var(--archiveinset) - var(--archivesearchleft)); width: calc(100vw - 2 * var(--archiveinset));
+        left: calc(var(--archiveinset) - var(--archivesearchleft)); width: min(26rem,calc(100vw - 2 * var(--archiveinset)));
+        gap: 0.25em 0.5em; padding: 0.4em;
+        font-size: 0.86rem; line-height: 1.05;
     }
-
-    .searchclear {
-        flex-basis: 28px; height: 32px;
-    }
-
 
     .searchresults {
         width: 100vw;
     }
 
-    .searchresults .searchplatforms {
-        display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
-        align-content: center;
-    }
-    .searchresults .searchplatform[data-platform="regional"] {
-        grid-column: 1; grid-row: 2;
-    }
+    .searchresults .archivepanelheader .searchplatforms {flex-wrap: nowrap}
 
     .searchopen .searchresults, .searchopen .versionbackdrop {
         top: var(--archivesceneheight); bottom: 0;
@@ -248,6 +236,6 @@
     .searchopen .backbutton {top: calc(var(--archivesceneheight) + var(--archiveinset))}
 }
 
-@media (max-width: 340px) {
+@media (max-width: 290px) {
     .archivesearchhelp {grid-template-columns: minmax(0,1fr)}
 }

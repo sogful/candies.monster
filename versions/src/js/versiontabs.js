@@ -1,5 +1,6 @@
 const profiles = new WeakMap();
 const artgroups = new WeakMap();
+const tabfitters = new WeakMap();
 
 export function isregionalgame(game) {
     return game.circle === "regional" || game.channel === "regional";
@@ -24,9 +25,32 @@ export function updateversiontabs(buttons, selected, available, regional = false
 }
 
 export function versionscroller(panel) {
+    const tabs = panel.querySelector(".searchplatforms");
+    const mobile = matchMedia("(max-width: 650px)");
+    function fitplatforms() {
+        if (!tabs?.clientWidth) return;
+        const left = tabs.scrollLeft;
+        tabs.classList.remove("compactplatformicons");
+        tabs.classList.toggle("compactplatformicons", mobile.matches && tabs.scrollWidth > tabs.clientWidth + 1);
+        if (left) tabs.scrollLeft = left;
+    }
+    if (tabs) {
+        tabfitters.set(panel, fitplatforms);
+        new ResizeObserver(fitplatforms).observe(tabs);
+        const clusters = tabs.querySelector(".detailclusters");
+        if (clusters) {
+            new MutationObserver(fitplatforms).observe(clusters, {childList: true, attributes: true, attributeFilter: ["hidden"]});
+        }
+        window.addEventListener("resize", fitplatforms, {passive: true});
+        document.fonts?.addEventListener("loadingdone", fitplatforms);
+    }
     const scroll = panel.querySelector(".archivescroll") || panel;
     scroll.addEventListener("scroll", () => scroll.classList.toggle("fadeabove", scroll.scrollTop > 0), {passive: true});
     return scroll;
+}
+
+export function fitversiontabs(panel) {
+    tabfitters.get(panel)?.();
 }
 
 export function formatversioncounts(games, versions) {

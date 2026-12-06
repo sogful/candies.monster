@@ -2,7 +2,7 @@ import {gameroute, readhash, routehash} from "./links.js";
 import {packageheader, versionpanel} from "./catalogue/versions.js";
 import {findresults, searchindex} from "./catalogue.js";
 import {setoverlay} from "./overlays.js";
-import {formatversioncounts, isregionalgame, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
+import {fitversiontabs, formatversioncounts, isregionalgame, updateversiontabs, versionscroller, versiontab} from "./versiontabs.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -132,6 +132,7 @@ export function startsearch(options) {
         shown = true;
         screen.hidden = false;
         document.body.classList.add("searchopen");
+        fitversiontabs(screen);
         if (!replace) options.resize();
         document.querySelector(".backbutton").classList.add("active");
         if (write) options.write(query, replace, regional ? "regional" : "");
