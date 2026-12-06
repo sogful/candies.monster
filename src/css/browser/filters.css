@@ -37,9 +37,6 @@
     -webkit-text-stroke: inherit; paint-order: inherit;
     text-shadow: inherit;
 }
-.tagdragging, .tagdragging .leveltag {
-    cursor: url("/assets/images/cursors/active.cur"), grabbing;
-}
 .leveltag {
     display: inline-flex; align-items: center;
     gap: 5px; padding: 2px 7px;
@@ -305,5 +302,28 @@
     .levelsort[data-order="played"] {
         max-width: 39px; font-size: 11px;
         white-space: normal; line-height: 1;
+    }
+}
+
+@media (max-width: 700px) {
+    html:not(.oldmode) .filtertop {padding-right: 48px}
+    html:not(.oldmode) .levelsearchfield {
+        height: 40px; font-size: 19px;
+    }
+}
+@media (max-width: 460px) {
+    html:not(.oldmode) .filtertop {
+        flex-wrap: wrap; gap: 4px;
+    }
+    html:not(.oldmode) .levelsearchfield {flex: 1 0 100%}
+    html:not(.oldmode) .levelsorts {flex-wrap: wrap}
+    html:not(.oldmode) .levelsort {
+        height: 28px; padding-inline: 6px;
+    }
+    html:not(.oldmode) .levelsort:not([data-order="played"]) span {display: inline}
+    html:not(.oldmode) .levelsort:not([data-order="played"]) img {display: none}
+    html:not(.oldmode) .levelsort[data-order="played"] {
+        max-width: none; font-size: inherit;
+        white-space: nowrap;
     }
 }

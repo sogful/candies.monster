@@ -269,6 +269,7 @@ html.offline:not(.cdmoffline) .homepage {--navigationwidth: 0px}
         width: calc(100% - 44px); gap: 8px;
         margin-left: auto; margin-right: auto;
     }
+    html:not(.oldmode) .levels {width: calc(100% - 20px)}
     .level {
         --cardinset: 4px; padding-block: 3px;
     }

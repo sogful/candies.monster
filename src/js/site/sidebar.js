@@ -1,4 +1,5 @@
 import {clicksound} from "../../../assets/static/js/clicksound.js";
+import {scrollrow} from "../../../assets/static/js/scrollrow.js";
 
 const navigation = document.querySelector(".sidebar");
 const compact = matchMedia("(max-width: 700px) and (min-height: 501px)");
@@ -36,24 +37,16 @@ toggle.addEventListener("click", () => {
 /*//////////////////////////////////////////////////////////////////////*/
 
 const scroller = document.querySelector(".sitenavigation");
-const items = [...scroller.querySelectorAll(".bignav .navlink:not([fun])")];
-
-function fitnavigation() {
-    if (document.documentElement.classList.contains("oldmode")) return;
-    for (const item of items) item.classList.remove("navcompact");
-    scroller.classList.remove("navminimal");
-    const exceeds = () => compact.matches ? scroller.scrollWidth > scroller.clientWidth + 1 : scroller.scrollHeight > scroller.clientHeight + 1;
-    for (let index = items.length - 1; index >= 0 && exceeds(); index -= 2) {
-        items[index].classList.add("navcompact");
-        items[index - 1]?.classList.add("navcompact");
-    }
-    if (items.every(item => item.classList.contains("navcompact"))) scroller.classList.add("navminimal");
+const pages = scroller.querySelector(".navbuttons");
+if (!document.documentElement.classList.contains("oldmode")) {
+    const frame = document.createElement("div");
+    frame.className = "navscroll";
+    const blurb = pages.querySelector(".resourceblurb");
+    pages.before(frame);
+    frame.append(pages);
+    scroller.append(blurb);
+    scrollrow(pages, {frame, axis: () => compact.matches ? "x" : "y"});
 }
-
-window.addEventListener("resize", fitnavigation, {passive: true});
-if (window.ResizeObserver) new ResizeObserver(fitnavigation).observe(scroller);
-for (const image of scroller.querySelectorAll("img")) image.addEventListener("load", fitnavigation, {once: true});
-fitnavigation();
 pagetips(scroller);
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -216,5 +209,5 @@ function pagetips(scroller) {
     document.addEventListener("homeviewchange", hide);
     document.addEventListener("closesitemap", hide);
     window.addEventListener("resize", hide, {passive: true});
-    scroller.addEventListener("scroll", hide, {passive: true});
+    pages.addEventListener("scroll", hide, {passive: true});
 }
