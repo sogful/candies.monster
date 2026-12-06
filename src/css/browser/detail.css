@@ -339,7 +339,12 @@
     grid-column: 1 / -1; grid-row: 4;
     min-width: 0; margin-top: auto;
     margin-inline: calc(-1 * var(--cardinset));
+}
+.cardtagrow.scrollrow {
     --scrollrowarrow: 16px; --scrollrowfade: 14px;
+}
+.cardtagrow > .scrollrowarrow img {
+    width: 12px; height: 12px;
 }
 .cardtagrow[hidden] {display: none}
 .cardtagrow > .cardtags {
