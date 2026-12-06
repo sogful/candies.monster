@@ -214,16 +214,18 @@
 
 .feedbackeditor {
     display: grid; gap: 5px;
+    grid-template-columns: minmax(0,1fr);
     min-width: 0; padding: 6px;
     border-radius: 8px; background: rgba(0,0,0,0.22);
 }
-.feedbackeditor .editortoolbar {justify-content: center}
+.feedbackeditor .editortoolbar {justify-content: safe center}
 .feedbackeditor .editorsurface {
     min-width: 0; height: min(160px,26vh);
 }
 .feedbackfields .editorcontent {text-align: left}
 .feedbacknote {
-    text-align: center; text-shadow: 0 1px #000;
+    text-align: center; -webkit-text-stroke: 0;
+    text-shadow: -1px -1px #000,0 -1px #000,1px -1px #000,-1px 0 #000,1px 0 #000,-1px 1px #000,0 1px #000,1px 1px #000,0 2px #000;
 }
 .feedbackdialog .membershipbutton {
     justify-self: center;

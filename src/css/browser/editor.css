@@ -26,7 +26,9 @@
     display: flex; align-items: center;
     gap: 10px; flex-shrink: 0;
 }
-.editorheading {position: relative}
+.editorheading {
+    position: relative; min-width: 0;
+}
 .commenteditor .editorheading {padding-right: 38px}
 .editorclose, .editortool, .editorremove {
     padding: 3px; border: 0;
@@ -40,12 +42,16 @@
     top: 18px; transform: translateY(-50%);
 }
 .editortoolbar {
-    display: flex; flex-wrap: wrap;
+    display: flex; flex-wrap: nowrap;
     gap: 3px; flex: 1;
+    min-width: 0; overflow: auto hidden;
+    scrollbar-width: none;
 }
+.editortoolbar::-webkit-scrollbar {display: none}
 .editortool {
     border-radius: 5px; background: rgba(255,255,255,0.13);
     width: 36px; height: 36px;
+    min-width: 18px;
 }
 .editortool[aria-pressed="true"] {background: rgba(0,0,0,0.5)}
 .editortool img {
