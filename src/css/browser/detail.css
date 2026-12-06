@@ -335,23 +335,28 @@
     .leveldescription {font-size: 18px}
     .leveldescription .mdheading {font-size: 1.15em}
 }
+.cardtagrow {
+    grid-column: 1 / -1; grid-row: 4;
+    min-width: 0; margin-top: auto;
+    margin-inline: calc(-1 * var(--cardinset));
+    --scrollrowarrow: 16px; --scrollrowfade: 14px;
+}
+.cardtagrow[hidden] {display: none}
+.cardtagrow > .cardtags {
+    width: 100%; margin: 0;
+}
+.leveltagrow {
+    grid-column: 1 / -1; min-width: 0;
+    margin-inline: calc(var(--descriptionoutline) - var(--descriptioninset) - 2px);
+    --scrollrowfade: 18px;
+}
 .levelinfotags {
     display: flex; flex-direction: row;
-    grid-column: 1 / -1; min-width: 0;
-    max-height: 48px; overflow: auto hidden;
-    scrollbar-width: none;
-}
-.levelinfotags::-webkit-scrollbar {display: none}
-
-/*//////////////////////////////////////////////////////////////////////*/
-
-.levelinfotags {
-    overflow: auto hidden; max-height: none;
-    min-width: 0; gap: 4px;
-    margin: 0 calc(var(--descriptionoutline) - var(--descriptioninset));
-    padding: 2px max(0px,calc(var(--descriptioninset) - var(--descriptionoutline)));
+    min-width: 0; gap: 4px; overflow: auto hidden;
+    padding: 2px max(0px,calc(var(--descriptioninset) - var(--descriptionoutline) + 2px));
     touch-action: pan-x pinch-zoom; align-items: center;
 }
+.levelinfotags::-webkit-scrollbar {display: none}
 .levelinfotags > .leveltags:not([hidden]), .levelinfotags > .levelfeatures:not([hidden]) {
     display: contents;
 }

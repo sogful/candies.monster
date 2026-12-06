@@ -1,6 +1,7 @@
 import {clicksound} from "../../../assets/static/js/clicksound.js";
 import {spinner} from "/assets/static/js/images/spinner.js";
 import {pagegestures} from "./pages.js";
+import {scrollrow} from "/assets/static/js/scrollrow.js";
 import {leveldetails} from "./detail/index.js";
 import {thumbnail, clearthumbnails, warmthumbnails} from "./renderer/index.js";
 import {morestuff} from "../site/rope/index.js";
@@ -132,10 +133,14 @@ function createlevel(entry) {
     footer.append(rating, plays, features);
     const labels = element("div", "cardtags");
     tags(entry, labels, true);
+    const tagrow = element("div", "cardtagrow");
+    tagrow.hidden = labels.hidden;
+    tagrow.append(labels);
+    if (!tagrow.hidden) scrollrow(labels, {frame: tagrow});
     const loading = element("div", "cardloading");
     spinner(loading, "Loading level preview");
     card.append(thumbnail(entry), loading);
-    card.append(footer, header, labels);
+    card.append(footer, header, tagrow);
     return card;
 }
 
@@ -376,7 +381,7 @@ window.addEventListener("online", () => {void loadcatalogue()});
 pagehost.addEventListener("click", event => {
     if (!list.contains(event.target)) return;
     const card = event.target.closest(".level");
-    if (!card || event.target.closest(".features,.leveltag,.creatorlink") || !getSelection().isCollapsed) return;
+    if (!card || event.target.closest(".features,.leveltag,.creatorlink,.scrollrowarrow") || !getSelection().isCollapsed) return;
     saveposition();
     detail.open(card.dataset.level);
 });

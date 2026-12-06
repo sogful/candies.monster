@@ -1,5 +1,3 @@
-import {filterscroll} from "../filters/controls.js";
-
 export const tagdata = fetch("/assets/static/data/levels/tags.json").then(response => {
     if (!response.ok) throw new Error("Tags unavailable");
     return response.json();
@@ -99,7 +97,6 @@ export function tags(entry, container, listedonly = false) {
         container.append(item);
     }
     container.hidden = !container.childElementCount;
-    if (!container.dataset.scroller) {filterscroll(container); container.dataset.scroller = "true"}
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -137,7 +134,6 @@ export function features(map, container) {
         container.append(item);
     }
     container.hidden = !keys.length;
-    if (!container.dataset.scroller) {filterscroll(container); container.dataset.scroller = "true"}
 }
 
 

@@ -1,6 +1,7 @@
 import {spinnerimage} from "/assets/static/js/images/spinner.js";
 import {dropdown} from "/assets/static/js/controls/dropdown.js";
 import {feather} from "/assets/static/js/controls/feather.js";
+import {scrollrow} from "/assets/static/js/scrollrow.js";
 import {unsupported, requiredgame, objectrequirements} from "../catalogue/unsupported.js";
 import {scene} from "../renderer/index.js";
 import {player} from "../play/index.js";
@@ -18,7 +19,6 @@ import {features} from "../catalogue/metadata.js";
 import {rankings, candyinfo} from "../candylist/view.js";
 import {communitycontrols, communitybase} from "./community.js";
 import {homeemojis} from "./emojis.js";
-import {filterscroll} from "../filters/controls.js";
 import {offline} from "../catalogue/offline.js";
 
 const routefilters = ["search", "sort", "tags", "creator", "features", "author", "candy", "candylist", "contests", "page"];
@@ -85,6 +85,12 @@ export function leveldetails() {
     document.querySelector(".levelcontent").append(panel);
     const game = player();
     const favouriteobserver = typeof ResizeObserver === "function" ? new ResizeObserver(fitfavourite) : null;
+    let namewidth = 0;
+    const nameobserver = typeof ResizeObserver === "function" ? new ResizeObserver(([{contentRect}]) => {
+        if (contentRect.width === namewidth) return;
+        namewidth = contentRect.width;
+        fitname();
+    }) : null;
     let entries = [];
     let ready = false;
     let current = "";
@@ -143,6 +149,25 @@ export function leveldetails() {
         if (full && !panel.hidden) label.classList.toggle("shortlabel", full.getBoundingClientRect().width > label.clientWidth + 0.5);
     }
 
+    function fitname() {
+        const name = panel.querySelector(".levelname");
+        if (!name?.clientWidth || panel.hidden) return;
+        name.style.fontSize = "";
+        const style = getComputedStyle(name);
+        const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        const fits = () => name.scrollHeight <= Math.ceil(3 * parseFloat(style.lineHeight) + padding);
+        if (fits()) return;
+        let low = 0;
+        let high = parseFloat(style.fontSize);
+        for (let step = 0; step < 9; step++) {
+            const size = (low + high) / 2;
+            name.style.fontSize = size + "px";
+            if (fits()) low = size;
+            else high = size;
+        }
+        name.style.fontSize = low + "px";
+    }
+
     function positionhint() {
         const hint = panel.querySelector(".favouritehint");
         if (!hint || panel.hidden) return;
@@ -185,6 +210,7 @@ export function leveldetails() {
         panel.querySelector(".levelplays .levelvalue").textContent = String(entry.plays ?? "--");
         panel.querySelector(".levelauthor").replaceWith(creatorlink(entry, "levelauthor"));
         panel.querySelector(".levelname").textContent = entry.title;
+        fitname();
         panel.querySelector(".leveldownload").download = filename(entry);
         panel.querySelector(".leveldescription").replaceChildren(discordmd(entry.description || entry.title));
         tags(entry, panel.querySelector(".levelinfotags > .leveltags"));
@@ -263,12 +289,14 @@ export function leveldetails() {
         feather(body);
         const notable = create("div", "levelfeatures");
         notable.hidden = true;
+        const tagframe = create("div", "leveltagrow");
         const tagrows = create("div", "levelinfotags");
-        filterscroll(tagrows);
+        tagframe.append(tagrows);
         tagrows.append(notable);
         const labels = create("div", "leveltags");
         tags(entry, labels);
         tagrows.append(labels);
+        scrollrow(tagrows, {frame: tagframe});
         primary.append(play);
         if (entry.revisions?.length) {
             const label = create("div", "levelrevisions");
@@ -299,7 +327,7 @@ export function leveldetails() {
             dropdown(choices);
             primary.append(label);
         }
-        information.append(body, tagrows);
+        information.append(body, tagframe);
         const actions = create("div", "levelactions");
         const download = create("a", "leveldownload clickable");
         download.setAttribute("aria-label", "download level");
@@ -321,6 +349,9 @@ export function leveldetails() {
         if (!offline()) panel.append(comments(entry));
         panel.append(information);
         candyinfo(entry, information);
+        nameobserver?.disconnect();
+        nameobserver?.observe(heading);
+        fitname();
         favouriteobserver?.disconnect();
         favouriteobserver?.observe(favouritelabel);
         favouriteobserver?.observe(full);
@@ -351,6 +382,7 @@ export function leveldetails() {
         panel.hidden = !open;
         if (!open) {
             favouriteobserver?.disconnect();
+            nameobserver?.disconnect();
             for (const frame of panel.querySelectorAll(".candyframe")) frame.remove();
             scene(null);
             return;
@@ -400,6 +432,8 @@ export function leveldetails() {
     document.addEventListener("libraryconnection", connectionchanged);
     document.addEventListener("gameviewchange", connectionchanged);
     window.addEventListener("resize", positionhint, {passive: true});
+    window.addEventListener("resize", fitname, {passive: true});
+    document.fonts?.addEventListener("loadingdone", fitname);
     window.addEventListener("hashchange", render);
     window.addEventListener("popstate", render);
     document.addEventListener("homeviewchange", render);

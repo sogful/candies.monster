@@ -71,7 +71,7 @@
 .candyinformation > .candyvideo {
     grid-row: 1; grid-column: 2;
 }
-.candyinformation > .levelinfotags {grid-row: 2}
+.candyinformation > .leveltagrow {grid-row: 2}
 .candyrankings > .candylabel {font-size: 20px}
 @media (max-width: 700px) {
     .candyrankings > .candylabel {font-size: 17px}

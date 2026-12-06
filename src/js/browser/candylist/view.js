@@ -1,5 +1,4 @@
 import {dropdown} from "/assets/static/js/controls/dropdown.js";
-import {filterscroll} from "../filters/controls.js";
 import {candycontent} from "../catalogue/metadata.js";
 import {offline} from "../catalogue/offline.js";
 
@@ -56,7 +55,6 @@ export function candyinfo(entry, information) {
         tags.append(button);
     }
     information.querySelector(".levelinfotags").append(tags);
-    filterscroll(tags);
     const videos = rows.filter(row => /^[\w-]{11}$/.test(row.video || ""));
     if (!videos.length || offline()) return;
     information.classList.add("candyinformation");
