@@ -30,16 +30,22 @@ if (old) {
         });
     }
     const levels = document.createElement("a");
-    levels.className = "clickable";
+    levels.className = "navlink";
     levels.href = "#levels";
-    levels.textContent = "levels";
+    const levelsicon = document.createElement("img");
+    levelsicon.className = "button clickable";
+    levelsicon.src = "/assets/images/buttons/pages/levels.webp";
+    levelsicon.alt = "levels";
+    levelsicon.width = levelsicon.height = 220;
+    levelsicon.draggable = false;
+    levels.append(levelsicon);
     reload(levels, "levels");
     const site = document.querySelector(".site");
     const links = new Map([...document.querySelectorAll(".navlink")].map(link => [new URL(link.href).pathname, link]));
     const big = ["/raw2png/", "/versions/", "/music/", "/split/", "/fonts/"];
-    const small = ["/preview/", "/cards.html", "/comics.html", "/snow.html", "/merch/", "/xml2json/"];
+    const small = ["/preview/", "/cards.html", "/comics.html", "/snow.html", "/merch/", "/xml2json/", "/edit/", "/leaderboards/"];
     document.querySelector(".bignav").replaceChildren(...big.map(path => links.get(path)));
-    document.querySelector(".smallnav").replaceChildren(...small.map(path => links.get(path)));
+    document.querySelector(".smallnav").replaceChildren(...small.map(path => links.get(path)), levels);
     const labels = new Map([
         ["/versions/", "game versions"], ["/preview/", "preview"], ["/split/", "sheet splitter"],
         ["/fonts/", "font generator"], ["/music/", "music player"],
@@ -56,13 +62,6 @@ if (old) {
         label.textContent = name;
         link.append(label);
     }
-    for (const [path, label] of [["/edit/", "package editor"], ["/leaderboards/", "leaderboards"]]) {
-        const link = links.get(path);
-        link.className = "clickable";
-        link.textContent = label;
-        footer.append(link);
-    }
-    footer.append(levels);
     const bottom = document.createElement("footer");
     bottom.className = "legacyfooter";
     const badges = document.querySelector(".buttondrawer");

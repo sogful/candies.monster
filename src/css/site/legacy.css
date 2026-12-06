@@ -48,7 +48,9 @@
 .oldhome .homepage .homelink {
     width: 100%; padding-top: 50.07%;
 }
-.oldhome .sitemaplogo picture img {transform: none}
+.oldhome .sitemaplogo picture img {
+    content: url("/assets/images/branding/logo.svg"); transform: none;
+}
 .oldhome .buttons {
     display: flex; flex-wrap: wrap;
     justify-content: center; align-items: center;
