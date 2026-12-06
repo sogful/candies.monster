@@ -1,7 +1,6 @@
 .scrollrow {
     position: relative;
     --scrollrowarrow: 20px; --scrollrowfade: 16px;
-    --scrollrowstart: #000; --scrollrowend: #000;
 }
 
 .scrollrow:not(.scrollrowvertical) > .scrollrowviewport {
@@ -12,15 +11,18 @@
 }
 .scrollrowviewport {scrollbar-width: none}
 .scrollrowviewport::-webkit-scrollbar {display: none}
-.scrollrowbefore {--scrollrowstart: transparent}
-.scrollrowafter {--scrollrowend: transparent}
-
-.scrollrowfeather:is(.scrollrowbefore,.scrollrowafter) > .scrollrowviewport {
-    --scrollrowmask: linear-gradient(to right,var(--scrollrowstart),#000 var(--scrollrowfade),#000 calc(100% - var(--scrollrowfade)),var(--scrollrowend));
+.scrollrowfeather > .scrollrowviewport {
+    box-sizing: border-box;
+    --scrollrowmask: linear-gradient(var(--scrollrowdirection),transparent,#000 var(--scrollrowfade),#000 calc(100% - var(--scrollrowfade)),transparent);
     -webkit-mask-image: var(--scrollrowmask); mask-image: var(--scrollrowmask);
 }
-.scrollrowvertical.scrollrowfeather:is(.scrollrowbefore,.scrollrowafter) > .scrollrowviewport {
-    --scrollrowmask: linear-gradient(to bottom,var(--scrollrowstart),#000 var(--scrollrowfade),#000 calc(100% - var(--scrollrowfade)),var(--scrollrowend));
+.scrollrowfeather:not(.scrollrowvertical) > .scrollrowviewport {
+    --scrollrowdirection: to right;
+    padding-inline: var(--scrollrowfade); scroll-padding-inline: var(--scrollrowfade);
+}
+.scrollrowvertical.scrollrowfeather > .scrollrowviewport {
+    --scrollrowdirection: to bottom;
+    padding-block: var(--scrollrowfade); scroll-padding-block: var(--scrollrowfade);
 }
 
 .scrollrowarrow {

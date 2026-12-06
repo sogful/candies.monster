@@ -86,8 +86,6 @@ export function scrollrow(viewport, {frame, feather = true, axis = "x", wheel = 
         const after = shown && maximum() - position() > 1;
         previous.hidden = !before;
         next.hidden = !after;
-        frame.classList.toggle("scrollrowbefore", before);
-        frame.classList.toggle("scrollrowafter", after);
     }
 
     function schedule() {

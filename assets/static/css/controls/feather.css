@@ -1,7 +1,14 @@
 .textfeather {
-    --fadetop: #000; --fadebottom: #000;
-    -webkit-mask-image: linear-gradient(to bottom,var(--fadetop),#000 12px,#000 calc(100% - 12px),var(--fadebottom));
-    mask-image: linear-gradient(to bottom,var(--fadetop),#000 12px,#000 calc(100% - 12px),var(--fadebottom));
+    --textfeather-size: 12px;
 }
-.textfeather.fadeabove {--fadetop: transparent}
-.textfeather.fadebelow {--fadebottom: transparent}
+
+.textfeather, .archivesimple .gamecircle {
+    --textfeather-mask: linear-gradient(transparent,#000 var(--textfeather-size),#000 calc(100% - var(--textfeather-size)),transparent);
+    -webkit-mask-image: var(--textfeather-mask); mask-image: var(--textfeather-mask);
+    scroll-padding-block: var(--textfeather-size);
+}
+
+.textfeather, .levelbody.textfeather, .editorcontent.textfeather,
+.archivepage .archivescroll.textfeather, .archivesimple .gamecircle {
+    padding-top: var(--textfeather-size); padding-bottom: var(--textfeather-size);
+}
