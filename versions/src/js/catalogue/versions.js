@@ -5,6 +5,7 @@ import {platformbadges, releaseplatform} from "./platforms.js";
 import {fittitle} from "../titlefit.js";
 import {formatversioncounts} from "../versiontabs.js";
 import {loadcataloguedata} from "./data.js";
+import {scrollrow} from "/assets/static/js/scrollrow.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -19,7 +20,7 @@ function packageiconhtml(game, index) {
     const list = game.pkgIconsList;
     const urls = list && (list[index] ?? list[0]);
     if (!urls || urls.length < 2) return "";
-    return `<div class="packageicons">${urls.map(url => `<a class="clickable" href="${downloadattribute(resolverawiconpath(url))}" target="_blank" rel="noopener" aria-label="open original icon"><img src="${downloadattribute(resolveiconpath(url, iconpixels(32)))}" alt="" draggable="false" loading="lazy" decoding="async" width="32" height="32"></a>`).join("")}</div>`;
+    return `<div class="packageiconstrip"><div class="packageicons">${urls.map(url => `<a class="clickable" href="${downloadattribute(resolverawiconpath(url))}" target="_blank" rel="noopener"><img src="${downloadattribute(resolveiconpath(url, iconpixels(32)))}" alt="open original icon" draggable="false" loading="lazy" decoding="async" width="32" height="32"></a>`).join("")}</div></div>`;
 }
 
 function iconpixels(size) {
@@ -181,7 +182,11 @@ export function packageheader(game, index, pkg) {
         header.appendChild(description);
     }
     const strip = packageiconhtml(game, index);
-    if (strip) header.insertAdjacentHTML("beforeend", strip);
+    if (strip) {
+        header.insertAdjacentHTML("beforeend", strip);
+        const frame = header.lastElementChild;
+        scrollrow(frame.firstElementChild, {frame});
+    }
     return header;
 }
 

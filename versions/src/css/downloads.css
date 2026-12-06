@@ -1,6 +1,9 @@
 @import url("/assets/static/css/overlays/downloadpopover.css");
 
-.packageicons a {display: block}
+.packageiconstrip.scrollrow {
+    --scrollrowarrow: 18px; --scrollrowfade: 12px;
+}
+.packageicons a {display: block; flex: 0 0 auto}
 
 .versionpanel.unavailable {opacity: 1}
 

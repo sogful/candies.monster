@@ -37,3 +37,7 @@
 }
 
 .archivechoice input:checked {background-image: url("/assets/images/buttons/checked.png")}
+
+@media (max-width: 650px) {
+    .archivechoicelarger {display: none}
+}

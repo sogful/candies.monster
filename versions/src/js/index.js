@@ -40,7 +40,7 @@ const settings = startsettings(applysettings);
 applysettingclasses();
 const camera = startcamera(viewport, updateview, () => settings.layout === "simple" || blocked());
 const showarrows = startarrows(viewport, platforms, platform => {
-    activateplatform(platform, true, true);
+    activateplatform(platform, true, true, Boolean(search?.shown || currentgame));
     if (search?.shown) void search.scenechange();
     else if (!currentgame) links.write({platform: platform.name, layer: platform.layer});
 }, blocked, () => {
@@ -305,9 +305,9 @@ function updatesimplefade(circle) {
     circle.classList.toggle("simplemore", circle.scrollTop + circle.clientHeight < circle.scrollHeight - 1);
 }
 
-function layoutsimplenodes(platform, nodes, width) {
+function layoutsimplenodes(platform, nodes, width, larger) {
     const gap = 6;
-    const regular = Math.max(1, Math.round((width + gap) / (settings.larger ? 152 : 116)));
+    const regular = Math.max(1, Math.round((width + gap) / (larger ? 152 : 116)));
     const columns = Math.round(regular * 1.4) * 2;
     const cell = Math.max(1, (width - (columns - 1) * gap) / columns);
     platform.circle.style.setProperty("--simplecolumns", columns);
@@ -364,11 +364,13 @@ function layoutplatform(platform) {
     platform.empty.hidden = visiblecircles.size > 0;
     if (!nodes.length) return;
     const mobile = window.innerWidth <= 650;
+    const larger = mobile || settings.larger;
     const width = platform.circle.clientWidth;
     const style = getComputedStyle(platform.screen);
-    const height = Math.max(1, viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
-    const reflow = defaultlayout && settings.larger;
-    const stamp = `${width},${height},${mobile},${settings.layout},${settings.larger},${reflow && settings.unavailable}`;
+    const sceneheight = simple ? viewport.clientHeight : document.body.clientHeight;
+    const height = Math.max(1, sceneheight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+    const reflow = defaultlayout && larger && !mobile;
+    const stamp = `${width},${height},${mobile},${settings.layout},${larger},${reflow && settings.unavailable}`;
     if (platform.stamp === stamp) {
         if (simple) updatesimplefade(platform.circle);
         return;
@@ -379,7 +381,7 @@ function layoutplatform(platform) {
         if (platform.circle.children[index] !== node) platform.circle.insertBefore(node, platform.circle.children[index] || null);
     });
     if (simple) {
-        layoutsimplenodes(platform, nodes, width);
+        layoutsimplenodes(platform, nodes, width, larger);
         return;
     }
     const packednodes = reflow ? nodes.filter(node => !node.hidden) : nodes;
@@ -389,7 +391,7 @@ function layoutplatform(platform) {
         return;
     }
     const packed = packorbits(packednodes.map(node => elements.get(node)), width,
-        height * (settings.larger && !defaultlayout ? 1.35 : 1), platform.orbits, settings.larger ? 1.23 : 1, platform.layer + "/" + platform.name);
+        height * (larger && !defaultlayout ? 1.35 : 1), platform.orbits, larger ? 1.23 : 1, platform.layer + "/" + platform.name);
     const fit = defaultlayout ? Math.min(1, height / packed.height) : 1;
     const left = width * (1 - fit) / 2;
     platform.circle.style.setProperty("--circleheight", `${packed.height * fit}px`);
@@ -428,7 +430,7 @@ function panelcenter({left, right, top, bottom}) {
     return {x: (left + right) / 2, y: (top + bottom) / 2};
 }
 
-function activateplatform(platform, focus = false, animate = false) {
+function activateplatform(platform, focus = false, animate = false, keepscale = false) {
     const previous = activeplatform;
     activeplatform = platform;
     if (previous.layer !== platform.layer) {
@@ -451,7 +453,7 @@ function activateplatform(platform, focus = false, animate = false) {
         const bounds = measurepanel(platform);
         const center = panelcenter(bounds);
         positions.set(platform, bounds);
-        camera.focus(center.x, center.y, settings.layout === "default" ? platform.circle : undefined);
+        camera.focus(center.x, center.y, settings.layout === "default" ? platform.circle : undefined, keepscale);
     }
     if (paged && previous !== platform) {
         for (const node of platform.nodes || []) {
@@ -612,7 +614,7 @@ async function selectgame(game, write = true, keeptabs = false) {
     if (write) {navigation++; document.documentElement.classList.remove("routepending"); links.write(gameroute(game))}
     const loadid = ++currentloadid;
     const platform = getplatform(game.layer, game.platform);
-    activateplatform(platform, platform !== activeplatform);
+    activateplatform(platform, platform !== activeplatform, false, true);
     const previous = currentgame;
     currentgame = game;
     if (previous && (previous.layer !== game.layer || previous.platform !== game.platform)) {
@@ -700,7 +702,7 @@ async function restoreview(route) {
     try {
         if (currentgame) goback(false);
         const platform = getplatform(route.layer, route.platform);
-        activateplatform(platform, true);
+        activateplatform(platform, !latestview || platform !== activeplatform, false, true);
         await fetchplatform(platform);
         if (request !== navigation) return;
         prepareplatform(platform);
@@ -773,7 +775,7 @@ search = startsearch({
     platforms,
     showunavailable: () => settings.unavailable,
     selected: () => activeplatform.name,
-    select: name => activateplatform(getplatform(activeplatform.layer, name), true),
+    select: name => activateplatform(getplatform(activeplatform.layer, name), true, false, true),
     ready: async () => {
         await Promise.all([...platforms.map(fetchplatform), loadcataloguedata()]);
         platforms.forEach(prepareplatform);
@@ -797,7 +799,6 @@ function applysettingclasses() {
     document.body.classList.toggle("archivemapbackground", settings.layout === "map");
     viewport.classList.toggle("archivepaged", settings.layout !== "map");
     viewport.classList.toggle("archivesimple", settings.layout === "simple");
-    viewport.classList.toggle("archivelarger", settings.larger);
     document.body.classList.toggle("archivestill", settings.reduced);
 }
 
@@ -815,7 +816,7 @@ function applysettings(name) {
     } else if (name === "larger") schedulelayout();
     else if (name === "unavailable") {
         for (const platform of platforms) layoutplatform(platform);
-        camera.reflow();
+        camera.reflow(0, 0, window.innerWidth <= 650);
         if (search.shown) void search.refresh();
         else if (currentgame?.available || currentgame && settings.unavailable) void selectgame(currentgame, false, true);
         else if (readhash().game) void links.restore(true);

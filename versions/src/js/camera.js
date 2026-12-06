@@ -33,9 +33,9 @@ export function startcamera(viewport, onview, blocked) {
         artwidth = map ? art.parentElement.clientWidth : viewportbounds.width;
         artheight = map ? art.parentElement.clientHeight : viewportbounds.height;
         if (surface) {
-            const {width, height} = viewportbounds;
-            const left = centerx - width / 2 + surface.offsetLeft;
-            const top = centery - height / 2 + surface.offsetTop - surface.parentElement.scrollTop;
+            const panel = surface.parentElement;
+            const left = centerx - panel.offsetWidth / 2 + surface.offsetLeft;
+            const top = centery - panel.offsetHeight / 2 + surface.offsetTop - panel.scrollTop;
             surface.style.transformOrigin = `${centerx - left}px ${centery - top}px`;
             bounds = {left: centerx, right: centerx, top: centery, bottom: centery};
             for (const icon of surface.querySelectorAll(".gameicon:not([hidden])")) {
@@ -180,7 +180,7 @@ export function startcamera(viewport, onview, blocked) {
     });
 
     return {
-        focus(left, top, nextsurface) {
+        focus(left, top, nextsurface, keepscale = false) {
             if (surface && surface !== nextsurface) {
                 surface.style.removeProperty("transform");
                 surface.style.removeProperty("transform-origin");
@@ -189,13 +189,18 @@ export function startcamera(viewport, onview, blocked) {
             centerx = left;
             centery = top;
             measure();
-            move(left, top, 1);
+            move(left, top, keepscale ? scale : 1);
         },
-        reflow(dx = 0, dy = 0) {
+        reflow(dx = 0, dy = 0, keepposition = false) {
             centerx += dx;
             centery += dy;
             measure();
-            move(x + dx, y + dy, scale);
+            if (keepposition) {
+                x += dx;
+                y += dy;
+            } else {
+                move(x + dx, y + dy, scale);
+            }
             cancelAnimationFrame(frame);
             paint();
         },

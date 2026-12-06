@@ -216,7 +216,7 @@
             row-gap: 0.2em;
         }
         @media (max-width: 650px) {
-            .versionslist {padding-bottom: 3em}
+            .versionslist {padding-bottom: 1.75em}
         }
         .packagecolumn {
             display: flex;
@@ -254,7 +254,7 @@
         }
         .gameinfo .packageicons {
             padding-top: 0.25em;
-            display: flex; flex-wrap: wrap;
+            display: flex; flex-wrap: nowrap;
             align-items: center; gap: 2px;
         }
         .gameinfo .packageicons img {
@@ -643,7 +643,7 @@
                 <legend>display</legend>
                 <div class="archivechoicesrow">
                     <label class="archivechoice clickable"><input type="checkbox" name="unavailable" autocomplete="off"> <span class="archivechoicetext">show unavailable</span></label>
-                    <label class="archivechoice clickable"><input type="checkbox" name="larger" autocomplete="off"> <span class="archivechoicetext">larger game icons</span></label>
+                    <label class="archivechoice archivechoicelarger clickable"><input type="checkbox" name="larger" autocomplete="off"> <span class="archivechoicetext">larger game icons</span></label>
                     <label class="archivechoice clickable"><input type="checkbox" name="reduced" autocomplete="off"> <span class="archivechoicetext">reduce motion</span></label>
                 </div>
             </fieldset>

@@ -232,6 +232,14 @@
         width: 100vw;
     }
 
+    .searchresults .searchplatforms {
+        display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+        align-content: center;
+    }
+    .searchresults .searchplatform[data-platform="regional"] {
+        grid-column: 1; grid-row: 2;
+    }
+
     .searchopen .searchresults, .searchopen .versionbackdrop {
         top: var(--archivesceneheight); bottom: 0;
         height: auto;

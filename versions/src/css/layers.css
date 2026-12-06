@@ -2,11 +2,11 @@
     --archivescenewidth: 100vw;
     --archivesceneheight: 100vh;
     --archivesceneright: 0px; --archivescenebottom: 0px;
-    --cellwidth: var(--archivescenewidth); --cellheight: var(--archivesceneheight);
+    --cellwidth: 100vw; --cellheight: 100vh;
 }
 
 @supports (height: 100dvh) {
-    .archivepage {--archivesceneheight: 100dvh}
+    .archivepage {--archivesceneheight: 100dvh; --cellheight: 100dvh}
 }
 
 .archivepage:is(.searchopen,.gameopen) {
@@ -16,11 +16,11 @@
 @media (max-width: 650px) {
     .archivepage:is(.searchopen,.gameopen) {
         --archivescenewidth: 100vw; --archivesceneright: 0px;
-        --archivesceneheight: 44vh; --archivescenebottom: 56vh;
+        --archivesceneheight: 36vh; --archivescenebottom: 64vh;
     }
     @supports (height: 100dvh) {
         .archivepage:is(.searchopen,.gameopen) {
-            --archivesceneheight: 44dvh; --archivescenebottom: 56dvh;
+            --archivesceneheight: 36dvh; --archivescenebottom: 64dvh;
         }
     }
 }
@@ -30,6 +30,10 @@
     width: var(--archivescenewidth,100vw); height: var(--archivesceneheight,100vh);
     margin-right: auto; overscroll-behavior: none;
     touch-action: none; outline: none;
+}
+
+.archiveviewport.archivesimple {
+    --cellwidth: var(--archivescenewidth); --cellheight: var(--archivesceneheight);
 }
 
 .archivepage .archivebackground {
@@ -358,10 +362,6 @@
 .archivesimple .gamescreen {
     padding: calc(var(--archivecontrol) + 20px) 12px 76px;
     overflow: hidden;
-}
-
-:is(.searchopen,.gameopen) .archivedefault .gamescreen {
-    padding-inline: clamp(32px,calc(var(--archivescenewidth) * 0.09),62px);
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
