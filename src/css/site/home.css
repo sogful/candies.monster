@@ -248,6 +248,7 @@
     .homepage, .navigationhidden .homepage {
         --navigationwidth: 0px; --topbar-height: 96px;
         --navrail: clamp(80px,24vw,98px);
+        --navlogo: clamp(45px,14vw,72px);
     }
     .site {flex-direction: column}
     .homepage .buttondrawer .middleclick {display: none}
@@ -279,18 +280,20 @@
     }
     .navigationhidden .sidebartoggle img {transform: rotate(-90deg)}
     .homepage .sidebar > .sitesettings {
-        inset: auto calc((var(--navrail) - 36px) / 2) 5px auto;
+        inset: auto auto 5px calc(1px + (var(--navlogo) - 36px) / 2);
     }
     .sitenavigation {
         flex-direction: row; align-items: center;
         gap: 0; height: 100%;
         min-width: 0; overflow: visible;
     }
-    .sidebarlogo {
-        width: clamp(46px,14vw,84px); align-self: center;
-        margin-inline: 4px;
+    html:not(.oldhome) .sidebarlogo {
+        width: var(--navlogo); align-self: flex-start;
+        margin: 4px 1px 0;
     }
-    html:not(.oldhome) .homepage .homelink {padding-top: 63.4921%}
+    html:not(.oldhome) .homepage .homelink {
+        width: 100%; padding-top: 63.4921%;
+    }
     .navscroll {
         --navlarge: clamp(64px,18vw,82px);
         height: 100%; min-width: 0;
@@ -306,25 +309,22 @@
     .navscroll .navlink {grid-row: span 2}
     .navscroll .navsmalllink {grid-row: span 1}
     .navscroll + .resourceblurb {
-        position: absolute; top: 16px;
+        position: absolute; top: 50%;
         right: 4px; width: calc(var(--navrail) - 8px);
         padding: 0; white-space: normal;
-        font-size: clamp(15px,4.35vw,17px); line-height: 1;
-    }
-    .navscroll + .resourceblurb > span {display: none}
-    .navscroll + .resourceblurb a > span {
-        display: block; white-space: nowrap;
+        font-size: clamp(10px,2.55vw,12px); line-height: 1.2;
+        transform: translateY(-50%);
     }
     .buttondrawer {
         border-radius: 8px;
     }
     .siteattachments {
-        inset: var(--topbar-height) 0 auto auto;
+        inset: var(--topbar-height) auto auto 0;
         flex-direction: column; align-items: stretch;
         max-width: 100%;
     }
     .siteattachments > .sitemap, .siteattachments > .buttondrawer {
-        border-radius: 0 0 0 9px;
+        border-radius: 0 0 9px 0;
     }
     .siteattachments > .sitemap {
         max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--topbar-height) - var(--drawerspace,0px));

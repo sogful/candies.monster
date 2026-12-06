@@ -306,24 +306,39 @@
 }
 
 @media (max-width: 700px) {
-    html:not(.oldmode) .filtertop {padding-right: 48px}
-    html:not(.oldmode) .levelsearchfield {
-        height: 40px; font-size: 19px;
-    }
-}
-@media (max-width: 460px) {
     html:not(.oldmode) .filtertop {
-        flex-wrap: wrap; gap: 4px;
+        display: grid; gap: 4px;
+        grid-template-columns: minmax(0,1fr) 38px;
+        padding-inline: var(--filterinset);
     }
-    html:not(.oldmode) .levelsearchfield {flex: 1 0 100%}
-    html:not(.oldmode) .levelsorts {flex-wrap: wrap}
+    html:not(.oldmode) .levelsearchfield {
+        grid-column: 1; height: 40px;
+        font-size: 19px; gap: 4px;
+    }
+    html:not(.oldmode) .levelsearchfield > img {
+        width: 27px; height: 27px;
+    }
+    html:not(.oldmode) .levelsearchfield .filtericon {
+        width: 34px; height: 34px;
+        flex-basis: 34px; padding: 6px;
+    }
+    html:not(.oldmode) .levelsearchfield .levelclear {flex-basis: 22px}
+    html:not(.oldmode) .levelsorts {
+        grid-column: 1 / -1; display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+    }
     html:not(.oldmode) .levelsort {
-        height: 28px; padding-inline: 6px;
+        display: flex; align-items: center;
+        justify-content: center; gap: 3px;
+        height: 28px; padding-inline: 2px;
+        font-size: clamp(13px,3.7vw,16px);
     }
     html:not(.oldmode) .levelsort:not([data-order="played"]) span {display: inline}
-    html:not(.oldmode) .levelsort:not([data-order="played"]) img {display: none}
+    html:not(.oldmode) .levelsort img {
+        display: block; margin: 0;
+        width: 1em; height: 1em;
+    }
     html:not(.oldmode) .levelsort[data-order="played"] {
-        max-width: none; font-size: inherit;
-        white-space: nowrap;
+        max-width: none; white-space: nowrap;
     }
 }
