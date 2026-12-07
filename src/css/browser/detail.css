@@ -371,6 +371,7 @@
 }
 .cardtagrow.scrollrow {
     --scrollrowarrow: 16px; --scrollrowfade: 14px;
+    --tagrowinset: var(--cardinset);
 }
 .cardtagrow > .scrollrowarrow img {
     width: 12px; height: 12px;
@@ -381,13 +382,20 @@
 }
 .leveltagrow {
     grid-column: 1 / -1; min-width: 0;
-    margin-inline: calc(var(--descriptionoutline) - var(--descriptioninset) - 2px);
+    --tagrowinset: calc(var(--descriptioninset) - var(--descriptionoutline) + 2px);
+    margin-inline: calc(-1 * var(--tagrowinset));
     --scrollrowfade: 18px;
+}
+.cardtagrow.scrollrow, .leveltagrow.scrollrow {
+    margin-inline-start: calc(-1 * var(--scrollrowfade));
+}
+:is(.cardtagrow,.leveltagrow).scrollrow > .scrollrowprevious {
+    inset-inline-start: calc(var(--scrollrowfade) - var(--tagrowinset));
 }
 .levelinfotags {
     display: flex; flex-direction: row;
     min-width: 0; gap: 4px; overflow: auto hidden;
-    padding: 2px max(0px,calc(var(--descriptioninset) - var(--descriptionoutline) + 2px));
+    padding: 2px max(0px,var(--tagrowinset));
     touch-action: pan-x pinch-zoom; align-items: center;
 }
 .levelinfotags::-webkit-scrollbar {display: none}
