@@ -2,6 +2,7 @@
 
 .packageiconstrip.scrollrow {
     --scrollrowarrow: 18px; --scrollrowfade: 12px;
+    margin-inline-start: calc(-1 * var(--scrollrowfade));
 }
 .packageicons a {display: block; flex: 0 0 auto}
 

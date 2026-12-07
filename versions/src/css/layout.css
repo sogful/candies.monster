@@ -370,6 +370,9 @@
 
 @media (max-width: 520px) {
     .archivepanelheader .searchplatform {padding-inline: 0.35em}
+}
+
+@media (max-width: 408px) {
     .archiveplatformword {
         position: absolute; width: 1px;
         height: 1px; overflow: hidden;
@@ -382,7 +385,7 @@
     }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 383px) {
     .archivepanelcount {width: 5em; font-size: 0.74rem}
     .archivepanelheader :is(.searchplatforms,.detailplatforms,.detailclusters) {gap: 1px}
     .archivepanelheader .searchplatform {
