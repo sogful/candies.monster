@@ -230,7 +230,7 @@
 .feedbackdialog .membershipbutton {
     justify-self: center;
     border-image-source: url("/assets/images/buttons/red.webp");
-    border-image-slice: 48 var(--buttonslicex,105) fill;
+    border-image-slice: 48 105 fill;
     border-image-width: var(--buttonvertical,16px) var(--buttonhorizontal,35px);
 }
 
