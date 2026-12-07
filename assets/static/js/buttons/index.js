@@ -1,7 +1,10 @@
-const stylesheet = document.createElement("link");
-stylesheet.rel = "stylesheet";
-stylesheet.href = "/assets/static/css/buttons.css";
-document.head.append(stylesheet);
+const source = "/assets/static/css/buttons.css";
+if (!document.head.querySelector('link[rel="stylesheet"][href="' + source + '"]')) {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = source;
+    document.head.append(stylesheet);
+}
 const tracked = new Set();
 const holdassets = new Set();
 const selector = ".buttonart, .descbutton, .roundbutton";
