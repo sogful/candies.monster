@@ -7,7 +7,8 @@ const drafts = new Map();
 
 export function commenteditor(entry, submit, section, posting = true) {
     if (document.querySelector(".commenteditor")) return;
-    const dialog = element("section", "commenteditor");
+    const mobile = typeof HTMLDialogElement !== "undefined" && matchMedia("(max-width: 700px)").matches;
+    const dialog = element(mobile ? "dialog" : "section", "commenteditor");
     const layout = element("div", "editorlayout");
     const loading = element("div", "editorloading");
     loading.hidden = true;
@@ -42,6 +43,13 @@ export function commenteditor(entry, submit, section, posting = true) {
     section.append(dialog);
     feather(root);
     let busy = false;
+    let finished = false;
+    const events = new AbortController();
+    const viewport = window.visualViewport;
+    const syncviewport = () => {
+        dialog.style.setProperty("--editorheight", (viewport?.height ?? innerHeight) + "px");
+        dialog.style.setProperty("--editoroffset", (viewport?.offsetTop ?? 0) + "px");
+    };
 
     function changed() {
         const text = editor.read();
@@ -78,6 +86,10 @@ export function commenteditor(entry, submit, section, posting = true) {
         }
     });
     function finish(posted = false) {
+        if (finished) return;
+        finished = true;
+        events.abort();
+        if (mobile && dialog.open) dialog.close();
         editor.dispose();
         dialog.remove();
         view.hidden = false;
@@ -89,6 +101,19 @@ export function commenteditor(entry, submit, section, posting = true) {
         if (event.key === "Escape") {event.preventDefault(); if (!busy) finish()}
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {event.preventDefault(); send.click()}
     });
-    root.focus();
+    if (mobile) {
+        dialog.addEventListener("cancel", event => event.preventDefault());
+        const options = {passive: true, signal: events.signal};
+        viewport?.addEventListener("resize", syncviewport, options);
+        viewport?.addEventListener("scroll", syncviewport, options);
+        window.addEventListener("resize", syncviewport, options);
+        document.addEventListener("levelviewchange", () => queueMicrotask(() => {
+            if (!section.isConnected || section.closest(".leveldetail[hidden]")) finish();
+        }), options);
+        syncviewport();
+        root.autofocus = true;
+        dialog.showModal();
+    }
+    root.focus({preventScroll: true});
     editor.update();
 }

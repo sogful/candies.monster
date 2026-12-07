@@ -142,6 +142,25 @@
 .editorremove img {
     width: 22px; height: 22px;
 }
+
+dialog.commenteditor {
+    --editorgap: 8px;
+    position: fixed; inset: auto;
+    top: calc(var(--editoroffset,0px) + var(--editorheight,100vh) - var(--editorgap));
+    left: 50%; transform: translate(-50%,-100%);
+    width: calc(100% - 2 * var(--editorgap)); max-width: 660px;
+    height: min(320px,calc(var(--editorheight,100vh) - 2 * var(--editorgap))); max-height: none;
+    margin: 0; padding: 6px 10px;
+    border: 0; border-radius: 12px;
+    background: #573c26; overflow: hidden;
+    pointer-events: auto;
+}
+dialog.commenteditor::backdrop {background: rgba(0,0,0,0.5)}
+dialog.commenteditor .editorsurface, dialog.commenteditor .editorcontent {min-height: 0}
+dialog.commenteditor .editorfooter {
+    padding-bottom: 2px; flex-wrap: nowrap;
+}
+
 @media (max-width: 700px) {
     .editortool {
         width: 26px; height: 26px;
