@@ -948,7 +948,7 @@ Cut the Rope,com.zeptolab.timetravel,ctrtt/classic,time travel,10,/assets/images
 ,v1.6.1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.6.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.22.3,,https://apps.apple.com/us/app/id735945527,,,,store,app store,,,,,,,,,,,,,,,,,,,,,,
-+ Cut the Rope: Time Travel HD Free,,unknown/default,listed in zeptolab's apple app store feed,0,route=cut-the-rope-time-travel-hd-free,internal=ctr_tt_free_hd,,,,,,,,,,,,,,,,,,,,,,,,
++ Cut the Rope: Time Travel HD Free,,ctrtt/classic,listed in zeptolab's apple app store feed,0,route=cut-the-rope-time-travel-hd-free,internal=ctr_tt_free_hd,,,,,,,,,,,,,,,,,,,,,,,,
 + Time Travel,com.zeptolab.timetravel,ctrtt/iosv10,testflight prototype,10,/assets/images/icons/games/ctrtt/iosv10/raw.png,internal=ctr_tt?,,,,,,,,,,,,,,,,,,,,,,,,
 ,v1.0,ctrtt/iosv10,https://archive.org/download/com.zeptolab.timetravel/94ca6c772af660be444a82082abc4e4f.ipa,,"armv7, armv7s",22.8mb,,,,teraleak,,,,,,,,,,,,,,,,,,,,
 ,,,https://archive.org/download/cut-the-rope-testflight-prototype-recovery/94ca6c772af660be444a82082abc4e4f.ipa,,,21.8mb,,,,teraleak,,,,,,,,,,,,,,,,,,,,
