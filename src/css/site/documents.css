@@ -198,6 +198,8 @@
 .documentclose {
     right: 10px; width: 36px;
     height: 36px; display: none;
+    padding: 7px;
+    background: url("/assets/images/buttons/emptybutton.png") center / contain no-repeat;
 }
 
 .documentback {
