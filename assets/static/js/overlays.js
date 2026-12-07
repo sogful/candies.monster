@@ -1,6 +1,6 @@
 const selector = [
     ".sitemap", ".buttondrawer", ".dropdownmenu", ".downloadpopup", ".tooltip", ".unsupportednotice",
-    ".archivesearchhelp", ".versionbackdrop", ".documentviews", ".levelshare", ".linkpopup",
+    ".archivesearchhelp", ".documentviews", ".levelshare", ".linkpopup",
     ".features",
     ".fatal", ".failuredetails", ".editorpage .status", ".mediacontrols", ".mediaplayerror", ".discordmembership"
 ].join(",");
@@ -17,7 +17,6 @@ let definitions = null;
 let sequence = 0;
 let frame = 0;
 let covering = false;
-let scrollaware = false;
 
 /*//////////////////////////////////////////////////////////////////////*/
 
@@ -144,7 +143,6 @@ function update() {
     frame = 0;
     const panels = [...new Set([...watched.keys(), ...manual])].filter(element => element.isConnected).map(foreground).filter(Boolean);
     covering = panels.length > 0;
-    scrollaware = panels.some(panel => !panel.element.matches(".versionbackdrop"));
     const changes = new Map();
     const measurements = new Map();
     for (const panel of panels) {
@@ -257,7 +255,7 @@ function onmove() {
 }
 
 document.addEventListener("scroll", () => {
-    if (scrollaware) schedule();
+    if (covering) schedule();
 }, {capture: true, passive: true});
 window.addEventListener("resize", onmove, {passive: true});
 window.visualViewport?.addEventListener("resize", onmove, {passive: true});

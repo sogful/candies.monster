@@ -40,6 +40,17 @@
     overflow: hidden;
 }
 
+:is(.gameopen,.searchopen) .archiveprojection {
+    --archivemask: linear-gradient(to right,#000 var(--archivescenewidth),rgba(0,0,0,0.25) var(--archivescenewidth));
+    -webkit-mask-image: var(--archivemask); mask-image: var(--archivemask);
+}
+
+@media (max-width: 650px) {
+    :is(.gameopen,.searchopen) .archiveprojection {
+        --archivemask: linear-gradient(to bottom,#000 var(--archivesceneheight),rgba(0,0,0,0.25) var(--archivesceneheight));
+    }
+}
+
 .archivepage .archivebackground {
     position: fixed; inset: 0;
     overflow: hidden; pointer-events: none;
