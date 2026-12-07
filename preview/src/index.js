@@ -88,7 +88,7 @@ import {createsharing} from "./sharing.js";
     const levelcandy = getstringparam("candy");
     const leveljolly = getflagparam("jolly");
     const levelbackgroundraw = getintegerparam("background");
-    const levelbackground = levelbackgroundraw >= 1 && levelbackgroundraw <= 17 ? levelbackgroundraw : null;
+    const levelbackground = levelbackgroundraw >= 1 && levelbackgroundraw <= 21 ? levelbackgroundraw : null;
 
     const levelversionraw = getstringparam("version");
     const levelversion = ["dx", "h5dx", "famobi"].includes(levelversionraw) ? levelversionraw : null;
@@ -517,7 +517,8 @@ import {createsharing} from "./sharing.js";
             await gamecontroller.open(game, {
                 xml: decodebase64utf8(levelbase64), base64: levelbase64,
                 nomusic: levelnomusic, candy: levelcandy,
-                jolly: leveljolly, background: levelbackground, view: "editor",
+                jolly: leveljolly, background: game === "dx" || levelbackground <= 17 ? levelbackground : null,
+                view: "editor",
             });
         } catch (error) {
             closegame();

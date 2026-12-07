@@ -86,6 +86,7 @@ html.offline:not(.cdmoffline) .homepage {--navigationwidth: 0px}
     column-gap: 4px;
     min-height: 0; align-self: start;
     overflow: hidden; overflow: clip;
+    overflow-clip-margin: 6px;
 }
 .level :is(p,a,span) {
     user-select: none; -webkit-user-select: none;

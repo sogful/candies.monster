@@ -10,7 +10,7 @@ import {creatorlink} from "./catalogue/creator.js";
 import {filters} from "./filters/index.js";
 import {prefetch} from "./renderer/cache.js";
 import {tags} from "./catalogue/metadata.js";
-import {readposition, storeposition} from "./catalogue/storage.js";
+import {readposition, storeposition, completionbadge, updatebadge} from "./catalogue/storage.js";
 import {offline} from "./catalogue/offline.js";
 
 morestuff();
@@ -140,9 +140,15 @@ function createlevel(entry) {
     const loading = element("div", "cardloading");
     spinner(loading, "Loading level preview");
     card.append(thumbnail(entry), loading);
-    card.append(footer, header, tagrow);
+    card.append(footer, header, tagrow, completionbadge(entry.id));
     return card;
 }
+
+document.addEventListener("levelcompleted", event => {
+    for (const card of pagehost.querySelectorAll(".level")) {
+        if (card.dataset.level === event.detail.id) updatebadge(card.querySelector(".levelcompletion"), event.detail.stars);
+    }
+});
 
 function fitcards(container = list) {
     const cards = container.matches(".level") ? [container] : [...container.querySelectorAll(".level")];

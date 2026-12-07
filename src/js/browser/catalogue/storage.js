@@ -39,3 +39,44 @@ export function rememberlevel(entry) {
     try {localStorage.setItem("playedlevels", JSON.stringify(recent))} catch {}
     document.dispatchEvent(new Event("levelplayed"));
 }
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+let completed = {};
+try {
+    const saved = JSON.parse(localStorage.getItem("completedlevels") || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) completed = saved;
+} catch {}
+
+export function completelevel(id, stars) {
+    id = String(id);
+    if (!/^\d{1,22}$/.test(id) || !Number.isSafeInteger(stars) || stars < 0 || completed[id] >= stars) return;
+    completed[id] = stars;
+    try {localStorage.setItem("completedlevels", JSON.stringify(completed))} catch {}
+    document.dispatchEvent(new CustomEvent("levelcompleted", {detail: {id, stars}}));
+}
+
+export function completionbadge(id) {
+    const badge = document.createElement("span");
+    badge.className = "levelcompletion";
+    updatebadge(badge, completed[id]);
+    return badge;
+}
+
+export function updatebadge(badge, stars) {
+    if (!badge) return;
+    badge.hidden = !Number.isSafeInteger(stars) || stars < 0;
+    if (badge.hidden) return;
+    const icon = document.createElement("img");
+    icon.src = `/assets/images/stars/star${Math.min(stars, 3)}.png`;
+    icon.alt = stars + (stars === 1 ? " star collected" : " stars collected");
+    icon.draggable = false;
+    badge.title = icon.alt;
+    badge.replaceChildren(icon);
+    if (stars > 3) {
+        const extra = document.createElement("span");
+        extra.textContent = "+" + (stars - 3);
+        extra.setAttribute("aria-hidden", "true");
+        badge.append(extra);
+    }
+}

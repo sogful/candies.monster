@@ -62,7 +62,8 @@
 }
 
 .levelplay {
-    display: block; width: 180px;
+    position: relative; display: block;
+    width: 180px;
     line-height: 0; border-radius: 50%;
     border: 0; padding: 0;
     background: none; font: inherit;
@@ -70,8 +71,36 @@
     text-shadow: inherit;
 }
 
-.levelplay img {
+.levelplay > img {
     width: 100%; display: block;
+}
+
+.levelcompletion {
+    position: absolute; z-index: 2;
+    display: flex; align-items: center;
+    gap: 2px; pointer-events: none;
+    line-height: 1; color: #fff;
+    -webkit-text-stroke: 0.18em #000; paint-order: stroke fill;
+    text-shadow: 0 0.12em #000;
+}
+
+.levelcompletion[hidden] {display: none}
+
+.levelcompletion > img {
+    display: block; width: 100%;
+    flex: 0 0 100%; height: auto;
+}
+
+.levelplay .levelcompletion {
+    left: 50%; bottom: -6%;
+    transform: translateX(-50%); width: 68%;
+    font-size: clamp(12px,4vw,20px);
+}
+
+.level .levelcompletion {
+    right: 3px; bottom: -7px;
+    justify-content: flex-end; width: clamp(34px,22%,60px);
+    font-size: clamp(10px,3vw,14px);
 }
 .levelplay[aria-disabled] {opacity: 0.5}
 .levelplay:active {transform: scale(0.96)}

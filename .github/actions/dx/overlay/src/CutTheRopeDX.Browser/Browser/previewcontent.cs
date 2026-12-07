@@ -108,7 +108,9 @@ namespace CutTheRopeDX.Browser
         public static string[] backgroundpaths(int pack, bool covers)
         {
             HashSet<string> paths = [];
-            if (PackConfig.isbackgroundpack(pack))
+            string[] extra = PackConfig.previewbackgrounds(pack);
+            if (extra.Length > 0 && !covers) add(paths, extra);
+            else if (PackConfig.isbackgroundpack(pack))
             {
                 add(paths, covers ? PackConfig.Packs[pack].BoxCovers : PackConfig.Packs[pack].BoxBackgrounds);
             }

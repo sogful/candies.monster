@@ -19,6 +19,10 @@ discard = {
 def slim(site, excluded, source):
     content = site / "content"
     catalog = json.loads((content / "assets.json").read_text(encoding="utf-8"))
+    sticky = "images/backgrounds/bgr_stickysteps.webp"
+    shutil.copy2(source / "content/preview/bgr_stickysteps.webp", content / sticky)
+    if sticky not in catalog["images"]:
+        catalog["images"].append(sticky)
     removed = set()
     for category, paths in catalog.items():
         if category == "dimensions":

@@ -19,6 +19,7 @@ import {features} from "../catalogue/metadata.js";
 import {rankings, candyinfo} from "../candylist/view.js";
 import {communitycontrols, communitybase} from "./community.js";
 import {homeemojis} from "./emojis.js";
+import {completionbadge, updatebadge} from "../catalogue/storage.js";
 import {offline} from "../catalogue/offline.js";
 
 const routefilters = ["search", "sort", "tags", "creator", "features", "author", "candy", "candylist", "contests", "page"];
@@ -84,6 +85,9 @@ export function leveldetails() {
     panel.setAttribute("aria-label", "level details");
     document.querySelector(".levelcontent").append(panel);
     const game = player();
+    document.addEventListener("levelcompleted", event => {
+        if (String(current) === event.detail.id) updatebadge(panel.querySelector(".levelcompletion"), event.detail.stars);
+    });
     const favouriteobserver = typeof ResizeObserver === "function" ? new ResizeObserver(fitfavourite) : null;
     let namewidth = 0;
     const nameobserver = typeof ResizeObserver === "function" ? new ResizeObserver(([{contentRect}]) => {
@@ -229,7 +233,7 @@ export function leveldetails() {
         const play = create("button", "levelplay clickable");
         play.type = "button";
         play.setAttribute("aria-label", "play " + entry.title);
-        play.append(image("/assets/images/misc/play.png", "", "play"));
+        play.append(image("/assets/images/misc/play.png", "", "play"), completionbadge(entry.id));
         let notice = null;
         function restrict() {
             const engine = requiredgame(entry);

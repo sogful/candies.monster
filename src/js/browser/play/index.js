@@ -3,7 +3,7 @@ import {source} from "../catalogue/source.js";
 import {loading} from "./loading.js";
 import {played} from "../catalogue/statistics.js";
 import {crash} from "./errors.js";
-import {rememberlevel} from "../catalogue/storage.js";
+import {completelevel, rememberlevel} from "../catalogue/storage.js";
 import {parse} from "../renderer/data.js";
 import {requiredgame, objectrequirements} from "../catalogue/unsupported.js";
 import {offline} from "../catalogue/offline.js";
@@ -60,6 +60,9 @@ export function player() {
     const game = createcontroller({
         frame, onerror: fail, ontoolong: fail,
         onclose: () => stop(true),
+        oncomplete(stars) {
+            if (selected && root.classList.contains("gameopen")) completelevel(selected.id, stars);
+        },
         onprogress(value) {
             if (!root.classList.contains("gameloading")) return;
             stage = value.stage;

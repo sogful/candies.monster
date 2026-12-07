@@ -82,6 +82,11 @@ export function loaded() {
     globalThis.parent.postMessage({type: "ctrdx-level-ready", nonce: nonceFromQuery()}, location.origin);
 }
 
+export function completed(stars) {
+    if (globalThis.parent === globalThis || new URLSearchParams(location.search).get("view") !== "level") return;
+    globalThis.parent.postMessage({type: "ctrdx-level-completed", nonce: nonceFromQuery(), stars}, location.origin);
+}
+
 export function editor() {
     return new URLSearchParams(globalThis.location.search).get("view") === "editor";
 }

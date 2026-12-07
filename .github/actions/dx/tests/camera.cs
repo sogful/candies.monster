@@ -12,6 +12,39 @@ namespace CutTheRopeDX.Tests
 {
     public sealed class previewcamera
     {
+        [Fact]
+        public void offscreenmovingobjectskeeptheauthoredcamera()
+        {
+            _ = HeadlessGame.Boot();
+            CustomLevelSession.Activate("preview.xml");
+            try
+            {
+                LayoutSurfaces.WithSurface(390, 844, () =>
+                {
+                    XElement map = XElement.Parse("""
+                        <map>
+                          <layer name="settings">
+                            <map width="320" height="480" gridSize="32"/>
+                            <gameDesign ropePhysicsSpeed="1"/>
+                          </layer>
+                          <layer name="Objects">
+                            <candy x="159" y="368"/>
+                            <target x="161" y="58"/>
+                            <star x="160" y="1345" path="0,-9999" moveSpeed="50"/>
+                            <spike2 x="-980" y="345" angle="75" size="3" path="9999,0" moveSpeed="50"/>
+                          </layer>
+                        </map>
+                        """);
+                    GameScene scene = HeadlessGame.LoadScenarioMap(map);
+                    var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                    Rectangle bounds = (Rectangle)typeof(GameScene).GetField("cameraBounds", flags).GetValue(scene);
+                    Assert.Equal(960f, bounds.w, 0.01);
+                    Assert.Equal(1440f, bounds.h, 0.01);
+                });
+            }
+            finally {CustomLevelSession.Clear();}
+        }
+
         [Theory]
         [InlineData(1280, 720)]
         [InlineData(1024, 768)]

@@ -23,7 +23,7 @@ function withspikeassets(xml) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-export function createcontroller({frame, onerror, onclose, ontoolong, onprogress = () => {}, onready = () => {}, onaction = () => {}, onreload = () => {}}) {
+export function createcontroller({frame, onerror, onclose, ontoolong, onprogress = () => {}, onready = () => {}, onaction = () => {}, onreload = () => {}, oncomplete = () => {}}) {
     const session = createsession({onerror, onclose: leave});
     let sequence = 0;
     let nonce = null;
@@ -130,6 +130,7 @@ export function createcontroller({frame, onerror, onclose, ontoolong, onprogress
             leave();
         }
         else if (data.type === "ctrdx-editor-action" && editor && ["version", "edit"].includes(data.action)) onaction(data.action);
+        else if (data.type === "ctrdx-level-completed" && ready && Number.isSafeInteger(data.stars) && data.stars >= 0) oncomplete(data.stars);
         else if (data.type === "ctrdx-error") {
             onerror(typeof data.message === "string" && data.message.trim()
                 ? data.message.slice(0, 8192) : "Game could not load.");

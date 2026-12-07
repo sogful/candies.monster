@@ -36,7 +36,7 @@ index ec07b8b..85b6fca 100644
  
              byte[] pixels = region.Bytes;
 diff --git a/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs b/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs
-index 88e915a..d72f209 100644
+index 88e915a..78e6677 100644
 --- a/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs
 @@ -1,10 +1,13 @@
@@ -90,7 +90,7 @@ index 88e915a..d72f209 100644
 +                "candy" => index == 0 || saved.Contains($"images/candies/obj_candy_{index + 1:D2}.webp"),
 +                "trace" => saved.Contains("images/fingertrace_skin.webp"),
 +                "background" when index == -1 => Enumerable.Range(1, PackConfig.Packs.Count - 1).Any(pack => customizationavailable(group, pack)),
-+                "background" => index == 0 || (PackConfig.isbackgroundpack(index)
++                "background" => index == 0 || (PackConfig.ispreviewbackground(index)
 +                    && previewcontent.backgroundpaths(index, false).All(saved.Contains)
 +                    && previewcontent.backgroundpaths(index, true).All(saved.Contains)),
 +                _ => true,
@@ -186,7 +186,7 @@ index 88e915a..d72f209 100644
          {
              byte[] bytes = await FetchInterop.GetBytesAsync(contentBaseUrl + path);
 diff --git a/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs b/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs
-index 5cd44d7..2829b4d 100644
+index 5cd44d7..11a67df 100644
 --- a/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs
 @@ -1,5 +1,6 @@
@@ -196,7 +196,7 @@ index 5cd44d7..2829b4d 100644
  
  using CutTheRopeDX.Framework.Core;
  using CutTheRopeDX.Framework.Platform;
-@@ -65,7 +66,32 @@ namespace CutTheRopeDX.Browser
+@@ -65,7 +66,34 @@ namespace CutTheRopeDX.Browser
          public string LevelEditorUrl => "https://yell0wsuit.github.io/ctrdx-editor/";
  
          /// <inheritdoc />
@@ -207,6 +207,8 @@ index 5cd44d7..2829b4d 100644
 +        {
 +            PlaytestInterop.loaded();
 +        }
++
++        public void levelcompleted(int stars) => PlaytestInterop.completed(stars);
 +
 +        public bool previeweditor => PlaytestInterop.editor();
 +
@@ -255,7 +257,7 @@ index f646c3a..bfbde91 100644
                  _ => null,
              };
 diff --git a/src/CutTheRopeDX.Browser/Browser/LaunchOptions.cs b/src/CutTheRopeDX.Browser/Browser/LaunchOptions.cs
-index d27ce9e..a9db056 100644
+index d27ce9e..910f91a 100644
 --- a/src/CutTheRopeDX.Browser/Browser/LaunchOptions.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/LaunchOptions.cs
 @@ -3,6 +3,7 @@ using System.Threading.Tasks;
@@ -286,7 +288,7 @@ index d27ce9e..a9db056 100644
 +                CandySkinHelper.setindexoverride(candy - 1);
 +            }
 +            int.TryParse(queryparam("background"), out int background);
-+            PackConfig.setbackgroundpackoverride(PackConfig.isbackgroundpack(background - 1) && previewavailability.allows("background", background - 1)
++            PackConfig.setbackgroundpackoverride(PackConfig.ispreviewbackground(background - 1) && previewavailability.allows("background", background - 1)
 +                ? background - 1
 +                : PackConfig.savedbackground());
 +        }
@@ -298,16 +300,19 @@ index d27ce9e..a9db056 100644
          private static partial string MenuFromQuery();
      }
 diff --git a/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs b/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs
-index c41e3f1..38a27dc 100644
+index c41e3f1..2093dbb 100644
 --- a/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs
-@@ -41,5 +41,25 @@ namespace CutTheRopeDX.Browser
+@@ -41,5 +41,28 @@ namespace CutTheRopeDX.Browser
          /// <summary>Closes the playtest window.</summary>
          [JSImport("closeWindow", "playtest")]
          public static partial void CloseWindow();
 +
 +        [JSImport("loaded", "playtest")]
 +        public static partial void loaded();
++
++        [JSImport("completed", "playtest")]
++        public static partial void completed(int stars);
 +
 +        [JSImport("editor", "playtest")]
 +        public static partial bool editor();
@@ -920,7 +925,7 @@ index a05c64d..5fb68da 100644
 +    globalThis.parent.postMessage({type: "ctrdx-edge-proximity", near}, location.origin);
 +}, {passive: true});
 diff --git a/src/CutTheRopeDX.Browser/wwwroot/playtest.js b/src/CutTheRopeDX.Browser/wwwroot/playtest.js
-index 2728635..95cf03e 100644
+index 2728635..f0438a5 100644
 --- a/src/CutTheRopeDX.Browser/wwwroot/playtest.js
 +++ b/src/CutTheRopeDX.Browser/wwwroot/playtest.js
 @@ -20,7 +20,11 @@ export function open() {
@@ -936,7 +941,7 @@ index 2728635..95cf03e 100644
      channel.onmessage = (event) => {
          // Everything on this channel is a JSON string; anything else is not ours.
          if (typeof event.data === "string") {
-@@ -64,5 +68,43 @@ export function drain() {
+@@ -64,5 +68,48 @@ export function drain() {
   * navigated to themselves ignores this, which is why the caller falls back to doing nothing.
   */
  export function closeWindow() {
@@ -952,6 +957,11 @@ index 2728635..95cf03e 100644
 +export function loaded() {
 +    if (globalThis.parent === globalThis) return;
 +    globalThis.parent.postMessage({type: "ctrdx-level-ready", nonce: nonceFromQuery()}, location.origin);
++}
++
++export function completed(stars) {
++    if (globalThis.parent === globalThis || new URLSearchParams(location.search).get("view") !== "level") return;
++    globalThis.parent.postMessage({type: "ctrdx-level-completed", nonce: nonceFromQuery(), stars}, location.origin);
 +}
 +
 +export function editor() {
@@ -1479,7 +1489,7 @@ index 33ffd1c..00caeb0 100644
              {
                  return;
 diff --git a/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs b/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs
-index 7f0fd69..11a9c72 100644
+index 7f0fd69..f5ad265 100644
 --- a/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs
 +++ b/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs
 @@ -1,3 +1,5 @@
@@ -1488,11 +1498,12 @@ index 7f0fd69..11a9c72 100644
  using CutTheRopeDX.Framework.Core;
  
  namespace CutTheRopeDX.Framework.Platform
-@@ -26,6 +28,22 @@ namespace CutTheRopeDX.Framework.Platform
+@@ -26,6 +28,23 @@ namespace CutTheRopeDX.Framework.Platform
  
          void Exit();
  
 +        void levelready() {}
++        void levelcompleted(int stars) {}
 +
 +        bool previeweditor => false;
 +
@@ -1834,7 +1845,7 @@ index 597afdd..68750f7 100644
                  0 => Resources.Img.ObjCandy01New,
                  1 => Resources.Img.ObjCandy02,
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameController.cs b/src/CutTheRopeDX.Core/GameMain/GameController.cs
-index bc8a2d7..47c25bb 100644
+index bc8a2d7..c815f2e 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameController.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameController.cs
 @@ -16,8 +16,41 @@ namespace CutTheRopeDX.GameMain
@@ -1980,13 +1991,14 @@ index bc8a2d7..47c25bb 100644
              }
              _ = gameView.AddChildwithID(image, 3);
  
-@@ -363,24 +420,25 @@ namespace CutTheRopeDX.GameMain
+@@ -363,24 +420,26 @@ namespace CutTheRopeDX.GameMain
              //RootController.SetHacked();
              //}
              SoundMgr.PlaySound(Resources.Snd.Win);
 -            ExperimentsVoice.LevelWon(result.StarsCollected);
              View view = GetView(0);
              GameScene gameScene = (GameScene)view.GetChild(0);
++            if (CustomLevelSession.IsActive) PlatformServices.Host?.levelcompleted(result.StarsCollected);
 +            int grade = previewstars.grade(result.StarsCollected, gameScene.previewtotalstars);
 +            ExperimentsVoice.LevelWon(grade);
              BoxOpenClose boxOpenClose = (BoxOpenClose)view.GetChild(4);
@@ -2021,7 +2033,7 @@ index bc8a2d7..47c25bb 100644
              EnterOverlayMode(GameControllerOverlayMode.Results);
              int box = root.Box;
              int pack = root.Pack;
-@@ -404,7 +462,7 @@ namespace CutTheRopeDX.GameMain
+@@ -404,7 +463,7 @@ namespace CutTheRopeDX.GameMain
                      boxOpenClose.shouldShowImprovedResult = true;
                  }
              }
@@ -2030,7 +2042,7 @@ index bc8a2d7..47c25bb 100644
              boxOpenClose.delegateboxClosed = () =>
              {
                  // Freeze the game scene a bit after the door closing animation finishes
-@@ -496,6 +554,7 @@ namespace CutTheRopeDX.GameMain
+@@ -496,6 +555,7 @@ namespace CutTheRopeDX.GameMain
          /// <param name="n">Game controller button identifier.</param>
          public void OnButtonPressed(GameControllerButtonId n)
          {
@@ -2038,7 +2050,7 @@ index bc8a2d7..47c25bb 100644
              // The HUD buttons sit under the easter egg, so while it holds the level a press on
              // them is just a press anywhere: it sends the egg away and does nothing else.
              if ((n == GameControllerButtonId.Pause || n == GameControllerButtonId.Restart)
-@@ -524,6 +583,33 @@ namespace CutTheRopeDX.GameMain
+@@ -524,6 +584,33 @@ namespace CutTheRopeDX.GameMain
              View view = GetView(0);
              switch (n)
              {
@@ -2072,7 +2084,7 @@ index bc8a2d7..47c25bb 100644
                  case var id when id == GameControllerButtonId.Restart:
                      GameScene restartScene = (GameScene)view.GetChild(GameView.VIEW_ELEMENT_GAME_SCENE);
                      if (overlayMode != GameControllerOverlayMode.Gameplay
-@@ -596,33 +682,11 @@ namespace CutTheRopeDX.GameMain
+@@ -596,33 +683,11 @@ namespace CutTheRopeDX.GameMain
                      ExperimentsVoice.Toggle();
                      return;
                  case var id when id == GameControllerButtonId.ToggleMusic:
@@ -2110,7 +2122,7 @@ index bc8a2d7..47c25bb 100644
                  default:
                      return;
              }
-@@ -637,6 +701,50 @@ namespace CutTheRopeDX.GameMain
+@@ -637,6 +702,50 @@ namespace CutTheRopeDX.GameMain
              RootController.LogEvent(n != GameControllerButtonId.ExitFromLose ? "IG_REPLAY_PRESSED" : "LC_REPLAY_PRESSED");
          }
  
@@ -2161,7 +2173,7 @@ index bc8a2d7..47c25bb 100644
          /// <summary>Resolves an input source against the authoritative controller and level-flow state.</summary>
          /// <param name="input">Input source to resolve.</param>
          /// <returns>The semantic command allowed in the current state.</returns>
-@@ -784,7 +892,7 @@ namespace CutTheRopeDX.GameMain
+@@ -784,7 +893,7 @@ namespace CutTheRopeDX.GameMain
              }
              else if (CustomLevelSession.IsActive)
              {
@@ -2170,7 +2182,7 @@ index bc8a2d7..47c25bb 100644
              }
              else
              {
-@@ -922,10 +1030,16 @@ namespace CutTheRopeDX.GameMain
+@@ -922,10 +1031,16 @@ namespace CutTheRopeDX.GameMain
          /// <inheritdoc />
          public override bool BackButtonPressed()
          {
@@ -2187,7 +2199,7 @@ index bc8a2d7..47c25bb 100644
              ExecuteInputCommand(ResolveInput(GameControllerInputKind.Back));
              return true;
          }
-@@ -933,10 +1047,16 @@ namespace CutTheRopeDX.GameMain
+@@ -933,10 +1048,16 @@ namespace CutTheRopeDX.GameMain
          /// <inheritdoc />
          public override bool MenuButtonPressed()
          {
@@ -2204,7 +2216,7 @@ index bc8a2d7..47c25bb 100644
              ExecuteInputCommand(ResolveInput(GameControllerInputKind.Menu));
              return true;
          }
-@@ -1057,6 +1177,7 @@ namespace CutTheRopeDX.GameMain
+@@ -1057,6 +1178,7 @@ namespace CutTheRopeDX.GameMain
          protected override void Relayout(ViewportLayoutSnapshot snapshot)
          {
              base.Relayout(snapshot);
@@ -2212,7 +2224,7 @@ index bc8a2d7..47c25bb 100644
  
              View view = GetView(0);
              if (view == null)
-@@ -1264,6 +1385,8 @@ namespace CutTheRopeDX.GameMain
+@@ -1264,6 +1386,8 @@ namespace CutTheRopeDX.GameMain
  
          /// <summary>Pause-menu label that displays the active map or best score.</summary>
          private Text mapNameLabel;
@@ -2348,7 +2360,7 @@ index e1157ea..7895482 100644
                  Timeline currentTimeline = hudStar[i].GetCurrentTimeline();
                  currentTimeline?.StopTimeline();
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs b/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs
-index a5bcdcd..e313b6d 100644
+index a5bcdcd..01c90c4 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs
 @@ -30,10 +30,13 @@ namespace CutTheRopeDX.GameMain
@@ -2365,7 +2377,7 @@ index a5bcdcd..e313b6d 100644
              // Claim candies that start inside a claw before a taut authored rope gets its first
              // constraint pass. The normal hand update still owns all later catches and releases.
              UpdateHands(0f);
-@@ -164,12 +167,47 @@ namespace CutTheRopeDX.GameMain
+@@ -164,12 +167,48 @@ namespace CutTheRopeDX.GameMain
              return string.IsNullOrWhiteSpace(levelName) ? null : Application.GetString(levelName);
          }
  
@@ -2381,7 +2393,8 @@ index a5bcdcd..e313b6d 100644
 +                if (layer.Attribute("name")?.Value == "settings") continue;
 +                foreach (XElement item in layer.Elements())
 +                {
-+                    if (item.Name.LocalName.StartsWith("tutorial", System.StringComparison.OrdinalIgnoreCase)) continue;
++                    if (item.Name.LocalName.StartsWith("tutorial", System.StringComparison.OrdinalIgnoreCase)
++                        || !string.IsNullOrWhiteSpace(item.Attribute("path")?.Value)) continue;
 +                    if (!float.TryParse(item.Attribute("x")?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
 +                        || !float.TryParse(item.Attribute("y")?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float y)) continue;
 +                    x = (x * scale) + mapOriginX;
@@ -2413,7 +2426,7 @@ index a5bcdcd..e313b6d 100644
              if (CameraCanTravel(snapshot))
              {
                  ignoreTouches = true;
-@@ -186,14 +224,14 @@ namespace CutTheRopeDX.GameMain
+@@ -186,14 +225,14 @@ namespace CutTheRopeDX.GameMain
                  Rectangle range = CameraTrackingRange();
                  float cameraStartX;
                  float cameraStartY;
@@ -2431,7 +2444,7 @@ index a5bcdcd..e313b6d 100644
                  {
                      cameraStartX = range.x;
                      cameraStartY = range.y;
-@@ -204,8 +242,8 @@ namespace CutTheRopeDX.GameMain
+@@ -204,8 +243,8 @@ namespace CutTheRopeDX.GameMain
                      cameraStartY = range.y + range.h;
                  }
                  Vector boundedCamera = BoundedCameraPosition(
@@ -2605,10 +2618,10 @@ index 3f5f05f..de0bfa3 100644
          }
  
 diff --git a/src/CutTheRopeDX.Core/GameMain/PackConfig.cs b/src/CutTheRopeDX.Core/GameMain/PackConfig.cs
-index 0fa574a..b2cdb42 100644
+index 0fa574a..7312b29 100644
 --- a/src/CutTheRopeDX.Core/GameMain/PackConfig.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/PackConfig.cs
-@@ -234,6 +234,26 @@ namespace CutTheRopeDX.GameMain
+@@ -234,6 +234,37 @@ namespace CutTheRopeDX.GameMain
              return pack >= 0 && pack < packs.Count ? packs[pack].SaveSlot : 0;
          }
  
@@ -2620,6 +2633,17 @@ index 0fa574a..b2cdb42 100644
 +
 +        internal static bool isbackgroundpack(int pack) => pack >= 0 && pack < packs.Count
 +            && Array.Exists(packs[pack].BoxBackgrounds, name => !string.IsNullOrWhiteSpace(name));
++
++        internal static string[] previewbackgrounds(int pack) => pack switch
++        {
++            17 => [Resources.BackgroundImg.Xmas],
++            18 => [Resources.BackgroundImg.XmasPaddington],
++            19 => [Resources.BackgroundImg.StickySteps],
++            20 => [Resources.BackgroundImg.SkinBackground],
++            _ => [],
++        };
++
++        internal static bool ispreviewbackground(int pack) => isbackgroundpack(pack) || previewbackgrounds(pack).Length > 0;
 +
 +        internal static int? savedbackground()
 +        {
@@ -2635,26 +2659,50 @@ index 0fa574a..b2cdb42 100644
          /// <summary>
          /// Gets the background resource names for a pack.
          /// </summary>
-@@ -241,7 +261,8 @@ namespace CutTheRopeDX.GameMain
+@@ -241,7 +272,9 @@ namespace CutTheRopeDX.GameMain
          /// <returns>The pack background resource names, or the empty resource sentinel when <paramref name="pack"/> is out of range.</returns>
          public static string[] GetBoxBackgrounds(int pack)
          {
 -            return pack >= 0 && pack < packs.Count ? packs[pack].BoxBackgrounds : EmptyResourceNames;
 +            int effectivepack = backgroundoverride ?? pack;
++            if (backgroundoverride is int index && previewbackgrounds(index) is { Length: > 0 } images) return images;
 +            return effectivepack >= 0 && effectivepack < packs.Count ? packs[effectivepack].BoxBackgrounds : EmptyResourceNames;
          }
  
          /// <summary>
-@@ -251,7 +272,8 @@ namespace CutTheRopeDX.GameMain
+@@ -251,7 +284,9 @@ namespace CutTheRopeDX.GameMain
          /// <returns>The secondary background Y position, or 0 when unused or when <paramref name="pack"/> is out of range.</returns>
          public static int GetBoxBackgroundP2Y(int pack)
          {
 -            return pack >= 0 && pack < packs.Count ? packs[pack].BoxBackgroundP2Y : 0;
 +            int effectivepack = backgroundoverride ?? pack;
++            if (backgroundoverride is int index && previewbackgrounds(index).Length > 0) return 0;
 +            return effectivepack >= 0 && effectivepack < packs.Count ? packs[effectivepack].BoxBackgroundP2Y : 0;
          }
  
          /// <summary>
+diff --git a/src/CutTheRopeDX.Core/GameMain/Resources.cs b/src/CutTheRopeDX.Core/GameMain/Resources.cs
+index 942c409..a9ba9fa 100644
+--- a/src/CutTheRopeDX.Core/GameMain/Resources.cs
++++ b/src/CutTheRopeDX.Core/GameMain/Resources.cs
+@@ -241,6 +241,7 @@ namespace CutTheRopeDX.GameMain
+                 BackgroundImg.Bgr11P1, BackgroundImg.Bgr11P2, BackgroundImg.Bgr12P1, BackgroundImg.Bgr13P1,
+                 BackgroundImg.Bgr14P1, BackgroundImg.Bgr15P1, BackgroundImg.Bgr16P1, BackgroundImg.Bgr17P1,
+                 BackgroundImg.ZeptolabNoLink, BackgroundImg.SkinBackground,
++                BackgroundImg.Xmas, BackgroundImg.XmasPaddington, BackgroundImg.StickySteps,
+                 BackgroundImg.MenuExpMainBgr, BackgroundImg.MenuExpDefaultBgr,
+                 BackgroundImg.MenuExpCampaignBgr, BackgroundImg.MenuExpLoadingBgr
+             ];
+@@ -281,6 +282,9 @@ namespace CutTheRopeDX.GameMain
+             public const string Bgr17P1 = "bgr_17_p1";
+             public const string ZeptolabNoLink = "zeptolab_no_link";
+             public const string SkinBackground = "skin_bg";
++            public const string Xmas = "bgr_xmas";
++            public const string XmasPaddington = "bgr_xmas_paddington";
++            public const string StickySteps = "bgr_stickysteps";
+
+             // Cut the Rope: Experiments backdrops, painted for a 1920 by 1080 screen.
+             public const string MenuExpMainBgr = "menu_main_bgr_horiz";
 diff --git a/src/CutTheRopeDX.Core/GameMain/SpecialEvents.cs b/src/CutTheRopeDX.Core/GameMain/SpecialEvents.cs
 index b36d49e..99d8739 100644
 --- a/src/CutTheRopeDX.Core/GameMain/SpecialEvents.cs
