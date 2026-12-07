@@ -2,7 +2,7 @@ import {clicksound} from "../../assets/static/js/clicksound.js";
 import {repairxml} from "/assets/static/js/levels/repair.js";
 import {createcontroller} from "./game.js";
 import {createerrors} from "./errors.js";
-import {encodeurl, decodebase64utf8, analyzexml, calculategzipped, normalizetoxml} from "./data.js";
+import {encodeurl, decodebase64utf8, analyzexml, calculategzipped, normalizetoxml, renderlevelstats} from "./data.js";
 import {createsharing} from "./sharing.js";
 
 (function() {
@@ -122,9 +122,10 @@ import {createsharing} from "./sharing.js";
     const errorsel = document.querySelector(".errors");
     const fatalel = document.querySelector(".fatal");
     const changeverbtn = document.querySelector(".changever");
-    const backbtn = document.querySelector(".back");
     const frame = document.querySelector(".gameframe");
     const oopsaudio = document.querySelector(".oopsaudio");
+    const link = document.querySelector(".link");
+    const linkpopup = document.querySelector(".linkpopup");
 
     const nopicker = false;
     
@@ -160,13 +161,6 @@ import {createsharing} from "./sharing.js";
     pointercapable.addEventListener("change", syncuiedgelistener);
     syncuiedgelistener();
 
-    window.addEventListener("message", (event) => {
-        if (event.origin !== window.location.origin) return;
-        if (event.data?.type === "ctrdx-edge-proximity" && pointercapable.matches) {
-            document.body.classList.toggle("uinear", !!event.data.near);
-        }
-    });
-
     /*//////////////////////////////////////////////////////////////////////*/
 
     document.querySelectorAll(".clickable").forEach((element) => {
@@ -176,11 +170,12 @@ import {createsharing} from "./sharing.js";
     /*//////////////////////////////////////////////////////////////////////*/
 
     function updatestatsfromxml(xml) {
-        lateststats = analyzexml(xml);
+        const stats = analyzexml(xml);
+        lateststats = stats;
         updatedetails();
         void calculategzipped(xml).then((size) => {
-            if (size == null || !lateststats) return;
-            lateststats.gzippedbytes = size;
+            if (size == null || lateststats !== stats) return;
+            stats.gzippedbytes = size;
             updatedetails();
         });
     }
@@ -279,17 +274,7 @@ import {createsharing} from "./sharing.js";
             return;
         }
         details?.classList.remove("hidden");
-        detailstext.textContent = "";
-        const mainline = document.createElement("span");
-        mainline.textContent = `${lateststats.objectcount} obj // ${lateststats.charcount} chars`;
-        detailstext.appendChild(mainline);
-        if (lateststats.gzippedbytes != null && Number.isFinite(lateststats.gzippedbytes)) {
-            detailstext.appendChild(document.createElement("br"));
-            const gzipline = document.createElement("span");
-            gzipline.className = "detailsgzip";
-            gzipline.textContent = `${lateststats.gzippedbytes.toLocaleString()} gzipped`;
-            detailstext.appendChild(gzipline);
-        }
+        renderlevelstats(detailstext, lateststats);
     }
 
     function setleveldata(base64, showchoice = false) {
@@ -325,7 +310,7 @@ import {createsharing} from "./sharing.js";
             linkbar?.classList.add("active");
         } else {
             linkbar?.classList.remove("active");
-            document.querySelector(".linkpopup")?.classList.remove("active");
+            showshare(false);
         }
     }
     
@@ -493,9 +478,13 @@ import {createsharing} from "./sharing.js";
         frame,
         onerror: (message) => showerror(message),
         onclose: () => closegame(),
-        onaction: action => {
-            if (action === "version") closegame();
-            else if (action === "edit") resetbutton.click();
+        onpause(paused) {
+            const focused = link === document.activeElement || linkpopup?.contains(document.activeElement);
+            document.body.classList.toggle("dxpaused", paused);
+            if (!paused) {
+                showshare(false);
+                if (focused) frame.contentDocument?.querySelector("canvas")?.focus({preventScroll: true});
+            }
         },
         ontoolong: () => gametoolong?.classList.add("active"),
     });
@@ -506,6 +495,7 @@ import {createsharing} from "./sharing.js";
             return;
         }
         gameopening = true;
+        showshare(false);
         try {localStorage.setItem(gameversionkey, game)} catch {}
         changeverbtn.classList.add("active");
         document.body.classList.add("playing");
@@ -547,12 +537,6 @@ import {createsharing} from "./sharing.js";
 
     changeverbtn.addEventListener("click", () => {closegame()});
 
-    backbtn?.addEventListener("click", () => {
-        if (document.body.classList.contains("shareonly") && window.parent !== window) {
-            window.parent.postMessage("exitpreview", "*");
-        } else {closegame()}
-    });
-
     document.querySelectorAll(".choice").forEach((choice) => {
         choice.addEventListener("click", () => {
             const game = choice.getAttribute("data-game");
@@ -575,24 +559,32 @@ import {createsharing} from "./sharing.js";
         updatelink();
     });
 
-    const link = document.querySelector(".link");
-    const linkpopup = document.querySelector(".linkpopup");
+    function showshare(open) {
+        linkpopup?.classList.toggle("active", open);
+        link?.setAttribute("aria-expanded", String(open));
+        if (open) {
+            generatelinks();
+            linkpopup?.querySelector(".fullurl").focus({preventScroll: true});
+        }
+    }
+
     link?.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (linkpopup?.classList.contains("active")) {
-            linkpopup.classList.remove("active");
-        } else {
-            generatelinks();
-            linkpopup?.classList.add("active");
-        }
+        showshare(!linkpopup?.classList.contains("active"));
     });
 
     document.addEventListener("click", (e) => {
-        if (linkpopup?.classList.contains("active") && 
-            !linkpopup.contains(e.target) && 
-            !link?.contains(e.target)) {
-            linkpopup.classList.remove("active");
+        if (linkpopup?.classList.contains("active") && !linkpopup.contains(e.target) && !link?.contains(e.target)) {
+            showshare(false);
         }
+    });
+
+    linkpopup?.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        showshare(false);
+        link?.focus({preventScroll: true});
     });
 
     document.querySelectorAll(".copybtn").forEach((btn) => {

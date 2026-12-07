@@ -5,7 +5,8 @@ if (button) button.addEventListener("click", event => {
     event.preventDefault();
     void backsound.then(({clicksound}) => clicksound(event, true));
     if (button.hasAttribute("data-previewback") && window.parent !== window) {
-        setTimeout(() => window.parent.postMessage("exitpreview", location.origin), 150);
+        const origin = document.body.classList.contains("shareonly") ? "*" : location.origin;
+        setTimeout(() => window.parent.postMessage("exitpreview", origin), 150);
         return;
     }
     setTimeout(() => location.assign(button.href), 150);

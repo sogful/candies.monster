@@ -255,7 +255,7 @@ export function leveldetails() {
         play.addEventListener("click", event => {
             event.preventDefault();
             if (entry.engine || !entry.file) return;
-            void game.open(entry, play, status);
+            void game.open(entry, play, status, actions);
         });
         const statistics = create("div", "levelstatistics");
         const favourites = stat("favourites", entry.rating ?? 0);

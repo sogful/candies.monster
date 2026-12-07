@@ -1,4 +1,5 @@
 import {createcontroller} from "/preview/src/game.js";
+import {analyzexml, calculategzipped, renderlevelstats} from "/preview/src/data.js";
 import {source} from "../catalogue/source.js";
 import {loading} from "./loading.js";
 import {played} from "../catalogue/statistics.js";
@@ -19,17 +20,65 @@ export function player() {
     frame.inert = true;
     frame.setAttribute("aria-hidden", "true");
     document.body.append(frame);
+    const pause = document.createElement("div");
+    pause.className = "levelpause";
+    pause.hidden = true;
+    const pauseactions = document.createElement("div");
+    pauseactions.className = "sharecorner";
+    const pausestats = document.createElement("div");
+    pausestats.className = "gamelevelstats";
+    pause.append(pauseactions, pausestats);
+    frame.after(pause);
     let sequence = 0;
     let control = null;
     let status = null;
     let timeout;
     let selected = null;
     let stage = "";
+    let shareactions = null;
+    let pauselevel = null;
+
+    function showpause(paused) {
+        if (!paused) {
+            if (pause.hidden) return;
+            const focused = pause.contains(document.activeElement);
+            const sharing = pauseactions.querySelector(".levelsharebutton");
+            sharing?.setAttribute("aria-expanded", "false");
+            const popup = pauseactions.querySelector(".levelshare");
+            if (popup) popup.hidden = true;
+            if (shareactions?.isConnected) shareactions.append(...pauseactions.children);
+            else pauseactions.replaceChildren();
+            pause.hidden = true;
+            if (focused) frame.contentDocument?.querySelector("canvas")?.focus({preventScroll: true});
+            return;
+        }
+        if (!pause.hidden || !pauselevel || !shareactions?.isConnected || !root.classList.contains("gameopen")) return;
+        const sharing = shareactions.querySelector(".levelsharebutton");
+        const popup = shareactions.querySelector(".levelshare");
+        if (!sharing || !popup) return;
+        popup.hidden = true;
+        sharing.setAttribute("aria-expanded", "false");
+        pauseactions.append(sharing, popup);
+        pause.hidden = false;
+
+        const current = pauselevel;
+        if (!current.stats) {
+            current.stats = analyzexml(current.xml);
+            void calculategzipped(current.xml).then(size => {
+                if (size == null || pauselevel !== current) return;
+                current.stats.gzippedbytes = size;
+                renderlevelstats(pausestats, current.stats);
+            });
+        }
+        renderlevelstats(pausestats, current.stats);
+    }
 
     function stop(focus = false) {
         sequence++;
         clearTimeout(timeout);
         game.close();
+        showpause(false);
+        shareactions = pauselevel = null;
         root.classList.remove("gameloading", "gameopen");
         document.dispatchEvent(new Event("gameviewchange"));
         frame.inert = true;
@@ -60,6 +109,7 @@ export function player() {
     const game = createcontroller({
         frame, onerror: fail, ontoolong: fail,
         onclose: () => stop(true),
+        onpause: showpause,
         oncomplete(stars) {
             if (selected && root.classList.contains("gameopen")) completelevel(selected.id, stars);
         },
@@ -100,7 +150,7 @@ export function player() {
         }
     });
 
-    async function open(entry, button, message) {
+    async function open(entry, button, message, actions) {
         if (root.classList.contains("gameloading")) {progress.press(); return}
         if (offline() && !root.dataset.offlinedx) {
             message.textContent = "connect to download the game";
@@ -111,6 +161,7 @@ export function player() {
         selected = entry;
         control = button;
         status = message;
+        shareactions = actions;
         status.textContent = "";
         root.classList.add("gameloading");
         document.dispatchEvent(new Event("gameviewchange"));
@@ -120,6 +171,7 @@ export function player() {
             const xml = await source(entry.file);
             if (current !== sequence) return;
             if (requiredgame({...entry, requirements: objectrequirements(parse(xml))})) {stop(); return}
+            pauselevel = {xml, stats: null};
             await game.open("dx", {xml, view: "level"});
         } catch {
             if (current === sequence) fail();

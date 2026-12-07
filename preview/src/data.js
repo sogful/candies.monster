@@ -73,6 +73,19 @@ export function analyzexml(xml) {
     }
 }
 
+export function renderlevelstats(element, stats) {
+    const label = element.ownerDocument.createElement("span");
+    label.textContent = `${stats.objectcount} obj // ${stats.charcount} chars`;
+    element.replaceChildren(label);
+    if (Number.isFinite(stats.gzippedbytes)) {
+        const linebreak = element.ownerDocument.createElement("br");
+        const gzipline = element.ownerDocument.createElement("span");
+        gzipline.className = "detailsgzip";
+        gzipline.textContent = `${stats.gzippedbytes.toLocaleString()} gzipped`;
+        element.append(linebreak, gzipline);
+    }
+}
+
 /*//////////////////////////////////////////////////////////////////////*/
 
 export async function calculategzipped(xml) {

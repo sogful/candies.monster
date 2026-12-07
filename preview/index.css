@@ -23,9 +23,9 @@ body {
     cursor: url("/assets/images/cursors/idle.cur"), default !important;
 }
 body.playing {overflow: hidden}
-.previewpage.playing > :is(.sitesettings,.sitemap),
-.previewpage.playing:not(.nativeplaying) > .pageback {display: none}
+.previewpage.playing > :is(.sitesettings,.sitemap,.pageback) {display: none}
 .previewpage.nativeplaying .changever, .previewpage.nativeplaying .resetdata {display: none}
+.previewpage.nativeplaying:not(.dxpaused) > :is(.details,.linkbar,.linkpopup) {display: none}
 .previewroot:has(.playing) {overflow: clip}
 .previewpage.playing {
     position: fixed; inset: 0;
@@ -129,22 +129,7 @@ a, .button {
 /*//////////////////////////////////////////////////////////////////////*/
 
 .details {
-    color: white; text-align: right;
-    -webkit-text-stroke: 0.125em black;
-    text-shadow: 0 0.1em 0 black;
-    paint-order: stroke fill; z-index: 9999999;
-    font-size: 0.75em; line-height: 1.15;
-
-    position: fixed; display: flex;
-    bottom: 0em; right: 0;
-    gap: 0.5em; align-items: center !important;
-    background: rgba(0,0,0,0.25);
-    border-radius: 0.6em 0 0 0;
-    padding: 0.4em 0.6em 0.4em 0.8em;
-}
-.detailsgzip {
-    font-size: 0.8em;
-    opacity: 0.85;
+    z-index: 9999999; display: flex;
 }
 .details img {
     height: 2.2em;
@@ -199,26 +184,12 @@ body.shareonly .details .resetdata {display: none !important}
     opacity: 0.1;
     transition: opacity 0.35s ease;
 }
-body.uinear .changever, body.uinear .linkbar, body.uinear .details {opacity: 1}
+body.uinear :is(.changever,.linkbar,.details), body.dxpaused :is(.linkbar,.details) {opacity: 1}
 
 .linkbar {
-    position: fixed;
-    bottom: 0; left: 0;
-    z-index: 99999999;
-    display: none; align-items: center;
-    gap: 0.4em;
-    background: rgba(0,0,0,0.25);
-    border-radius: 0 0.6em 0 0;
-    padding: 0.4em 0.7em 0.4em 0.5em;
+    z-index: 99999999; display: none;
 }
 .linkbar.active {display: flex}
-.back, .link {
-    height: 2em;
-    border: none;
-    cursor: pointer;
-}
-.back {display: none}
-body.shareonly .back {display: inline}
 
 .linkpopup {
     position: fixed; display: none;

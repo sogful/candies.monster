@@ -73,6 +73,7 @@ export function share(entry, button) {
     });
     popup.addEventListener("keydown", event => {
         if (event.key !== "Escape") return;
+        event.preventDefault();
         event.stopPropagation();
         popup.hidden = true;
         button.setAttribute("aria-expanded", "false");

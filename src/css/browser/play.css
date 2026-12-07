@@ -16,6 +16,16 @@
 }
 
 .gameopen .site, .gameopen .sidebartoggle {visibility: hidden}
+.gameopen .levelback {display: none}
+
+.levelpause {
+    position: fixed; inset: 0;
+    z-index: 101; pointer-events: none;
+    --navigationwidth: 0px;
+}
+.levelpause[hidden] {display: none}
+.levelpause .sharecorner {pointer-events: auto}
+
 .gameloading body::after {
     content: ""; position: fixed;
     inset: 0; z-index: 80;

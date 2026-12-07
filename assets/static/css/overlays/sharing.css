@@ -42,3 +42,39 @@
     margin: 0; font-size: 16px;
 }
 .sharestatus:empty {display: none}
+
+/*//////////////////////////////////////////////////////////////////////*/
+
+.sharecorner {
+    position: fixed; bottom: 0;
+    left: 0; align-items: center;
+    gap: 0.4em; padding: 0.4em 0.7em 0.4em 0.5em;
+    background: rgba(0,0,0,0.25); border-radius: 0 0.6em 0 0;
+}
+
+.sharecorner > button {
+    display: block; width: 2em;
+    height: 2em; padding: 0;
+    border: 0; background: none;
+    font: inherit; cursor: pointer;
+}
+
+.sharecorner > button img {
+    display: block; width: 100%;
+    height: 100%; object-fit: contain;
+}
+
+.gamelevelstats {
+    position: fixed; bottom: 0;
+    right: 0; gap: 0.5em;
+    align-items: center; padding: 0.4em 0.6em 0.4em 0.8em;
+    background: rgba(0,0,0,0.25); border-radius: 0.6em 0 0 0;
+    color: #fff; text-align: right;
+    font-size: 0.75em; line-height: 1.15;
+    -webkit-text-stroke: 0.125em #000; paint-order: stroke fill;
+    text-shadow: 0 0.1em 0 #000;
+}
+
+.detailsgzip {
+    font-size: 0.8em; opacity: 0.85;
+}

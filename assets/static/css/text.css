@@ -16,7 +16,8 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-.homepage .levelbrowser, .homepage .tooltip, .homepage .discordmembership, .homepage .unsupportednotice {
+.homepage .levelbrowser, .homepage .levelpause, .homepage .tooltip,
+.homepage .discordmembership, .homepage .unsupportednotice {
     font-family: var(--sitefont,"Good Dog"),"Playpen","Maiyuan","Dongdong",sans-serif;
 }
 
