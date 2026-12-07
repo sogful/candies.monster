@@ -59,3 +59,7 @@ def slim(site, excluded, source):
     print(f"Preview content: {len(catalog['images'])} images, {len(catalog['sounds'])} sounds, {len(metadata)} metadata entries; removed {len(removed)} assets.", flush=True)
 
     variants(site, source)
+    assetlist = content / "assets.json"
+    catalog = json.loads(assetlist.read_text(encoding="utf-8"))
+    catalog["dimensions"][sticky] = [2560, 1440]
+    assetlist.write_text(json.dumps(catalog, separators=(",", ":")) + "\n", encoding="utf-8")
