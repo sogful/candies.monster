@@ -186,7 +186,7 @@ index 88e915a..78e6677 100644
          {
              byte[] bytes = await FetchInterop.GetBytesAsync(contentBaseUrl + path);
 diff --git a/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs b/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs
-index 5cd44d7..11a67df 100644
+index 5cd44d7..f65ff1e 100644
 --- a/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/BrowserHostApp.cs
 @@ -1,5 +1,6 @@
@@ -196,7 +196,7 @@ index 5cd44d7..11a67df 100644
  
  using CutTheRopeDX.Framework.Core;
  using CutTheRopeDX.Framework.Platform;
-@@ -65,7 +66,34 @@ namespace CutTheRopeDX.Browser
+@@ -65,7 +66,31 @@ namespace CutTheRopeDX.Browser
          public string LevelEditorUrl => "https://yell0wsuit.github.io/ctrdx-editor/";
  
          /// <inheritdoc />
@@ -225,10 +225,7 @@ index 5cd44d7..11a67df 100644
 +            PlaytestInterop.ratio(ratio);
 +        }
 +
-+        public void previewaction(string action)
-+        {
-+            PlaytestInterop.action(action);
-+        }
++        public void previewpause(bool visible) => PlaytestInterop.pause(visible);
  
          /// <inheritdoc />
          /// <remarks>
@@ -300,7 +297,7 @@ index d27ce9e..910f91a 100644
          private static partial string MenuFromQuery();
      }
 diff --git a/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs b/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs
-index c41e3f1..2093dbb 100644
+index c41e3f1..cae1534 100644
 --- a/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/PlaytestInterop.cs
 @@ -41,5 +41,28 @@ namespace CutTheRopeDX.Browser
@@ -328,8 +325,8 @@ index c41e3f1..2093dbb 100644
 +        [JSImport("ratio", "playtest")]
 +        public static partial void ratio(string ratio);
 +
-+        [JSImport("action", "playtest")]
-+        public static partial void action(string action);
++        [JSImport("pause", "playtest")]
++        public static partial void pause(bool visible);
      }
  }
 diff --git a/src/CutTheRopeDX.Browser/Program.cs b/src/CutTheRopeDX.Browser/Program.cs
@@ -831,7 +828,7 @@ index 6e4c7e8..481bad3 100644
 +    return new URLSearchParams(globalThis.location.search).get(name);
 +}
 diff --git a/src/CutTheRopeDX.Browser/wwwroot/main.js b/src/CutTheRopeDX.Browser/wwwroot/main.js
-index a05c64d..5fb68da 100644
+index a05c64d..ad90fb2 100644
 --- a/src/CutTheRopeDX.Browser/wwwroot/main.js
 +++ b/src/CutTheRopeDX.Browser/wwwroot/main.js
 @@ -1,5 +1,7 @@
@@ -900,7 +897,7 @@ index a05c64d..5fb68da 100644
  };
  globalThis.addEventListener("focus", syncActive);
  globalThis.addEventListener("blur", syncActive);
-@@ -179,8 +186,23 @@ syncActive();
+@@ -179,6 +186,12 @@ syncActive();
  // player presses Play the loop runs but the game does not, so nothing simulates and no sound
  // plays behind the splash.
  globalThis.ctrdxStart = () => hostEvents.start();
@@ -913,19 +910,8 @@ index a05c64d..5fb68da 100644
  globalThis.ctrdxReady?.();
  
  // Last, so the error boundary still covers ctrdxReady itself. Boot is not over until the
- // thing that announces boot is over has run.
- globalThis.ctrdxBootComplete?.();
-+
-+/*//////////////////////////////////////////////////////////////////////*/
-+
-+globalThis.addEventListener("pointermove", (event) => {
-+    if (globalThis.parent === globalThis) return;
-+    const near = event.clientX <= 140 || event.clientX >= innerWidth - 140
-+        || event.clientY <= 140 || event.clientY >= innerHeight - 140;
-+    globalThis.parent.postMessage({type: "ctrdx-edge-proximity", near}, location.origin);
-+}, {passive: true});
 diff --git a/src/CutTheRopeDX.Browser/wwwroot/playtest.js b/src/CutTheRopeDX.Browser/wwwroot/playtest.js
-index 2728635..f0438a5 100644
+index 2728635..622130a 100644
 --- a/src/CutTheRopeDX.Browser/wwwroot/playtest.js
 +++ b/src/CutTheRopeDX.Browser/wwwroot/playtest.js
 @@ -20,7 +20,11 @@ export function open() {
@@ -968,9 +954,9 @@ index 2728635..f0438a5 100644
 +    return new URLSearchParams(globalThis.location.search).get("view") === "editor";
 +}
 +
-+export function action(action) {
-+    if (!editor() || !["version", "edit"].includes(action) || globalThis.parent === globalThis) return;
-+    globalThis.parent.postMessage({type: "ctrdx-editor-action", action, nonce: nonceFromQuery()}, location.origin);
++export function pause(visible) {
++    if (globalThis.parent === globalThis) return;
++    globalThis.parent.postMessage({type: "ctrdx-pause", visible, nonce: nonceFromQuery()}, location.origin);
 +}
 +
 +export function aspect() {
@@ -1489,7 +1475,7 @@ index 33ffd1c..00caeb0 100644
              {
                  return;
 diff --git a/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs b/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs
-index 7f0fd69..f5ad265 100644
+index 7f0fd69..4f66dce 100644
 --- a/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs
 +++ b/src/CutTheRopeDX.Core/Framework/Platform/IHostApp.cs
 @@ -1,3 +1,5 @@
@@ -1511,7 +1497,7 @@ index 7f0fd69..f5ad265 100644
 +
 +        Task loadcustomization(string group, int index) => Task.CompletedTask;
 +
-+        void previewaction(string action) {}
++        void previewpause(bool visible) {}
 +
 +        string previewaspect => "";
 +        string previewquality => "Medium";
@@ -1845,10 +1831,10 @@ index 597afdd..68750f7 100644
                  0 => Resources.Img.ObjCandy01New,
                  1 => Resources.Img.ObjCandy02,
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameController.cs b/src/CutTheRopeDX.Core/GameMain/GameController.cs
-index bc8a2d7..c815f2e 100644
+index bc8a2d7..8cc5123 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameController.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameController.cs
-@@ -16,8 +16,41 @@ namespace CutTheRopeDX.GameMain
+@@ -16,8 +16,42 @@ namespace CutTheRopeDX.GameMain
      /// <summary>
      /// Coordinates the active game scene, pause menu, level result flow, input routing, and game-view transitions.
      /// </summary>
@@ -1857,6 +1843,7 @@ index bc8a2d7..c815f2e 100644
      {
 +        private readonly List<(Button button, string ratio)> ratiobuttons = [];
 +        private int previewbest;
++        private bool pausevisible;
 +
 +        private BaseElement createrow(int width, string[] labels, int first, string selected, bool ratios = false)
 +        {
@@ -1891,7 +1878,7 @@ index bc8a2d7..c815f2e 100644
          /// <inheritdoc />
          public override void Update(float t)
          {
-@@ -26,6 +59,13 @@ namespace CutTheRopeDX.GameMain
+@@ -26,6 +60,13 @@ namespace CutTheRopeDX.GameMain
              {
                  OnButtonPressed(GameControllerButtonId.Restart);
              }
@@ -1905,7 +1892,7 @@ index bc8a2d7..c815f2e 100644
              base.Update(t);
  
              GameScene gameScene = (GameScene)GetView(0)?.GetChild(GameView.VIEW_ELEMENT_GAME_SCENE);
-@@ -33,6 +73,10 @@ namespace CutTheRopeDX.GameMain
+@@ -33,11 +74,23 @@ namespace CutTheRopeDX.GameMain
              {
                  gameScene.UpdatePointerGestureVisuals(t);
              }
@@ -1916,7 +1903,20 @@ index bc8a2d7..c815f2e 100644
  
              if (levelWatcher != null && levelWatcher.TryConsumeChange(DateTime.UtcNow))
              {
-@@ -102,6 +146,7 @@ namespace CutTheRopeDX.GameMain
+                 ApplyCustomLevelChange();
+             }
++
++            bool visible = CustomLevelSession.IsActive && activeViewID == 0
++                && overlayMode == GameControllerOverlayMode.Paused && customizationload == null;
++            if (pausevisible != visible)
++            {
++                pausevisible = visible;
++                PlatformServices.Host?.previewpause(visible);
++            }
+         }
+
+         /// <summary>
+@@ -102,6 +155,7 @@ namespace CutTheRopeDX.GameMain
              MusicTracks.PlayGameMusic(Application.SharedRootController().Pack);
              LevelFirstStart();
              ShowView(0);
@@ -1924,19 +1924,7 @@ index bc8a2d7..c815f2e 100644
  
              if (CustomLevelSession.IsActive && levelWatcher == null)
              {
-@@ -180,6 +225,11 @@ namespace CutTheRopeDX.GameMain
-             pauseMenuPlate = image;
-             Button continueButton = MenuController.CreateButtonWithTextIDDelegate(Application.GetString("CONTINUE"), GameControllerButtonId.Continue, this);
-             _ = vBox.AddChild(continueButton);
-+            if (CustomLevelSession.IsActive && PlatformServices.Host?.previeweditor == true)
-+            {
-+                _ = vBox.AddChild(MenuController.CreateButtonWithTextIDDelegate("Change Version", GameControllerButtonId.changeversion, this));
-+                _ = vBox.AddChild(MenuController.CreateButtonWithTextIDDelegate("Edit", GameControllerButtonId.editlevel, this));
-+            }
-             if (!CustomLevelSession.IsActive)
-             {
-                 Button skipLevelButton = MenuController.CreateButtonWithTextIDDelegate(Application.GetString("SKIP_LEVEL"), GameControllerButtonId.SkipLevel, this);
-@@ -187,17 +237,20 @@ namespace CutTheRopeDX.GameMain
+@@ -187,17 +241,20 @@ namespace CutTheRopeDX.GameMain
                  Button levelSelectButton = MenuController.CreateButtonWithTextIDDelegate(Application.GetString("LEVEL_SELECT"), GameControllerButtonId.LevelSelect, this);
                  _ = vBox.AddChild(levelSelectButton);
              }
@@ -1967,7 +1955,7 @@ index bc8a2d7..c815f2e 100644
              if (MenuTheme.IsExperiments)
              {
                  ToggleButton voiceToggle = MenuController.CreateExperimentsVoiceToggle(this, GameControllerButtonId.ToggleVoice);
-@@ -208,16 +261,20 @@ namespace CutTheRopeDX.GameMain
+@@ -208,16 +265,20 @@ namespace CutTheRopeDX.GameMain
                  }
              }
              _ = vBox.AddChild(hBox);
@@ -1991,7 +1979,7 @@ index bc8a2d7..c815f2e 100644
              }
              _ = gameView.AddChildwithID(image, 3);
  
-@@ -363,24 +420,26 @@ namespace CutTheRopeDX.GameMain
+@@ -363,24 +424,26 @@ namespace CutTheRopeDX.GameMain
              //RootController.SetHacked();
              //}
              SoundMgr.PlaySound(Resources.Snd.Win);
@@ -2033,7 +2021,7 @@ index bc8a2d7..c815f2e 100644
              EnterOverlayMode(GameControllerOverlayMode.Results);
              int box = root.Box;
              int pack = root.Pack;
-@@ -404,7 +463,7 @@ namespace CutTheRopeDX.GameMain
+@@ -404,7 +467,7 @@ namespace CutTheRopeDX.GameMain
                      boxOpenClose.shouldShowImprovedResult = true;
                  }
              }
@@ -2042,7 +2030,7 @@ index bc8a2d7..c815f2e 100644
              boxOpenClose.delegateboxClosed = () =>
              {
                  // Freeze the game scene a bit after the door closing animation finishes
-@@ -496,6 +555,7 @@ namespace CutTheRopeDX.GameMain
+@@ -496,6 +559,7 @@ namespace CutTheRopeDX.GameMain
          /// <param name="n">Game controller button identifier.</param>
          public void OnButtonPressed(GameControllerButtonId n)
          {
@@ -2050,7 +2038,7 @@ index bc8a2d7..c815f2e 100644
              // The HUD buttons sit under the easter egg, so while it holds the level a press on
              // them is just a press anywhere: it sends the egg away and does nothing else.
              if ((n == GameControllerButtonId.Pause || n == GameControllerButtonId.Restart)
-@@ -524,6 +584,33 @@ namespace CutTheRopeDX.GameMain
+@@ -524,6 +588,25 @@ namespace CutTheRopeDX.GameMain
              View view = GetView(0);
              switch (n)
              {
@@ -2073,18 +2061,10 @@ index bc8a2d7..c815f2e 100644
 +                        }
 +                    }
 +                    return;
-+                case var id when id == GameControllerButtonId.changeversion:
-+                case var editid when editid == GameControllerButtonId.editlevel:
-+                    if (CustomLevelSession.IsActive && PlatformServices.Host?.previeweditor == true)
-+                    {
-+                        SoundMgr.StopAll();
-+                        PlatformServices.Host.previewaction(n == GameControllerButtonId.changeversion ? "version" : "edit");
-+                    }
-+                    return;
                  case var id when id == GameControllerButtonId.Restart:
                      GameScene restartScene = (GameScene)view.GetChild(GameView.VIEW_ELEMENT_GAME_SCENE);
                      if (overlayMode != GameControllerOverlayMode.Gameplay
-@@ -596,33 +683,11 @@ namespace CutTheRopeDX.GameMain
+@@ -596,33 +679,11 @@ namespace CutTheRopeDX.GameMain
                      ExperimentsVoice.Toggle();
                      return;
                  case var id when id == GameControllerButtonId.ToggleMusic:
@@ -2122,7 +2102,7 @@ index bc8a2d7..c815f2e 100644
                  default:
                      return;
              }
-@@ -637,6 +702,50 @@ namespace CutTheRopeDX.GameMain
+@@ -637,6 +698,50 @@ namespace CutTheRopeDX.GameMain
              RootController.LogEvent(n != GameControllerButtonId.ExitFromLose ? "IG_REPLAY_PRESSED" : "LC_REPLAY_PRESSED");
          }
  
@@ -2173,7 +2153,7 @@ index bc8a2d7..c815f2e 100644
          /// <summary>Resolves an input source against the authoritative controller and level-flow state.</summary>
          /// <param name="input">Input source to resolve.</param>
          /// <returns>The semantic command allowed in the current state.</returns>
-@@ -784,7 +893,7 @@ namespace CutTheRopeDX.GameMain
+@@ -784,7 +889,7 @@ namespace CutTheRopeDX.GameMain
              }
              else if (CustomLevelSession.IsActive)
              {
@@ -2182,7 +2162,7 @@ index bc8a2d7..c815f2e 100644
              }
              else
              {
-@@ -922,10 +1031,16 @@ namespace CutTheRopeDX.GameMain
+@@ -922,10 +1027,16 @@ namespace CutTheRopeDX.GameMain
          /// <inheritdoc />
          public override bool BackButtonPressed()
          {
@@ -2199,7 +2179,7 @@ index bc8a2d7..c815f2e 100644
              ExecuteInputCommand(ResolveInput(GameControllerInputKind.Back));
              return true;
          }
-@@ -933,10 +1048,16 @@ namespace CutTheRopeDX.GameMain
+@@ -933,10 +1044,16 @@ namespace CutTheRopeDX.GameMain
          /// <inheritdoc />
          public override bool MenuButtonPressed()
          {
@@ -2216,7 +2196,7 @@ index bc8a2d7..c815f2e 100644
              ExecuteInputCommand(ResolveInput(GameControllerInputKind.Menu));
              return true;
          }
-@@ -1057,6 +1178,7 @@ namespace CutTheRopeDX.GameMain
+@@ -1057,6 +1174,7 @@ namespace CutTheRopeDX.GameMain
          protected override void Relayout(ViewportLayoutSnapshot snapshot)
          {
              base.Relayout(snapshot);
@@ -2224,7 +2204,7 @@ index bc8a2d7..c815f2e 100644
  
              View view = GetView(0);
              if (view == null)
-@@ -1264,6 +1386,8 @@ namespace CutTheRopeDX.GameMain
+@@ -1264,6 +1382,8 @@ namespace CutTheRopeDX.GameMain
  
          /// <summary>Pause-menu label that displays the active map or best score.</summary>
          private Text mapNameLabel;
@@ -2234,17 +2214,13 @@ index bc8a2d7..c815f2e 100644
          /// <summary>The plate the pause menu is drawn on; the best-score label hangs off its edge.</summary>
          private Image pauseMenuPlate;
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameControllerButtonId.cs b/src/CutTheRopeDX.Core/GameMain/GameControllerButtonId.cs
-index 23a8e97..0b01be9 100644
+index 23a8e97..bb04b9e 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameControllerButtonId.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameControllerButtonId.cs
-@@ -73,6 +73,12 @@ namespace CutTheRopeDX.GameMain
+@@ -73,6 +73,8 @@ namespace CutTheRopeDX.GameMain
          /// </summary>
          public static GameControllerButtonId ToggleVoice => new(12);
  
-+        public static GameControllerButtonId changeversion => new(13);
-+
-+        public static GameControllerButtonId editlevel => new(14);
-+
 +        public static GameControllerButtonId customize => new(22);
 +
          /// <summary>

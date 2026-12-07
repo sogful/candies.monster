@@ -23,14 +23,14 @@ function withspikeassets(xml) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-export function createcontroller({frame, onerror, onclose, ontoolong, onprogress = () => {}, onready = () => {}, onaction = () => {}, onreload = () => {}, oncomplete = () => {}}) {
+export function createcontroller({frame, onerror, onclose, ontoolong, onprogress = () => {}, onready = () => {}, onpause = () => {}, onreload = () => {}, oncomplete = () => {}}) {
     const session = createsession({onerror, onclose: leave});
     let sequence = 0;
     let nonce = null;
     let runtime = false;
     let level = false;
     let ready = false;
-    let editor = false;
+    let paused = false;
     const keys = new Set(["KeyQ", "Escape", "KeyP", "KeyM", "KeyR", "Space", "Enter", "ArrowLeft", "ArrowRight"]);
     const held = new Set();
 
@@ -41,7 +41,7 @@ export function createcontroller({frame, onerror, onclose, ontoolong, onprogress
     }
 
     function forward(event, down) {
-        if (!ready || !nonce || !frame.classList.contains("active") || !keys.has(event.code)
+        if (event.defaultPrevented || !ready || !nonce || !frame.classList.contains("active") || !keys.has(event.code)
             || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
         const target = event.target;
         if (target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName)) return;
@@ -61,13 +61,19 @@ export function createcontroller({frame, onerror, onclose, ontoolong, onprogress
     window.addEventListener("keyup", (event) => forward(event, false));
     window.addEventListener("blur", release);
 
+    function pause(visible) {
+        if (paused === visible) return;
+        paused = visible;
+        onpause(visible);
+    }
+
     function close() {
         release();
         sequence++;
         session.close();
         nonce = null;
         runtime = level = ready = false;
-        editor = false;
+        pause(false);
         frame.classList.remove("active");
         frame.src = "about:blank";
     }
@@ -94,7 +100,6 @@ export function createcontroller({frame, onerror, onclose, ontoolong, onprogress
         if (candy) url.searchParams.set("candy", candy);
         if (jolly) url.searchParams.set("jolly", "");
         if (background != null) url.searchParams.set("background", String(background));
-        editor = view === "editor";
         if (["level", "editor"].includes(view)) url.searchParams.set("view", view);
         url.searchParams.set("_", Date.now().toString());
         if (game !== "dx" && new TextEncoder().encode(url.href).length > 16384) {
@@ -123,13 +128,14 @@ export function createcontroller({frame, onerror, onclose, ontoolong, onprogress
         if (data.type === "ctrdx-reload") {
             runtime = level = ready = false;
             release();
+            pause(false);
             onreload();
             return;
         }
         if (data.type === "ctrdx-exit") {
             leave();
         }
-        else if (data.type === "ctrdx-editor-action" && editor && ["version", "edit"].includes(data.action)) onaction(data.action);
+        else if (data.type === "ctrdx-pause" && ready && typeof data.visible === "boolean") pause(data.visible);
         else if (data.type === "ctrdx-level-completed" && ready && Number.isSafeInteger(data.stars) && data.stars >= 0) oncomplete(data.stars);
         else if (data.type === "ctrdx-error") {
             onerror(typeof data.message === "string" && data.message.trim()

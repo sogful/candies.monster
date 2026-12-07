@@ -6,6 +6,8 @@ import {createsession} from "../../../../preview/src/playtest.js";
 import {createcontroller} from "../../../../preview/src/game.js";
 
 const storage = new Map();
+const emptyroot = {dataset: {}, classList: {contains: () => false}};
+globalThis.document = {documentElement: emptyroot, querySelector: () => null};
 globalThis.localStorage = {
     getItem: (key) => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, value),
@@ -175,33 +177,40 @@ test("the published game can read its stored startup level when BroadcastChannel
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-test("editor pause actions require an editor session and its current origin, frame and nonce", async () => {
+test("pause visibility follows only the ready game iframe and resets on reload or close", async () => {
     const listeners = new Map();
     globalThis.location = {origin: "https://candies.monster"};
     globalThis.window = {addEventListener: (name, callback) => listeners.set(name, callback)};
     const frame = {src: "about:blank", contentWindow: {}, classList: {add() {}, remove() {}}};
-    const actions = [];
-    const controller = createcontroller({frame, onerror: assert.fail, onclose() {}, ontoolong: assert.fail, onaction: action => actions.push(action)});
+    const states = [];
+    const controller = createcontroller({frame, onerror: assert.fail, onclose() {}, ontoolong: assert.fail, onpause: visible => states.push(visible)});
     try {
         await controller.open("dx", {xml: "<map />", view: "editor"});
         const url = new URL(frame.src);
         assert.equal(url.searchParams.get("view"), "editor");
         const nonce = url.searchParams.get("playtest");
-        const send = (action, extra = {}) => listeners.get("message")({origin: location.origin, source: frame.contentWindow, data: {type: "ctrdx-editor-action", action, nonce}, ...extra});
-        send("edit", {origin: "https://elsewhere.example"});
-        send("edit", {source: {}});
-        send("edit", {data: {type: "ctrdx-editor-action", action: "edit", nonce: "stale"}});
-        send("unknown");
-        assert.deepEqual(actions, []);
-        send("version");
-        send("edit");
-        assert.deepEqual(actions, ["version", "edit"]);
+        const send = (type, data = {}, message = {}) => listeners.get("message")({
+            origin: location.origin, source: frame.contentWindow, data: {type, nonce, ...data}, ...message,
+        });
+        send("ctrdx-pause", {visible: true});
+        send("ctrdx-runtime-ready");
+        send("ctrdx-level-ready");
+        send("ctrdx-pause", {visible: true}, {origin: "https://elsewhere.example"});
+        send("ctrdx-pause", {visible: true}, {source: {}});
+        send("ctrdx-pause", {visible: true, nonce: "stale"});
+        send("ctrdx-pause", {visible: "true"});
+        assert.deepEqual(states, []);
+        send("ctrdx-pause", {visible: true});
+        send("ctrdx-pause", {visible: true});
+        send("ctrdx-reload");
+        assert.deepEqual(states, [true, false]);
         await controller.open("dx", {xml: "<map />", view: "level"});
-        send("edit", {data: {type: "ctrdx-editor-action", action: "edit", nonce: new URL(frame.src).searchParams.get("playtest")}});
-        assert.deepEqual(actions, ["version", "edit"]);
+        const newnonce = new URL(frame.src).searchParams.get("playtest");
+        send("ctrdx-runtime-ready", {nonce: newnonce});
+        send("ctrdx-level-ready", {nonce: newnonce});
+        send("ctrdx-pause", {visible: true, nonce: newnonce});
         controller.close();
-        send("edit");
-        assert.deepEqual(actions, ["version", "edit"]);
+        assert.deepEqual(states, [true, false, true, false]);
     } finally {controller.close()}
 });
 
@@ -266,7 +275,9 @@ test("both quit transports play parent audio before closing and ignore the secon
             const listeners = new Map();
             globalThis.location = {origin: "https://candies.monster"};
             globalThis.window = {addEventListener: (name, callback) => listeners.set(name, callback)};
-            globalThis.document = {querySelector: () => ({currentTime: 0, play: () => {events.push("tap"); return Promise.resolve()}})};
+            globalThis.document = {documentElement: emptyroot, querySelector: () => ({
+                currentTime: 0, play: () => {events.push("tap"); return Promise.resolve()},
+            })};
             const frame = {src: "about:blank", contentWindow: {}, classList: {add() {}, remove() {}}};
             let resolve;
             const closed = new Promise(done => {resolve = done});
@@ -283,7 +294,7 @@ test("both quit transports play parent audio before closing and ignore the secon
                 clearTimeout(timeout);
                 message();
                 channel.postMessage(JSON.stringify({v: 1, type: "bye", nonce}));
-                await new Promise(done => setTimeout(done, 20));
+                await new Promise(done => setTimeout(done, 110));
                 assert.deepEqual(events, ["tap", "close"]);
             } finally {controller.close(); channel.close()}
         }
