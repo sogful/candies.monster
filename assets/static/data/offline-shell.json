@@ -1,5 +1,5 @@
 {
-  "version": "47ffcc9dafd151b6",
+  "version": "16da05e3c05f5cce",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -313,7 +313,7 @@
     "/assets/static/js/images/spinner.js": "762bac63c17cd780",
     "/assets/static/js/levels/conversion.js": "8e1a58b8dc56e3dc",
     "/assets/static/js/levels/repair.js": "b1f064e024c204f9",
-    "/assets/static/js/overlays.js": "5d08bc6b10e1130f",
+    "/assets/static/js/overlays.js": "0be4141c8df62135",
     "/assets/static/js/scrollrow.js": "05cdab5a721d66bb",
     "/assets/static/js/siteui/badges.js": "165a0486d6804590",
     "/assets/static/js/siteui/documentoverlay.js": "2544b929d64b93af",
@@ -334,7 +334,7 @@
     "/preview/src/playtest.js": "7960576d935d6891",
     "/preview/src/sharing.js": "78c1cfd14d42d398",
     "/src/css/browser/candylist.css": "af890b429e4d2337",
-    "/src/css/browser/comments.css": "d1e17cfb5d6250ff",
+    "/src/css/browser/comments.css": "7f2d067ed2b97152",
     "/src/css/browser/community.css": "4b22febcd7a8b8f8",
     "/src/css/browser/detail.css": "5529930438c8c993",
     "/src/css/browser/discord.css": "6af37772ffbaaad4",
@@ -348,7 +348,7 @@
     "/src/css/browser/renderer.css": "51c8aad0223ef5db",
     "/src/css/site/documents.css": "32f9c3dcfb175a43",
     "/src/css/site/effects.css": "6974865ff2b4beca",
-    "/src/css/site/home.css": "f6c4c095bfe97559",
+    "/src/css/site/home.css": "90070198161c48f9",
     "/src/css/site/legacy.css": "7dc1a2bead18e5dd",
     "/src/css/site/morestuff.css": "2f0f1c083d81e7e5",
     "/src/effects.js": "160d09b1fbc169c5",
@@ -365,7 +365,7 @@
     "/src/js/browser/catalogue/statistics.js": "969e7e3ea40795cf",
     "/src/js/browser/catalogue/storage.js": "71db2214459ee898",
     "/src/js/browser/catalogue/unsupported.js": "64781764efeeaf85",
-    "/src/js/browser/detail/comments.js": "5193e69bbc075c0d",
+    "/src/js/browser/detail/comments.js": "d259c29bf83c51c0",
     "/src/js/browser/detail/community.js": "b42f61d4005e28ed",
     "/src/js/browser/detail/discord.js": "bdf076b5c54ac985",
     "/src/js/browser/detail/download.js": "0bb24a5828209b65",
@@ -374,9 +374,9 @@
     "/src/js/browser/detail/editor/media.js": "1a7d1d566bcb41da",
     "/src/js/browser/detail/editor/serialize.js": "62a98716ad35726e",
     "/src/js/browser/detail/emojis.js": "6cb8a6fecdd891b2",
-    "/src/js/browser/detail/index.js": "7c6d30f75e6f8498",
+    "/src/js/browser/detail/index.js": "f81b46c5454ddc0b",
     "/src/js/browser/detail/inspection.js": "c65872a1bdf7ae26",
-    "/src/js/browser/detail/markdown.js": "faff4cb6601a80a0",
+    "/src/js/browser/detail/markdown.js": "e1115f49e06993a8",
     "/src/js/browser/detail/route.js": "c273a80775632b6d",
     "/src/js/browser/detail/session.js": "46dcb60d3bfc7ac0",
     "/src/js/browser/detail/share.js": "b7c489c2b8aa2845",
@@ -414,5 +414,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "3d70cb385db6fa48"
   },
-  "bytes": 11472193
+  "bytes": 11474083
 }
