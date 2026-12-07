@@ -25,7 +25,7 @@ export function feedback(logo) {
     input.append(editor.heading, editor.surface);
     const note = document.createElement("small");
     note.className = "feedbacknote sitetiny";
-    note.textContent = "Note that this website's Cut the Rope DX copy and raw2png converter already anonymously send error logs, so you don't have to mirror them here.";
+    note.textContent = "Note that this website's Cut the Rope DX copy and raw2png converter already anonymously send error logs, so you don't have to paste them here.";
     const submit = document.createElement("button");
     submit.className = "membershipbutton buttonart clickable";
     submit.type = "button";
@@ -34,7 +34,7 @@ export function feedback(logo) {
     actions.append(intro, fields);
     let pending = false;
     let timer;
-    const lengtherror = "feedback must be 2000 characters or less.";
+    const lengtherror = "Too long!! Please use 2000 characters or less.";
 
     function refresh() {
         clearTimeout(timer);
@@ -67,16 +67,16 @@ export function feedback(logo) {
             if (response.status === 429) {
                 const retry = Number(response.headers.get("Retry-After"));
                 remember(retry > 0 ? retry * 1000 : cooldown);
-                status.textContent = "please wait before sending more feedback";
+                status.textContent = "Please wait before sending more..";
             } else if (response.ok) {
                 remember(cooldown);
                 editor.clear();
-                status.textContent = "feedback sent!";
+                status.textContent = "Feedback sent!";
             } else {
-                status.textContent = "could not send feedback. please try again.";
+                status.textContent = "Could not send feedback, perhaps the endpoint is temporarily down..";
             }
         } catch {
-            status.textContent = "could not send feedback. please check your connection.";
+            status.textContent = "Could not send feedback, please check your connection..";
         } finally {
             pending = false;
             if (dialog.isConnected) {
