@@ -1,5 +1,5 @@
 {
-  "version": "169423b4c8ae292c",
+  "version": "65f77af9d3b5f915",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -317,8 +317,8 @@
     "/assets/static/js/scrollrow.js": "05cdab5a721d66bb",
     "/assets/static/js/siteui/badges.js": "165a0486d6804590",
     "/assets/static/js/siteui/documentoverlay.js": "2544b929d64b93af",
-    "/assets/static/js/siteui/feedback.js": "8b1bb2949b945dc6",
-    "/assets/static/js/siteui/menu.js": "12a6db330109804b",
+    "/assets/static/js/siteui/feedback.js": "587eec5e41ec4959",
+    "/assets/static/js/siteui/menu.js": "b5924321d2fc1ba5",
     "/assets/static/js/siteui/offline.js": "b5c73c28f10fad50",
     "/assets/static/js/text/emoji.js": "37afbe8398722be1",
     "/assets/static/js/text/fonts.js": "e84f326de602b49d",
@@ -340,7 +340,7 @@
     "/src/css/browser/discord.css": "6af37772ffbaaad4",
     "/src/css/browser/discordmd.css": "bf9595879a7eac4a",
     "/src/css/browser/editor.css": "059f3be84116a8a0",
-    "/src/css/browser/filters.css": "3a052991220c0767",
+    "/src/css/browser/filters.css": "b30213426b4f4823",
     "/src/css/browser/index.css": "0d365c1a7af94f41",
     "/src/css/browser/inspection.css": "e9c9b63dbdb4a5ad",
     "/src/css/browser/play.css": "821bd60358322661",
@@ -348,7 +348,7 @@
     "/src/css/browser/renderer.css": "51c8aad0223ef5db",
     "/src/css/site/documents.css": "32f9c3dcfb175a43",
     "/src/css/site/effects.css": "6974865ff2b4beca",
-    "/src/css/site/home.css": "90070198161c48f9",
+    "/src/css/site/home.css": "134af497d96d3596",
     "/src/css/site/legacy.css": "7dc1a2bead18e5dd",
     "/src/css/site/morestuff.css": "2f0f1c083d81e7e5",
     "/src/effects.js": "160d09b1fbc169c5",
@@ -382,7 +382,7 @@
     "/src/js/browser/detail/share.js": "b7c489c2b8aa2845",
     "/src/js/browser/filters/contests.js": "8dae9be518740f37",
     "/src/js/browser/filters/controls.js": "8d641c3135dc9b63",
-    "/src/js/browser/filters/index.js": "c45af79b58c8bf3a",
+    "/src/js/browser/filters/index.js": "9fea18371a745ff8",
     "/src/js/browser/index.js": "ad5ca8901169941b",
     "/src/js/browser/pages.js": "a2d43102ec8b0b4e",
     "/src/js/browser/play/diagnostics.js": "6b4d696b31a53746",
@@ -414,5 +414,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "3d70cb385db6fa48"
   },
-  "bytes": 11473971
+  "bytes": 11475233
 }

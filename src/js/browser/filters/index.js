@@ -197,6 +197,7 @@ export function filters(changed) {
     readroute();
     const main = document.querySelector(".levelcontent > .main");
     main.prepend(bar);
+    document.dispatchEvent(new Event("levelfiltersready"));
     function measure() {
         main.style.setProperty("--filterheight", Math.ceil(bar.getBoundingClientRect().height) + "px");
     }

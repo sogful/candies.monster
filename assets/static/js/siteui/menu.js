@@ -46,6 +46,19 @@ async function initialize() {
     trigger.append(gear);
     const controls = homepage ? document.querySelector(".sidebar") : document.body;
     controls.append(trigger);
+    if (homepage && !document.documentElement.classList.contains("oldmode")) {
+        const mobile = matchMedia("(max-width: 700px) and (min-height: 501px)");
+        const place = () => {
+            const searchrow = mobile.matches && document.querySelector(".filtertop");
+            const search = searchrow && searchrow.querySelector(".levelsearchfield");
+            if (search) {
+                if (search.nextElementSibling !== trigger) search.after(trigger);
+            } else if (trigger.parentElement !== controls) controls.append(trigger);
+        };
+        mobile.addEventListener("change", place);
+        document.addEventListener("levelfiltersready", place, {once: true});
+        place();
+    }
 
     const legacyfooter = () => document.documentElement.classList.contains("oldhome");
 

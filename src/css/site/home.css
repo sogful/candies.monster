@@ -252,6 +252,7 @@
         --navigationwidth: 0px; --topbar-height: 68px;
         --navrail: clamp(60px,17vw,76px);
         --navlogo: clamp(43px,13vw,53px);
+        --settingsrope: 50px;
     }
     .site {flex-direction: column}
     .homepage .buttondrawer .middleclick {display: none}
@@ -280,11 +281,6 @@
         border-radius: 0 0 100% 100%;
     }
     .navigationhidden .sidebartoggle img {transform: rotate(-90deg)}
-    .homepage .sidebar > .sitesettings {
-        --settingssize: 26px;
-        inset: auto auto 1px 4px;
-        padding: 5px;
-    }
     .sitenavigation {
         flex-direction: row; align-items: center;
         gap: 0; height: 100%;
@@ -297,7 +293,7 @@
     html:not(.oldhome) .homepage .homelink {
         width: 100%; padding-top: 63.4921%;
     }
-    html:not(.oldhome) .homelink picture {transform: translateY(-13px) scale(1.16)}
+    html:not(.oldhome) .homelink picture {transform: scale(1.16)}
     .navscroll {
         --navlarge: 60px;
         height: 100%; min-width: 0;
@@ -323,15 +319,19 @@
         border-radius: 8px;
     }
     .siteattachments {
-        inset: var(--topbar-height) auto auto 0;
+        inset: calc(var(--topbar-height) + 52px) calc(var(--settingsrope) + 10px) auto auto;
         flex-direction: column; align-items: stretch;
         max-width: 100%;
     }
+    .navigationhidden:not(.documentopen,.gameopen,.levelopen) .homepage > .siteattachments {
+        top: 52px; visibility: visible;
+    }
+    .levelopen .homepage > .siteattachments {visibility: hidden}
     .siteattachments > .sitemap, .siteattachments > .buttondrawer {
-        border-radius: 0 0 9px 0;
+        border-radius: 9px 0 9px 9px;
     }
     .siteattachments > .sitemap {
-        max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--topbar-height) - var(--drawerspace,0px));
+        max-width: calc(100vw - 16px); max-height: calc(100dvh - var(--topbar-height) - 52px - var(--drawerspace,0px));
     }
     .siteattachments > .buttondrawer {
         box-sizing: border-box; width: auto;

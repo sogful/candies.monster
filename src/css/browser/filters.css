@@ -76,6 +76,17 @@
     .levelsort {padding: 3px 5px}
 }
 
+@media (max-width: 700px) and (min-height: 501px) {
+    html:not(.oldmode) .filtertop:has(> .sitesettings) {
+        grid-template-columns: minmax(0,1fr) 34px var(--settingsrope);
+    }
+    .filtertop > .sitesettings {
+        --settingssize: 34px;
+        position: static; grid-area: 1 / 2;
+        padding: 6px;
+    }
+}
+
 /*//////////////////////////////////////////////////////////////////////*/
 
 .levelsearchfield {
