@@ -96,6 +96,7 @@ export function leveldetails() {
         fitname();
     }) : null;
     let entries = [];
+    const leveltitles = new Map();
     let ready = false;
     let current = "";
 
@@ -216,7 +217,7 @@ export function leveldetails() {
         panel.querySelector(".levelname").textContent = entry.title;
         fitname();
         panel.querySelector(".leveldownload").download = filename(entry);
-        panel.querySelector(".leveldescription").replaceChildren(discordmd(entry.description || entry.title));
+        panel.querySelector(".leveldescription").replaceChildren(discordmd(entry.description || entry.title, 0, {leveltitles}));
         tags(entry, panel.querySelector(".levelinfotags > .leveltags"));
         reactions(entry, panel.querySelector(".levelreactions"));
         const rating = document.querySelector('.level[data-level="' + entry.id + '"] .rating p');
@@ -288,7 +289,7 @@ export function leveldetails() {
         const information = create("div", "levelinformation");
         const body = create("div", "levelbody");
         const description = create("div", "leveldescription");
-        description.append(discordmd(entry.description || entry.title));
+        description.append(discordmd(entry.description || entry.title, 0, {leveltitles}));
         body.append(description);
         feather(body);
         const notable = create("div", "levelfeatures");
@@ -350,7 +351,7 @@ export function leveldetails() {
 
         downloadlevel(download, entry, status);
         panel.append(control(), utilities, heading, hero, status);
-        if (!offline()) panel.append(comments(entry));
+        if (!offline()) panel.append(comments(entry, leveltitles));
         panel.append(information);
         candyinfo(entry, information);
         nameobserver?.disconnect();
@@ -451,6 +452,10 @@ export function leveldetails() {
     return {
         setentries(data) {
             entries = data;
+            leveltitles.clear();
+            for (const entry of entries) {
+                if (/^\d{17,22}$/.test(entry.id)) leveltitles.set(String(entry.id), entry.title || "level");
+            }
             ready = true;
             render();
         },

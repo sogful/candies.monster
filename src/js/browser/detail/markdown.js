@@ -12,6 +12,13 @@ function address(text) {
     } catch {return null}
 }
 
+function discordlevel(href, titles) {
+    const url = new URL(href);
+    if (!/^https?:$/.test(url.protocol) || !/^(?:(?:www|canary|ptb)\.)?discord(?:app)?\.com$/i.test(url.hostname)) return null;
+    const id = /^\/channels\/\d{17,22}\/(\d{17,22})(?:\/\d{17,22})?\/?$/.exec(url.pathname)?.[1];
+    return titles?.has(id) ? id : null;
+}
+
 /*//////////////////////////////////////////////////////////////////////*/
 
 function media(link, label, embeds) {
@@ -94,11 +101,13 @@ function inline(text, parent, depth = 0, mentions = {}) {
             const id = mention[2];
             const channel = mention[1] === "#";
             const role = mention[1] === "@&";
+            const leveltitle = channel && mentions.leveltitles?.get(id);
             const details = (channel ? mentions.channels : role ? mentions.roles : mentions.users)?.[id];
             const label = typeof details === "string" ? details : details?.name;
-            const element = node(role ? "span" : "a", "mdmention", (channel ? "#" : "@") + (label || (channel ? "channel" : role ? "role" : "user")));
+            const element = node(role ? "span" : "a", "mdmention", leveltitle || (channel ? "#" : "@") + (label || (channel ? "channel" : role ? "role" : "user")));
             element.title = element.textContent;
-            if (!role) {
+            if (leveltitle) element.href = "/#" + id;
+            else if (!role) {
                 element.href = channel ? "https://discord.com/channels/" + (mentions.guild || "@me") + "/" + id : "https://discord.com/users/" + id;
                 element.target = "_blank";
                 element.rel = "noopener noreferrer";
@@ -136,11 +145,17 @@ function inline(text, parent, depth = 0, mentions = {}) {
             const href = address(raw);
             if (href) {
                 flush();
-                const link = node("a", "mdlink");
-                link.href = href;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                if (!media(link, linked ? linked[1] : raw, mentions.media)) inline(linked ? linked[1] : raw, link, linked ? depth + 1 : 9, mentions);
+                const levelid = discordlevel(href, mentions.leveltitles);
+                const link = node("a", levelid && !linked ? "mdmention" : "mdlink");
+                link.href = levelid ? "/#" + levelid : href;
+                if (levelid) {
+                    if (linked) inline(linked[1], link, depth + 1, mentions);
+                    else link.textContent = mentions.leveltitles.get(levelid);
+                } else {
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    if (!media(link, linked ? linked[1] : raw, mentions.media)) inline(linked ? linked[1] : raw, link, linked ? depth + 1 : 9, mentions);
+                }
                 parent.append(link);
                 index += (linked || match[0].startsWith("<")) ? match[0].length : raw.length;
                 continue;

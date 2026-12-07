@@ -5,6 +5,8 @@ import {imageviewer} from "./inspection.js";
 import {discordmd} from "./markdown.js";
 import {composer} from "./community.js";
 
+const dateformat = new Intl.DateTimeFormat(undefined, {year: "numeric", month: "short", day: "numeric"});
+
 function attachment(file) {
     let url;
     try {url = new URL(file.url)} catch {return null}
@@ -70,7 +72,7 @@ function attachment(file) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-export function comments(entry) {
+export function comments(entry, leveltitles) {
     const section = document.createElement("section");
     section.className = "levelcomments commentempty";
     section.setAttribute("aria-label", "Comments");
@@ -154,9 +156,18 @@ export function comments(entry) {
                 item.className = "levelcomment";
                 function render() {
                     const author = creatorlink({creator: message.author, creatorid: message.authorid, detailurl: entry.detailurl}, "commentauthor", "");
+                    const created = Date.parse(message.created);
+                    if (Number.isFinite(created)) {
+                        const date = document.createElement("time");
+                        date.className = "commentdate";
+                        date.dateTime = message.created;
+                        date.title = new Date(created).toLocaleString();
+                        date.textContent = dateformat.format(created);
+                        author.append(date);
+                    }
                     const body = document.createElement("div");
                     body.className = "commentbody";
-                    body.append(discordmd(message.content, 0, {...message.mentions, media: message.media}));
+                    body.append(discordmd(message.content, 0, {...message.mentions, media: message.media, leveltitles}));
                     for (const file of message.attachments || []) {
                         const link = attachment(file);
                         if (link) body.append(link);
