@@ -14,16 +14,10 @@ arrow.alt = "";
 arrow.draggable = false;
 toggle.append(arrow);
 
-function placetoggle() {
-    if (document.documentElement.classList.contains("navigationhidden")) navigation.after(toggle);
-    else navigation.append(toggle);
-}
-
-placetoggle();
+navigation.after(toggle);
 
 toggle.addEventListener("click", () => {
     const hidden = document.documentElement.classList.toggle("navigationhidden");
-    placetoggle();
     toggle.setAttribute("aria-expanded", String(!hidden));
     toggle.title = hidden ? "show navigation" : "hide navigation";
     navigation.inert = hidden;

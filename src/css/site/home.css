@@ -188,12 +188,12 @@
 
 .sidebartoggle {
     position: absolute;
-    top: auto; bottom: 0;
-    left: 0; z-index: 6;
+    top: 50%; left: var(--navigationwidth);
+    transform: translate(-50%,-50%); z-index: 6;
     display: grid; place-items: center;
     width: 20px; height: 24px;
     padding: 0; border: 0;
-    border-radius: 8px 0 0 8px; background: none;
+    border-radius: 8px; background: rgba(0,0,0,0.5);
     pointer-events: auto; transition: left 260ms ease;
 }
 
@@ -222,10 +222,8 @@
 .navigationhidden .homepage {--navigationwidth: 0px}
 .navigationhidden .sidebar {margin-left: calc(-1 * var(--fullnavigationwidth))}
 .navigationhidden .sidebartoggle {
-    top: auto; bottom: 0;
-    left: 0; right: auto;
+    transform: translateY(-50%);
     border-radius: 0 100% 100% 0;
-    background: rgba(0,0,0,0.5);
 }
 .navigationhidden .sitenavigation, .navigationhidden .resourceblurb {visibility: hidden}
 .navigationhidden .sidebartoggle img {transform: scaleX(-1)}
@@ -244,18 +242,23 @@
 
 /*//////////////////////////////////////////////////////////////////////*/
 
+@media (max-width: 700px) {
+    html:not(.oldhome) {overflow: hidden}
+    html:not(.oldhome) .homepage {height: 100svh}
+}
+
 @media (max-width: 700px) and (min-height: 501px) {
     .homepage, .navigationhidden .homepage {
-        --navigationwidth: 0px; --topbar-height: 96px;
-        --navrail: clamp(80px,24vw,98px);
-        --navlogo: clamp(45px,14vw,72px);
+        --navigationwidth: 0px; --topbar-height: 68px;
+        --navrail: clamp(60px,17vw,76px);
+        --navlogo: clamp(43px,13vw,53px);
     }
     .site {flex-direction: column}
     .homepage .buttondrawer .middleclick {display: none}
     .sidebar {
         flex-direction: column; align-items: center;
         width: 100%; height: var(--topbar-height);
-        flex: 0 0 var(--topbar-height); padding: 3px var(--navrail) 3px 0;
+        flex: 0 0 var(--topbar-height); padding: 4px var(--navrail) 4px 0;
         gap: 3px; overflow-x: hidden;
         overflow-y: hidden; white-space: nowrap;
         pointer-events: none;
@@ -266,21 +269,21 @@
         margin-left: 0; margin-top: calc(-1 * var(--topbar-height));
     }
     .sidebartoggle {
-        top: 0; bottom: auto;
-        left: auto; right: 0;
-        width: 19px; height: 18px;
-        padding: 0; border-radius: 0 0 0 8px;
+        top: var(--topbar-height); left: 50%;
+        width: 22px; height: 16px;
+        border-radius: 0 0 8px 8px; transform: translateX(-50%);
         transition: top 260ms ease;
     }
     .sidebartoggle img {transform: rotate(90deg)}
     .navigationhidden .sidebartoggle {
-        top: 0; left: auto;
-        right: 0; bottom: auto;
+        top: 0; transform: translateX(-50%);
         border-radius: 0 0 100% 100%;
     }
     .navigationhidden .sidebartoggle img {transform: rotate(-90deg)}
     .homepage .sidebar > .sitesettings {
-        inset: auto auto 5px calc(1px + (var(--navlogo) - 36px) / 2);
+        --settingssize: 20px;
+        inset: auto auto 1px 4px;
+        padding: 4px;
     }
     .sitenavigation {
         flex-direction: row; align-items: center;
@@ -288,14 +291,14 @@
         min-width: 0; overflow: visible;
     }
     html:not(.oldhome) .sidebarlogo {
-        width: var(--navlogo); align-self: flex-start;
-        margin: 4px 1px 0;
+        width: var(--navlogo); align-self: center;
+        margin: 0 6px;
     }
     html:not(.oldhome) .homepage .homelink {
         width: 100%; padding-top: 63.4921%;
     }
     .navscroll {
-        --navlarge: clamp(64px,18vw,82px);
+        --navlarge: 60px;
         height: 100%; min-width: 0;
         flex: 1 1 0;
     }
@@ -312,7 +315,7 @@
         position: absolute; top: 50%;
         right: 4px; width: calc(var(--navrail) - 8px);
         padding: 0; white-space: normal;
-        font-size: clamp(10px,2.55vw,12px); line-height: 1.2;
+        font-size: 10px; line-height: 1.15;
         transform: translateY(-50%);
     }
     .buttondrawer {
