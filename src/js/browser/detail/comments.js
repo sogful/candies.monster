@@ -156,7 +156,7 @@ export function comments(entry) {
                     const author = creatorlink({creator: message.author, creatorid: message.authorid, detailurl: entry.detailurl}, "commentauthor", "");
                     const body = document.createElement("div");
                     body.className = "commentbody";
-                    body.append(discordmd(message.content, 0, message.mentions));
+                    body.append(discordmd(message.content, 0, {...message.mentions, media: message.media}));
                     for (const file of message.attachments || []) {
                         const link = attachment(file);
                         if (link) body.append(link);

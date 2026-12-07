@@ -14,7 +14,38 @@ function address(text) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-function media(link, label) {
+function media(link, label, embeds) {
+    const url = new URL(link.href);
+    const embed = embeds?.find(item => item.url === url.href);
+    const tenor = /^media\d*\.tenor\.com$/.test(url.hostname)
+        && /^\/(?:m\/)?([\w-]{11})AAA[\w-]{2}\/([\w-]+)\.(?:gif|mp4)$/i.exec(url.pathname);
+    if (embed?.gif || tenor) {
+        const preview = embed?.preview || (tenor && `https://media.tenor.com/${tenor[1]}AAAP1/${tenor[2]}.mp4`);
+        const gif = embed?.gif || (/\.gif$/i.test(url.pathname) ? url.href : `https://media.tenor.com/${tenor[1]}AAAAM/${tenor[2]}.gif`);
+        const play = address(preview);
+        const full = address(gif);
+        if (full && /\.gif$/i.test(new URL(full).pathname)) {
+            link.href = full;
+            if (play && /\.mp4$/i.test(new URL(play).pathname)) {
+                const video = node("video", "mdimage");
+                video.autoplay = video.loop = video.muted = video.defaultMuted = video.playsInline = true;
+                video.preload = "none";
+                video.title = label;
+                video.addEventListener("error", () => {
+                    video.remove();
+                    imagemedia(link, label);
+                }, {once: true});
+                link.classList.add("mdmedia");
+                link.append(video);
+                video.src = play;
+                return true;
+            }
+        }
+    }
+    return imagemedia(link, label);
+}
+
+function imagemedia(link, label) {
     const url = new URL(link.href);
     if (!/^https?:$/.test(url.protocol) || !/\.(?:png|jpe?g|gif|webp|avif)$/i.test(url.pathname)) return false;
     const image = node("img", "mdimage");
@@ -109,7 +140,7 @@ function inline(text, parent, depth = 0, mentions = {}) {
                 link.href = href;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
-                if (!media(link, linked ? linked[1] : raw)) inline(linked ? linked[1] : raw, link, linked ? depth + 1 : 9, mentions);
+                if (!media(link, linked ? linked[1] : raw, mentions.media)) inline(linked ? linked[1] : raw, link, linked ? depth + 1 : 9, mentions);
                 parent.append(link);
                 index += (linked || match[0].startsWith("<")) ? match[0].length : raw.length;
                 continue;
