@@ -281,9 +281,9 @@
     }
     .navigationhidden .sidebartoggle img {transform: rotate(-90deg)}
     .homepage .sidebar > .sitesettings {
-        --settingssize: 20px;
+        --settingssize: 26px;
         inset: auto auto 1px 4px;
-        padding: 4px;
+        padding: 5px;
     }
     .sitenavigation {
         flex-direction: row; align-items: center;
@@ -297,6 +297,7 @@
     html:not(.oldhome) .homepage .homelink {
         width: 100%; padding-top: 63.4921%;
     }
+    html:not(.oldhome) .homelink picture {transform: translateY(-13px) scale(1.16)}
     .navscroll {
         --navlarge: 60px;
         height: 100%; min-width: 0;
