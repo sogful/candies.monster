@@ -197,12 +197,3 @@ globalThis.ctrdxReady?.();
 // Last, so the error boundary still covers ctrdxReady itself. Boot is not over until the
 // thing that announces boot is over has run.
 globalThis.ctrdxBootComplete?.();
-
-/*//////////////////////////////////////////////////////////////////////*/
-
-globalThis.addEventListener("pointermove", (event) => {
-    if (globalThis.parent === globalThis) return;
-    const near = event.clientX <= 140 || event.clientX >= innerWidth - 140
-        || event.clientY <= 140 || event.clientY >= innerHeight - 140;
-    globalThis.parent.postMessage({type: "ctrdx-edge-proximity", near}, location.origin);
-}, {passive: true});
