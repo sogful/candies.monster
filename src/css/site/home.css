@@ -248,6 +248,9 @@
 }
 
 @media (max-width: 700px) and (min-height: 501px) {
+    .sitemaplogo picture img {
+        transform: scale(1.25);
+    }
     .homepage, .navigationhidden .homepage {
         --navigationwidth: 0px; --topbar-height: 68px;
         --navrail: clamp(60px,17vw,76px);
@@ -288,7 +291,7 @@
     }
     html:not(.oldhome) .sidebarlogo {
         width: var(--navlogo); align-self: center;
-        margin: 0 6px;
+        margin: 0 0 0 12px;
     }
     html:not(.oldhome) .homepage .homelink {
         width: 100%; padding-top: 63.4921%;
