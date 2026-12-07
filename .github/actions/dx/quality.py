@@ -6,14 +6,14 @@ from PIL import Image
 
 ########################################################################
 
-def mediumscale(relative):
+def mediumtexture(relative, quality):
     if relative.startswith(("images/backgrounds/", "images/bgr_")):
-        return 0.65
+        return 0.9, 78
     if relative.startswith(("images/char_", "images/candies/")):
-        return 0.8
+        return 0.8, quality
     if relative in {"images/skin_selection.webp", "images/fingertrace_skin.webp", "images/candy_selection_fx.webp"}:
-        return 0.75
-    return 1
+        return 0.75, quality
+    return 1, quality
 
 
 def texture(source, output, scale, quality):
@@ -45,8 +45,12 @@ def variants(site, source):
             output = content / name / relative
             output.parent.mkdir(parents=True, exist_ok=True)
             interface = image.stem.startswith(("cursor", "menu_", "font_", "big_font", "small_font", "hud_", "loader", "zepto", "skin_", "fingertrace_skin"))
-            scale = mediumscale(relative) if name == "medium" else 1 if interface else 0.5
-            dimensions[relative] = texture(image, output, scale, 35 if interface else quality)
+            imagequality = 35 if interface else quality
+            if name == "medium":
+                scale, imagequality = mediumtexture(relative, imagequality)
+            else:
+                scale = 1 if interface else 0.5
+            dimensions[relative] = texture(image, output, scale, imagequality)
         for relative in catalog["sounds"]:
             output = content / name / relative
             output.parent.mkdir(parents=True, exist_ok=True)
