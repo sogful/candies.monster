@@ -7,7 +7,7 @@ import {orbits, fangameorbits, packorbits} from "./packing.js";
 import {downloadflags} from "./catalogue.js";
 import {updatecounts} from "./counts.js";
 import {startsearch} from "./search.js";
-import {gamecluster, relatedgametabs, updateversiontabs, versionscroller} from "./versiontabs.js";
+import {gamecluster, relatedgametabs, updateversiontabs} from "./versiontabs.js";
 import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
 import {startlayers} from "./layers.js";
 import {startcamera} from "./camera.js";
@@ -68,7 +68,6 @@ const detailchoices = new Map();
 const detailscreen = document.querySelector(".versionscreen");
 const detailbuttons = [...detailscreen.querySelectorAll(".detailplatforms .searchplatform")];
 const clusterbuttons = detailscreen.querySelector(".detailclusters");
-versionscroller(detailscreen);
 
 document.body.classList.add("archivepage");
 document.querySelector(".loading")?.remove();

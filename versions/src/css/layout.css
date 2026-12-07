@@ -362,33 +362,31 @@
         padding-inline-start: 0.25em; border-inline-start-width: 1px;
         min-height: 30px; flex-wrap: nowrap;
     }
-    .archivepanelheader .compactplatformicons .searchplatform {padding-inline: 0.35em}
-    .compactplatformicons .archiveplatformword {
-        position: absolute; width: 1px;
-        height: 1px; overflow: hidden;
-        clip-path: inset(50%);
-    }
-    .compactplatformicons .archiveplatformicon {
-        display: block; width: 16px;
-        height: 14px; margin: auto;
-        fill: currentColor; filter: drop-shadow(0 1px #000);
-    }
     .versionidentity {font-size: 1.125rem}
     .versionidentity .versionicon {
         width: 60px; height: 60px;
     }
 }
 
-@media (max-width: 410px) {
-    .archivepanelheader .searchplatform {padding-inline: 0.4em}
+@media (max-width: 520px) {
+    .archivepanelheader .searchplatform {padding-inline: 0.35em}
+    .archiveplatformword {
+        position: absolute; width: 1px;
+        height: 1px; overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .archiveplatformicon {
+        display: block; width: 16px;
+        height: 14px; margin: auto;
+        fill: currentColor; filter: drop-shadow(0 1px #000);
+    }
 }
 
 @media (max-width: 360px) {
     .archivepanelcount {width: 5em; font-size: 0.74rem}
-    .archivepanelheader .compactplatformicons,
-    .compactplatformicons :is(.detailplatforms,.detailclusters) {gap: 1px}
-    .archivepanelheader .compactplatformicons .searchplatform {
+    .archivepanelheader :is(.searchplatforms,.detailplatforms,.detailclusters) {gap: 1px}
+    .archivepanelheader .searchplatform {
         padding-inline: 0.25em; font-size: 0.75rem;
     }
-    .compactplatformicons .archiveplatformicon {width: 14px}
+    .archiveplatformicon {width: 14px}
 }
