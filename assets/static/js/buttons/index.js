@@ -1,5 +1,8 @@
 const source = "/assets/static/css/buttons.css";
-if (!document.head.querySelector('link[rel="stylesheet"][href="' + source + '"]')) {
+const existing = document.head.querySelector('link[rel="stylesheet"][href="' + source + '"]');
+if (existing) {
+    document.head.append(existing);
+} else {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
     stylesheet.href = source;
