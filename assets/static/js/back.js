@@ -1,7 +1,7 @@
 const button = document.querySelector(".pageback");
 const backsound = button && import("./clicksound.js");
 if (button) button.addEventListener("click", event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     void backsound.then(({clicksound}) => clicksound(event, true));
     if (button.hasAttribute("data-previewback") && window.parent !== window) {

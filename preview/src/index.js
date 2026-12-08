@@ -122,6 +122,7 @@ import {createsharing} from "./sharing.js";
     const errorsel = document.querySelector(".errors");
     const fatalel = document.querySelector(".fatal");
     const changeverbtn = document.querySelector(".changever");
+    const pageback = document.querySelector(".pageback");
     const frame = document.querySelector(".gameframe");
     const oopsaudio = document.querySelector(".oopsaudio");
     const link = document.querySelector(".link");
@@ -249,10 +250,9 @@ import {createsharing} from "./sharing.js";
     }
 
     function showdatapanel() {
+        closegame();
         datapanel?.classList.add("show");
         choicepanel?.classList.add("hidden");
-        document.body.classList.remove("playing");
-        closegame();
     }
 
     function showchoicepanel() {
@@ -292,6 +292,10 @@ import {createsharing} from "./sharing.js";
         }
         try {
             const xml = decodebase64utf8(levelbase64);
+            if (inputbox && inputbox.textContent.trim() !== xml) {
+                inputbox.textContent = xml;
+                highlight(inputbox);
+            }
             updatestatsfromxml(xml);
         } catch (error) {
             lateststats = null;
@@ -476,8 +480,16 @@ import {createsharing} from "./sharing.js";
     let gameopening = false;
     const gamecontroller = createcontroller({
         frame,
-        onerror: (message) => showerror(message),
+        onerror(message) {
+            if (document.body.classList.contains("nativeplaying")) document.body.classList.add("dxfailed");
+            showerror(message);
+        },
         onclose: () => closegame(),
+        onready: () => document.body.classList.remove("dxloading"),
+        onreload() {
+            document.body.classList.remove("dxfailed");
+            document.body.classList.add("dxloading");
+        },
         onpause(paused) {
             const focused = link === document.activeElement || linkpopup?.contains(document.activeElement);
             document.body.classList.toggle("dxpaused", paused);
@@ -500,6 +512,8 @@ import {createsharing} from "./sharing.js";
         changeverbtn.classList.add("active");
         document.body.classList.add("playing");
         document.body.classList.toggle("nativeplaying", game === "dx");
+        document.body.classList.toggle("dxloading", game === "dx");
+        document.body.classList.remove("dxfailed");
         choicepanel?.classList.add("hidden");
         datapanel?.classList.remove("show");
         gametoolong?.classList.remove("active");
@@ -521,7 +535,7 @@ import {createsharing} from "./sharing.js";
         gamecontroller.close();
         changeverbtn.classList.remove("active");
         gametoolong?.classList.remove("active");
-        document.body.classList.remove("playing", "nativeplaying");
+        document.body.classList.remove("playing", "nativeplaying", "dxloading", "dxfailed");
         if (levelbase64) {
             if (nopicker) {
                 datapanel?.classList.add("show");
@@ -536,6 +550,17 @@ import {createsharing} from "./sharing.js";
     }
 
     changeverbtn.addEventListener("click", () => {closegame()});
+
+    pageback?.addEventListener("click", event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (document.body.matches(".dxloading,.dxfailed")) {
+            event.preventDefault();
+            closegame();
+        } else if (!choicepanel.classList.contains("hidden")) {
+            event.preventDefault();
+            showdatapanel();
+        }
+    }, {capture: true});
 
     document.querySelectorAll(".choice").forEach((choice) => {
         choice.addEventListener("click", () => {
@@ -555,7 +580,6 @@ import {createsharing} from "./sharing.js";
         resetbutton.disabled = true;
         toggleeditor(false);
         showdatapanel();
-        closegame();
         updatelink();
     });
 

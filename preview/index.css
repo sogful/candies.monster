@@ -23,7 +23,8 @@ body {
     cursor: url("/assets/images/cursors/idle.cur"), default !important;
 }
 body.playing {overflow: hidden}
-.previewpage.playing > :is(.sitesettings,.sitemap,.pageback) {display: none}
+.previewpage.playing > :is(.sitesettings,.sitemap),
+.previewpage.playing:not(.dxloading,.dxfailed) > .pageback {display: none}
 .previewpage.nativeplaying .changever, .previewpage.nativeplaying .resetdata {display: none}
 .previewpage.nativeplaying:not(.dxpaused) > :is(.details,.linkbar,.linkpopup) {display: none}
 .previewroot:has(.playing) {overflow: clip}
@@ -177,7 +178,8 @@ a, .button {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-body.noui > *:not(.gameframe):not(.bg) {display: none !important}
+body.noui > *:not(.gameframe,.bg,.pageback),
+body.noui:not(.dxloading,.dxfailed) > .pageback {display: none !important}
 body.shareonly .details .resetdata {display: none !important}
 
 .changever, .linkbar, .details {

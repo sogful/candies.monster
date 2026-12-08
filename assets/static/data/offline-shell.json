@@ -1,5 +1,5 @@
 {
-  "version": "2f0475047f5be3ca",
+  "version": "4c3c5f7d16ad9e61",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -299,7 +299,7 @@
     "/assets/static/dependencies/prism.js": "35be6925a63299f9",
     "/assets/static/dependencies/twemoji.js": "d8db334b6e7d1edb",
     "/assets/static/dependencies/vscdarkplus.css": "c68105c1a605d499",
-    "/assets/static/js/back.js": "444074790c1b3323",
+    "/assets/static/js/back.js": "d86ff350a1685ebd",
     "/assets/static/js/buttons/index.js": "aff6ee8822dbcaa0",
     "/assets/static/js/buttons/render.js": "aaf3bfee27ab0081",
     "/assets/static/js/clicksound.js": "76b336cea812ec4b",
@@ -324,12 +324,12 @@
     "/index.html": "8aaa89992a2f30eb",
     "/preview/editor.html": "33aeb574b277fc85",
     "/preview/favicon.png": "270170a338f60474",
-    "/preview/index.css": "b99199e105fc2837",
-    "/preview/index.html": "85243b40d7e6a2c5",
+    "/preview/index.css": "0027094c83598660",
+    "/preview/index.html": "077875f6c779f776",
     "/preview/src/data.js": "aead107889754fae",
     "/preview/src/errors.js": "c6c550a5a3bd3ea8",
     "/preview/src/game.js": "a4a64d4e8f32fb54",
-    "/preview/src/index.js": "2e01a7cc3e96a762",
+    "/preview/src/index.js": "83d3e5d4dc2c21ba",
     "/preview/src/playtest.js": "7960576d935d6891",
     "/preview/src/sharing.js": "78c1cfd14d42d398",
     "/src/css/browser/candylist.css": "af890b429e4d2337",
@@ -413,5 +413,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "3d70cb385db6fa48"
   },
-  "bytes": 11471274
+  "bytes": 11472459
 }
