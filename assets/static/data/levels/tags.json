@@ -173,13 +173,13 @@
         }
     ],
     "features": {
-        "gravity": "/assets/images/objects/gravity.png",
-        "flying": "/assets/images/objects/flying.webp",
+        "gravity": "/assets/images/level/objects/gravity.png",
+        "flying": "/assets/images/level/objects/flying.webp",
         "water": "💧",
-        "split": "/assets/images/objects/splitcandy.png",
-        "night": "/assets/images/objects/nightlight.png",
+        "split": "/assets/images/level/objects/splitcandy.png",
+        "night": "/assets/images/level/objects/nightlight.png",
         "connected": "/assets/images/icons/link.svg",
-        "timefreeze": "/assets/images/objects/timefreeze.webp"
+        "timefreeze": "/assets/images/level/objects/timefreeze.webp"
     },
     "candylist": [
         "pauses",
@@ -195,10 +195,10 @@
         "complicated"
     ],
     "icons": {
-        "night level": "/assets/images/objects/nightlight.png",
-        "uses bugs": "/assets/images/objects/spider.png",
-        "kaizo": "/assets/images/objects/blade.png",
-        "modded": "/assets/images/stars/star0.png"
+        "night level": "/assets/images/level/objects/nightlight.png",
+        "uses bugs": "/assets/images/level/objects/spider.png",
+        "kaizo": "/assets/images/level/objects/blade.png",
+        "modded": "/assets/images/star0.png"
     },
     "backdrops": {
         "candy flick": [

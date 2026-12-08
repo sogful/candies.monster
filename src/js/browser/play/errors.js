@@ -54,7 +54,7 @@ export function crash(message, level, context) {
         });
         dismiss.addEventListener("click", close);
         const image = create("img", "failureimage");
-        image.src = "/assets/images/preview/oops.svg";
+        image.src = "/assets/images/omnom/oops.svg";
         image.alt = "";
         image.draggable = false;
         actions.append(copied, dismiss);

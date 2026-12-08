@@ -295,7 +295,7 @@
     white-space: nowrap; user-select: none;
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em #000;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 
 :is(.gameopen,.searchopen) .archivearrow {font-size: 0.8em}

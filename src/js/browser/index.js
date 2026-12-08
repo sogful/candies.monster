@@ -122,7 +122,7 @@ function createlevel(entry) {
     const features = element("div", "features");
     for (const name of entry.features || []) {
         if (!/^[a-z]+$/.test(name)) continue;
-        features.append(picture(`/assets/images/objects/${name}.png`, name, name));
+        features.append(picture(`/assets/images/level/objects/${name}.png`, name, name));
     }
     if (features.children.length > 4) {
         const more = element("button", "morefeatures clickable", "show more");

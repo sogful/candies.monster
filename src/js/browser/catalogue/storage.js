@@ -68,7 +68,7 @@ export function updatebadge(badge, stars) {
     badge.hidden = !Number.isSafeInteger(stars) || stars < 0;
     if (badge.hidden) return;
     const icon = document.createElement("img");
-    icon.src = `/assets/images/stars/star${Math.min(stars, 3)}.png`;
+    icon.src = `/assets/images/star${Math.min(stars, 3)}.png`;
     icon.alt = stars + (stars === 1 ? " star collected" : " stars collected");
     icon.draggable = false;
     badge.title = icon.alt;

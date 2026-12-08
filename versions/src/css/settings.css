@@ -19,7 +19,7 @@
     display: inline-flex; align-items: center;
     gap: 6px; min-height: 23px;
     font-size: 0.9em; line-height: 1.15;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 
 .archivechoices legend, .archivechoicetext {

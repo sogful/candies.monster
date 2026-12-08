@@ -150,5 +150,5 @@ export function languagename(locale) {
 export function languageflag(locale) {
     const tag = languagetag(locale).toLowerCase();
     const code = /^zh-hant(?:-|$)/.test(tag) ? "zh-hant" : tag === "pt-br" ? "br" : tag.split("-")[0];
-    return flags.has(code) ? "/assets/images/flags/" + code + ".webp" : "";
+    return flags.has(code) ? "/assets/images/edit/flags/" + code + ".webp" : "";
 }

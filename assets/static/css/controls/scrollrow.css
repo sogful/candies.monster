@@ -51,6 +51,6 @@
 .scrollrowvertical > .scrollrowprevious img {transform: rotate(90deg)}
 .scrollrowvertical > .scrollrownext img {transform: rotate(-90deg)}
 .scrollrowdragging, .scrollrowdragging * {
-    cursor: url("/assets/images/cursors/active.cur"),grabbing;
+    cursor: url("/assets/static/active.cur"),grabbing;
     user-select: none;
 }

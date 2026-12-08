@@ -4,5 +4,5 @@ if (document.documentElement.classList.contains("oldhome")) void import("./js/si
 
 startfavicon({onimage(image) {
     window.sheetimg = image;
-    if (document.documentElement.style.filter === "invert(1)") image.src = "/assets/images/wonderful.png";
+    if (document.documentElement.style.filter === "invert(1)") image.src = "/assets/images/omnom/wonderful.png";
 }}).catch(() => {});

@@ -20,7 +20,7 @@ body {
 
     background-color: black;
 
-    cursor: url("/assets/images/cursors/idle.cur"), default !important;
+    cursor: url("/assets/static/idle.cur"), default !important;
 }
 body.playing {overflow: hidden}
 .previewpage.playing > :is(.sitesettings,.sitemap),
@@ -35,11 +35,11 @@ body.playing {overflow: hidden}
     overflow: clip;
 }
 body:active, body:focus, body:focus-within, body:target, body:active * {
-    cursor: url("/assets/images/cursors/active.cur"), default !important;
+    cursor: url("/assets/static/active.cur"), default !important;
 }
 :any-link {
     color: #8feeff; text-decoration: none !important;
-    cursor: url("/assets/images/cursors/link.cur"), default !important;
+    cursor: url("/assets/static/link.cur"), default !important;
 }
 * {
     cursor: inherit !important; 
@@ -52,7 +52,7 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
     justify-content: center !important;
     align-items: center !important;
     width: 100%; height: 100vh;
-    background-image: url("../assets/images/preview/tile.webp");
+    background-image: url("../assets/images/bgs/tile.webp");
     background-repeat: repeat; background-size: auto;
     opacity: 0.25; z-index: -1;
     top: 0; left: 0; right: 0; bottom: 0;

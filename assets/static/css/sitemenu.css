@@ -41,7 +41,7 @@
     display: grid; place-items: center;
     width: var(--settingssize); height: var(--settingssize);
     padding: 7px; border: 0;
-    cursor: url("/assets/images/cursors/link.cur"),pointer;
+    cursor: url("/assets/static/link.cur"),pointer;
 }
 
 .sitesettings img {
@@ -84,7 +84,7 @@
     text-decoration: none; background: none;
     font: inherit; -webkit-text-stroke: inherit;
     paint-order: inherit; text-shadow: inherit;
-    cursor: url("/assets/images/cursors/link.cur"),pointer;
+    cursor: url("/assets/static/link.cur"),pointer;
 }
 
 .sitemap .sitemapsection {

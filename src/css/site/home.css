@@ -13,7 +13,7 @@
     background-position: center; background-repeat: no-repeat;
     font-family: var(--sitefont,"Good Dog"); color: #fff;
     user-select: none; -webkit-user-drag: none;
-    cursor: url("/assets/images/cursors/idle.cur"), default;
+    cursor: url("/assets/static/idle.cur"), default;
 }
 
 .chuzz:not(.levelopen) .homepage {
@@ -31,7 +31,7 @@
 
 .homepage :any-link {
     color: #8feeff; text-decoration: none;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 
 .resourceblurb {
@@ -39,10 +39,10 @@
 }
 
 .homepage .clickable, .homepage .navlink, .homepage .fun {
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 
-.homepage :active {cursor: url("/assets/images/cursors/active.cur"), default}
+.homepage :active {cursor: url("/assets/static/active.cur"), default}
 
 .homepage * {scrollbar-width: none}
 .homepage ::-webkit-scrollbar {display: none}

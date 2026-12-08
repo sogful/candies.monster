@@ -13,10 +13,10 @@ const groups = [
     ["assets/fonts", /\.(?:woff2?|ttf|otf)$/],
     ["assets/images/buttons", /\.(?:png|svg|webp)$/],
     ["assets/images/icons", /\.(?:png|svg|webp)$/],
-    ["assets/images/objects", /\.(?:png|svg|webp)$/],
-    ["assets/images/stars", /\.(?:png|svg|webp)$/],
+    ["assets/images/level/objects", /\.(?:png|svg|webp)$/],
+    ["assets/images", /^star[0-3]\.png$/],
     ["assets/images/level", /^(?!(?:objects\.webp|sources\.json)$).*\.(?:webp|json|svg)$/],
-    ["assets/images/cursors", /\.cur$/]
+    ["assets/static", /^(?:active|idle|link)\.cur$/]
 ];
 
 async function collect(folder, pattern, deep) {
@@ -34,14 +34,14 @@ for (const [folder, pattern] of groups) {
 for (const path of [
     "assets/static/data/ads.json", "assets/static/data/backgrounds.json", "assets/static/data/candylist.json",
     "assets/static/data/credits.json", "assets/static/data/emojinames.json", "assets/images/branding/logo.svg",
-    "assets/images/branding/logotiny.webp", "assets/images/preview/tile.webp", "assets/images/bgs/rainbowtiny.webp",
+    "assets/images/branding/logotiny.webp", "assets/images/bgs/tile.webp", "assets/images/bgs/rainbowtiny.webp",
     "assets/images/bgs/cardboard.webp"
 ]) files.add(path);
 
 /*//////////////////////////////////////////////////////////////////////*/
 
 const pattern = /\/assets\/[\w./%()@+-]+?\.(?:js|css|json|woff2?|otf|ttf|jpg|jpeg|png|svg|webp|avif|gif|cur|mp3|ogg)(?=[?#"'\x60\s),\]]|$)/gi;
-const optional = /\/(?:images\/(?:branding\/embeds\/|level\/high\/|preview\/(?:dx|h5dx|famobi)banner\.png))/;
+const optional = /\/images\/(?:branding\/(?:embeds\/|(?:dx|h5dx|famobi)banner\.png)|level\/high\/)/;
 for (const filename of files) {
     if (!/\.(?:html|css|js|json)$/.test(filename)) continue;
     const source = await readFile(new URL(filename, root), "utf8");

@@ -21,7 +21,7 @@
     background: #e9a856 url("/assets/images/bgs/original.avif") center/cover fixed;
     color: #fff; font: 1.25rem/1.2 var(--sitefont, "Good Dog");
     -webkit-text-stroke: 0.175em #000; text-shadow: 0 0.15em 0 #000;
-    paint-order: stroke fill; cursor: url("/assets/images/cursors/idle.cur"), default;
+    paint-order: stroke fill; cursor: url("/assets/static/idle.cur"), default;
 }
 .page, .workspace, .editor {
     display: flex; flex-direction: column;
@@ -44,7 +44,7 @@
     width: 100%; min-height: min(200px, 40dvh);
     display: flex; align-items: center;
     justify-content: center; padding: 1em;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 .intake .input span {
     -webkit-text-stroke: 0.175em #000; text-shadow: 0 0.15em 0 #000;
@@ -72,7 +72,7 @@ button, select, input, textarea {font: inherit}
     background: none; color: #fff;
     -webkit-text-stroke: 0.175em #000; text-shadow: 0 0.15em 0 #000;
     paint-order: stroke fill; text-decoration: none;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 .buttonart:hover:not(:disabled), .buttonart:focus-visible {filter: brightness(1.18)}
 .buttonart:active:not(:disabled) {scale: 0.96}
@@ -95,7 +95,7 @@ label {min-width: 0}
 }
 .editorpage .dropdown .dropdownbutton {
     position: relative; padding-right: 24px;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 .editorpage .dropdownbutton::after {
     position: absolute; right: 9px;

@@ -49,7 +49,7 @@
     --fileink: 0,0,0;
     border: 0; border-radius: 4px;
     background: rgba(var(--fileink),0.24); text-align: left;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 .mediatree .spritefile:is(:hover,:focus-visible,[aria-pressed="true"]) {background: rgba(var(--fileink),0.5)}
 .mediatree .spritefile.mediamodified {--fileink: 34,24,14}
@@ -79,7 +79,7 @@
     padding: 0; border: 0;
     background: rgba(255,212,0,0.08);
     box-shadow: inset 0 0 0 calc(1px / var(--media-scale,1)) #ffff0080;
-    cursor: url("/assets/images/cursors/link.cur"),pointer;
+    cursor: url("/assets/static/link.cur"),pointer;
 }
 .textureframes.nooutlines .spriteframe {background: none; box-shadow: none}
 .textureframes .spriteframe:is(:hover,:focus-visible,[aria-pressed="true"]) {
@@ -162,7 +162,7 @@
     width: 25px; height: 25px;
     flex: none; border: 0;
     padding: 3px; border-radius: 50%;
-    background: transparent; cursor: url("/assets/images/cursors/link.cur"),pointer;
+    background: transparent; cursor: url("/assets/static/link.cur"),pointer;
 }
 .mediacontrols button:hover, .mediacontrols button:focus-visible {background: rgba(255,255,255,0.16)}
 .mediacontrols button img {width: 19px; height: 19px; object-fit: contain}

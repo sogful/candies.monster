@@ -65,7 +65,7 @@ document.addEventListener("click", event => {
         });
         document.documentElement.style.filter = "invert(1)";
         document.documentElement.style.animation = "shake 2s ease-in-out infinite";
-        if (window.sheetimg) window.sheetimg.src = "/assets/images/wonderful.png";
+        if (window.sheetimg) window.sheetimg.src = "/assets/images/omnom/wonderful.png";
 
         document.querySelector(".sbuttons").remove();
         document.querySelector(".github")?.remove();

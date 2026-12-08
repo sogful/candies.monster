@@ -6,7 +6,7 @@
     padding: 0; border: 0;
     color: #fff; font-family: var(--sitefont,"Good Dog"),sans-serif;
     font-size: calc(var(--archivecontrol) * 0.78); line-height: 1;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 
 .archiveinfobutton span {

@@ -16,7 +16,7 @@
 .headerpickicon, .headerreseticon, .headerdownloadicon {
     position: absolute; padding: 0;
     border: 0; background: none;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 .headerpickicon {
     inset: 0 -4px -4px 0; display: flex;
@@ -56,11 +56,11 @@
 .editorheader .headerclose {
     grid-area: close; justify-self: end;
     width: 33px; min-width: 0;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
 }
 .headerarrow {
     border: 0; padding: 0;
-    background: transparent; cursor: url("/assets/images/cursors/link.cur"), pointer;
+    background: transparent; cursor: url("/assets/static/link.cur"), pointer;
 }
 .headerarrow img {display: block}
 .headerprevious {grid-area: previous; justify-self: start}

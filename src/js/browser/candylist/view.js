@@ -25,7 +25,7 @@ export function rankings(entry) {
         const rank = document.createElement("span");
         rank.textContent = "#" + row.rank;
         const star = document.createElement("img");
-        star.src = "/assets/images/stars/star" + row.stars + ".png";
+        star.src = "/assets/images/star" + row.stars + ".png";
         star.alt = row.stars + " stars";
         const score = document.createElement("span");
         score.textContent = (row.pauseless ? "pauseless " : "") + "(" + Math.round(row.points) + "p)";

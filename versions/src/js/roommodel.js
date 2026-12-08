@@ -251,7 +251,7 @@ export async function roommodel(canvas) {
             return response.arrayBuffer();
         }),
         getimage(path + "omnom.png"),
-        getimage("/assets/images/wonderful.png"),
+        getimage("/assets/images/omnom/wonderful.png"),
         getimage("/assets/images/level/starglow.webp")
     ]);
     const pipeline = program(gl, vertex, fragment);

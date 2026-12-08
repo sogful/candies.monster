@@ -82,7 +82,7 @@
 }
 
 .downloadpopup a, .downloadpopup a * {
-    cursor: url("/assets/images/cursors/link.cur"), pointer !important;
+    cursor: url("/assets/static/link.cur"), pointer !important;
 }
 .downloadpopup {
     user-select: text; -webkit-user-select: text;

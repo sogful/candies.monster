@@ -101,7 +101,7 @@
 .searchclear[hidden] {display: none}
 
 .searchclear, .searchclear * {
-    cursor: url("/assets/images/cursors/link.cur"), pointer !important;
+    cursor: url("/assets/static/link.cur"), pointer !important;
 }
 
 .versionhome.pageback {
@@ -164,7 +164,7 @@
     padding: 0.25em clamp(0.22em,0.8vw,0.7em); border: 0;
     background: transparent; color: #fff;
     font: inherit; white-space: nowrap;
-    cursor: url("/assets/images/cursors/link.cur"), pointer;
+    cursor: url("/assets/static/link.cur"), pointer;
     -webkit-text-stroke: 0.15em #000; paint-order: stroke fill;
     text-shadow: 0 0.12em 0 #000;
 }
@@ -203,7 +203,7 @@
 }
 
 .searchjump, .searchjump * {
-    color: #8feeff; cursor: url("/assets/images/cursors/link.cur"), pointer !important;
+    color: #8feeff; cursor: url("/assets/static/link.cur"), pointer !important;
 }
 
 .searchresults .downloadbutton.searchdim {opacity: 0.25}

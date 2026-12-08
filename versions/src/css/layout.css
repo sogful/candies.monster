@@ -107,7 +107,7 @@
 
 .gamecircle .gameicon, .gamecircle .gameicon *,
 .backbutton:hover, .backbutton:hover * {
-    cursor: url("/assets/images/cursors/link.cur"), pointer !important;
+    cursor: url("/assets/static/link.cur"), pointer !important;
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -126,7 +126,7 @@
 }
 
 .sharetitle .sharelink, .sharetitle .sharelink * {
-    cursor: url("/assets/images/cursors/link.cur"), pointer !important;
+    cursor: url("/assets/static/link.cur"), pointer !important;
 }
 
 .sharelink svg {

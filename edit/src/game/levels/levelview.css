@@ -121,7 +121,7 @@
     color: #fff; background: transparent;
     font: inherit; text-align: center;
     container-type: inline-size;
-    cursor: url("/assets/images/cursors/link.cur"),pointer;
+    cursor: url("/assets/static/link.cur"),pointer;
 }
 .levelpackart {
     position: absolute; inset: 0;
@@ -184,7 +184,7 @@
 .levelpickarrow, .levelpickback {
     display: inline-grid; place-items: center;
     border: 0; padding: 0;
-    background: transparent; cursor: url("/assets/images/cursors/link.cur"),pointer;
+    background: transparent; cursor: url("/assets/static/link.cur"),pointer;
 }
 .levelpickarrow {
     position: absolute; top: 50%;
@@ -272,7 +272,7 @@
     aspect-ratio: 1; min-width: 0;
     padding: 0; border: 0;
     background: transparent; color: #fff;
-    font: inherit; cursor: url("/assets/images/cursors/link.cur"),pointer;
+    font: inherit; cursor: url("/assets/static/link.cur"),pointer;
 }
 .levelpicktile::before {
     content: ""; inset: 4.128% 7.799% 4.128% 4.128%;

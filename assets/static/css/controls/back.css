@@ -3,7 +3,7 @@
     left: var(--pagebackinset,10px); z-index: 100;
     display: flex; width: var(--pagebacksize,42px);
     height: var(--pagebacksize,42px); padding: 0;
-    cursor: url("/assets/images/cursors/link.cur"),pointer !important;
+    cursor: url("/assets/static/link.cur"),pointer !important;
 }
 .pageback img {
     width: 100%; height: 100%;

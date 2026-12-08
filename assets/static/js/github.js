@@ -3,7 +3,7 @@ repository.className = "github clickable";
 repository.href = "https://github.com/sogful/candies.monster";
 repository.setAttribute("aria-label", "github repository");
 const mark = document.createElement("img");
-mark.src = "/assets/images/github.png";
+mark.src = "/assets/images/misc/github.png";
 mark.alt = "";
 mark.draggable = false;
 repository.append(mark);

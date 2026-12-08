@@ -141,7 +141,7 @@ export function leveldetails() {
 
     function stat(label, value) {
         const row = create("div", "levelstat");
-        const icons = {favourites: "/assets/images/level/star.webp", plays: "/assets/images/buttons/playcount.svg", objects: "/assets/images/objects/spider.png"};
+        const icons = {favourites: "/assets/images/level/star.webp", plays: "/assets/images/buttons/playcount.svg", objects: "/assets/images/level/objects/spider.png"};
         const icon = create("span", "levelstaticon");
         icon.append(image(icons[label], "", ""));
         row.append(icon, create("strong", "levelvalue", String(value)), create("span", "levellabel", label));
@@ -341,7 +341,7 @@ export function leveldetails() {
         sharing.type = "button";
         sharing.setAttribute("aria-label", "share level");
         sharing.setAttribute("aria-expanded", "false");
-        sharing.append(image("/assets/images/preview/share.png", "", ""));
+        sharing.append(image("/assets/images/buttons/share.png", "", ""));
         actions.append(download, sharing, share(entry, sharing));
         const utilities = create("div", "levelutilities");
         utilities.append(inspection(entry), actions);
