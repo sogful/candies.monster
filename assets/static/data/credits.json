@@ -53,7 +53,7 @@
             "entries": [
                 {
                     "name": "dragonland3030",
-                    "subtitle": "provided a gigantic amount of drives with apks and ipas",
+                    "subtitle": "provided hundreds of version links in form of drives and other uploads",
                     "size": "largest"
                 },
                 {
@@ -75,11 +75,6 @@
                 },
                 {
                     "name": "PigDoggo"
-                },
-                {
-                    "name": "stuffed18",
-                    "subtitle": "ipa archive",
-                    "url": "https://stuffed18.github.io/ipa-archive-updated/"
                 }
             ]
         },
@@ -136,7 +131,7 @@
                     "size": "small"
                 },
                 {
-                    "name": "iPhone OS/iOS App Store Archive USA",
+                    "name": "iphone os/ios app store archive usa",
                     "subtitle": "early ctr free, lite and hd versions",
                     "url": "https://archive.org/details/@seychell_s_phone_collection_000"
                 },
@@ -198,6 +193,11 @@
                     "size": "large"
                 },
                 {
+                    "name": "stuffed18",
+                    "subtitle": "ipa archive",
+                    "url": "https://stuffed18.github.io/ipa-archive-updated/"
+                },
+                {
                     "name": "Bingies24",
                     "subtitle": "uhq vector of the candy",
                     "size": "large"
@@ -219,7 +219,6 @@
                 },
                 {
                     "name": "debugging.games",
-                    "subtitle": "debug symbols archive",
                     "url": "https://debugging.games/",
                     "size": "large"
                 },
