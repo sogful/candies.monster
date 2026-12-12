@@ -66,8 +66,8 @@ export function diagnostic(message, context = {}) {
 function reportable(detail) {
     const [summary, ...lines] = detail.split("\n");
     const reason = lines.find(line => line.startsWith("reason: "))?.slice(8);
-    if (summary.includes(" asset: ")) return true;
     if (routinereasons.has(reason)) return false;
+    if (summary.includes(" asset: ")) return Boolean(reason);
     return Boolean(reason || lines.some(line => line.startsWith("at ") && !line.includes("/_framework/")));
 }
 
