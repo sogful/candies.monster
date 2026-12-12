@@ -82,8 +82,11 @@ namespace CutTheRopeDX.Browser
                 "menu" => path is "images/skin_selection.webp" or "images/backgrounds/skin_bg.webp",
                 "candy" => path == (index == 0 ? "images/candies/obj_candy_01_new.webp" : $"images/candies/obj_candy_{index + 1:D2}.webp"),
                 "trace" => path == "images/fingertrace_skin.webp",
-                "omnom" => path.StartsWith("images/char_", StringComparison.Ordinal) || path is "images/fx_sleep.webp" or "images/fx_bubbles.webp",
-                "backgrounds" => path.StartsWith("images/backgrounds/bgr_", StringComparison.Ordinal) || path.StartsWith("images/bgr_", StringComparison.Ordinal),
+                "omnom" => path is "images/char_animations.webp" or "images/char_animations2.webp"
+                    or "images/char_animations3.webp" or "images/char_animations_smooth.webp"
+                    or "images/char_animations_body_prehistoric.webp" or "images/char_animations_experiments.webp"
+                    or "images/hat_halloween.webp" or "images/hat_xmas.webp"
+                    or "images/fx_sleep.webp" or "images/fx_bubbles.webp",
                 _ => false,
             };
         }
@@ -109,10 +112,11 @@ namespace CutTheRopeDX.Browser
         {
             HashSet<string> paths = [];
             string[] extra = PackConfig.previewbackgrounds(pack);
-            if (extra.Length > 0 && !covers) add(paths, extra);
+            if (covers) add(paths, [PackConfig.previewbackgroundimage(pack)]);
+            else if (extra.Length > 0) add(paths, extra);
             else if (PackConfig.isbackgroundpack(pack))
             {
-                add(paths, covers ? PackConfig.Packs[pack].BoxCovers : PackConfig.Packs[pack].BoxBackgrounds);
+                add(paths, PackConfig.Packs[pack].BoxBackgrounds);
             }
             return [.. paths];
         }

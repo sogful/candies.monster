@@ -47,6 +47,45 @@ namespace CutTheRopeDX.Tests
 
         [Theory]
         [InlineData(1280, 720)]
+        [InlineData(390, 844)]
+        public void tallmapsignoreoffscreenobjectsandpreviewvertically(int width, int height)
+        {
+            _ = HeadlessGame.Boot();
+            CustomLevelSession.Activate("preview.xml");
+            try
+            {
+                LayoutSurfaces.WithSurface(width, height, () =>
+                {
+                    XElement map = XElement.Parse("""
+                        <map>
+                          <layer name="settings">
+                            <map width="640" height="2048" gridSize="32"/>
+                            <gameDesign ropePhysicsSpeed="1"/>
+                          </layer>
+                          <layer name="Objects">
+                            <candy x="320" y="928"/>
+                            <target x="640" y="928"/>
+                            <star x="-576" y="1056"/>
+                            <star x="992" y="2048"/>
+                          </layer>
+                        </map>
+                        """);
+                    GameScene scene = HeadlessGame.LoadScenarioMap(map);
+                    var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                    Rectangle bounds = (Rectangle)typeof(GameScene).GetField("cameraBounds", flags).GetValue(scene);
+                    Rectangle window = (Rectangle)typeof(GameScene).GetField("cameraWindow", flags).GetValue(scene);
+                    Camera2D camera = (Camera2D)typeof(GameScene).GetField("camera", flags).GetValue(scene);
+                    Assert.Equal(1920f, bounds.w, 0.01);
+                    Assert.Equal(6144f, bounds.h, 0.01);
+                    Assert.Equal(bounds.x + ((bounds.w - window.w) / 2f), camera.pos.X, 1f);
+                    Assert.Equal(bounds.h - window.h, camera.pos.Y, 1f);
+                });
+            }
+            finally {CustomLevelSession.Clear();}
+        }
+
+        [Theory]
+        [InlineData(1280, 720)]
         [InlineData(1024, 768)]
         [InlineData(720, 1280)]
         public void worldheightstaysconstant(int width, int height)

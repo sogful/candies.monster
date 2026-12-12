@@ -36,7 +36,7 @@ index ec07b8b..85b6fca 100644
  
              byte[] pixels = region.Bytes;
 diff --git a/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs b/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs
-index 88e915a..78e6677 100644
+index 88e915a..04dc88b 100644
 --- a/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs
 +++ b/src/CutTheRopeDX.Browser/Browser/BrowserContentStore.cs
 @@ -1,10 +1,13 @@
@@ -89,7 +89,7 @@ index 88e915a..78e6677 100644
 +                "candy" when index < 0 => Enumerable.Range(1, 51).Any(slot => customizationavailable(group, slot)),
 +                "candy" => index == 0 || saved.Contains($"images/candies/obj_candy_{index + 1:D2}.webp"),
 +                "trace" => saved.Contains("images/fingertrace_skin.webp"),
-+                "background" when index == -1 => Enumerable.Range(1, PackConfig.Packs.Count - 1).Any(pack => customizationavailable(group, pack)),
++                "background" when index == -1 => PackConfig.previewbackgroundindices().Any(pack => customizationavailable(group, pack)),
 +                "background" => index == 0 || (PackConfig.ispreviewbackground(index)
 +                    && previewcontent.backgroundpaths(index, false).All(saved.Contains)
 +                    && previewcontent.backgroundpaths(index, true).All(saved.Contains)),
@@ -101,7 +101,7 @@ index 88e915a..78e6677 100644
 +        {
 +            if (group == "backgrounds")
 +            {
-+                return Enumerable.Range(0, PackConfig.Packs.Count)
++                return PackConfig.previewbackgroundindices()
 +                    .Where(pack => customizationavailable("background", pack))
 +                    .SelectMany(pack => previewcontent.backgroundpaths(pack, true))
 +                    .Where(customizationpaths.Contains);
@@ -164,7 +164,7 @@ index 88e915a..78e6677 100644
 +            string[] images = [.. customizationassets(group, index).Distinct(StringComparer.Ordinal)
 +                .Where(path => !_cache.ContainsKey(path) && !customization.ContainsKey(path))];
 +            Task fetchimages = ParallelPump.RunAsync(images, PreloadConcurrency, fetchcustomization, _ => {});
-+            if (group != "omnom" || customizationsounds.Length == 0)
++            if (group != "omnomsounds" || customizationsounds.Length == 0)
 +            {
 +                await fetchimages;
 +                return;
@@ -1613,7 +1613,7 @@ index db665e7..9d65b9f 100644
  
          /// <summary>
 diff --git a/src/CutTheRopeDX.Core/GameMain/CandySelectionView.cs b/src/CutTheRopeDX.Core/GameMain/CandySelectionView.cs
-index 02b24ef..f52a574 100644
+index 02b24ef..76df901 100644
 --- a/src/CutTheRopeDX.Core/GameMain/CandySelectionView.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/CandySelectionView.cs
 @@ -1,5 +1,6 @@
@@ -1671,6 +1671,15 @@ index 02b24ef..f52a574 100644
              downItemImage.anchor = downItemImage.parentAnchor = 18;
              downItemImage.y = itemYOffset;
              if (doRestoreTransparency)
+@@ -388,7 +385,7 @@ namespace CutTheRopeDX.GameMain
+             if (gridContainer != null)
+             {
+                 gridContainer.width = state.Grid.width;
+-                gridContainer.height = state.Grid.height;
++                gridContainer.height = state.Grid.height + (previewlayout ? 12 : 0);
+             }
+ 
+             _ = currentContainer.AddChild(state.Grid);
 @@ -420,7 +417,7 @@ namespace CutTheRopeDX.GameMain
              slotButtons = [];
              activePreviewBackend = null;
@@ -1730,7 +1739,18 @@ index 02b24ef..f52a574 100644
          }
  
          /// <summary>
-@@ -1139,19 +1138,23 @@ namespace CutTheRopeDX.GameMain
+@@ -601,7 +600,9 @@ namespace CutTheRopeDX.GameMain
+ 
+             currentContainer.anchor = currentContainer.parentAnchor = 10;
+             currentContainer.width = (int)layout.GridWidth;
+-            currentContainer.height = (int)layout.WindowHeight;
++            currentContainer.height = previewlayout
++                ? (int)MathF.Max(1f, ScreenPresentation.Instance.Snapshot.VisibleBounds.h - layout.WindowTop)
++                : (int)layout.WindowHeight;
+             currentContainer.y = layout.WindowTop;
+ 
+             Vector scroll = currentContainer.GetScroll();
+@@ -1139,19 +1140,23 @@ namespace CutTheRopeDX.GameMain
              string textKey,
              MenuButtonId buttonId,
              FontGeneric font,
@@ -1757,7 +1777,7 @@ index 02b24ef..f52a574 100644
              _ = buttonDown.AddChild(downText);
  
              Button button = new Button().InitWithUpElementDownElementandID(buttonUp, buttonDown, buttonId);
-@@ -1303,7 +1306,8 @@ namespace CutTheRopeDX.GameMain
+@@ -1303,7 +1308,8 @@ namespace CutTheRopeDX.GameMain
          /// <returns>The configured candy selection menu view.</returns>
          public static MenuView CreateCandySelection(
              IButtonDelegation buttonDelegate,
@@ -1767,7 +1787,7 @@ index 02b24ef..f52a574 100644
          {
              MenuView menuView = new();
  
-@@ -1332,14 +1336,20 @@ namespace CutTheRopeDX.GameMain
+@@ -1332,15 +1338,22 @@ namespace CutTheRopeDX.GameMain
              CoverBackground(visibleBounds);
  
              FontGeneric font = Application.GetFont(Resources.Fnt.BigFont);
@@ -1783,16 +1803,19 @@ index 02b24ef..f52a574 100644
              _ = background.AddChild(omNomTabButton);
 -            traceTabButton = CreateTabButton("TRACES_BTN", MenuButtonId.TraceSelect, font, buttonDelegate);
 -            _ = background.AddChild(traceTabButton);
+-
 +            traceTabButton = !preview || previewavailability.allows("trace", -1)
 +                ? CreateTabButton("TRACES_BTN", MenuButtonId.TraceSelect, font, buttonDelegate) : null;
 +            if (traceTabButton != null) _ = background.AddChild(traceTabButton);
 +            backgroundtab = preview && previewavailability.allows("background", -1)
 +                ? CreateTabButton("Background", backgroundtabid, font, buttonDelegate, literal: true) : null;
 +            if (backgroundtab != null) _ = background.AddChild(backgroundtab);
- 
++
++            previewlayout = preview;
              SkinSelectionLayout layout = LayoutFor(ScreenPresentation.Instance.Snapshot);
              PlaceTabs(layout);
-@@ -1363,7 +1373,7 @@ namespace CutTheRopeDX.GameMain
+ 
+@@ -1363,7 +1376,7 @@ namespace CutTheRopeDX.GameMain
              PlaceWindow(layout);
              UpdateTabButtonStates(); // Set initial tab button states (candy active)
              AttachCurrentModeGrid();
@@ -2336,15 +2359,10 @@ index e1157ea..7895482 100644
                  Timeline currentTimeline = hudStar[i].GetCurrentTimeline();
                  currentTimeline?.StopTimeline();
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs b/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs
-index a5bcdcd..01c90c4 100644
+index a5bcdcd..a1f67b0 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameScene.Show.cs
-@@ -30,10 +30,13 @@ namespace CutTheRopeDX.GameMain
-             LoadAllLevelMetadata(map, mapScale, mapOffsetY, out float mapOffsetX, out int mapGridOffsetX, out int mapGridOffsetY);
-             mapOriginX = mapOffsetX + mapGridOffsetX;
-             mapOriginY = mapOffsetY + mapGridOffsetY;
-+            previewcamera(map, mapScale);
- 
+@@ -34,6 +34,8 @@ namespace CutTheRopeDX.GameMain
              // Load all game objects from XML
              LoadObjectsFromMap(map, mapScale, mapOffsetX, mapOffsetY, mapGridOffsetX, mapGridOffsetY);
  
@@ -2353,42 +2371,7 @@ index a5bcdcd..01c90c4 100644
              // Claim candies that start inside a claw before a taut authored rope gets its first
              // constraint pass. The normal hand update still owns all later catches and releases.
              UpdateHands(0f);
-@@ -164,12 +167,48 @@ namespace CutTheRopeDX.GameMain
-             return string.IsNullOrWhiteSpace(levelName) ? null : Application.GetString(levelName);
-         }
- 
-+        private void previewcamera(XElement map, float scale)
-+        {
-+            if (!CustomLevelSession.IsActive) return;
-+            float left = cameraBounds.x;
-+            float top = cameraBounds.y;
-+            float right = left + cameraBounds.w;
-+            float bottom = top + cameraBounds.h;
-+            foreach (XElement layer in map.Elements("layer"))
-+            {
-+                if (layer.Attribute("name")?.Value == "settings") continue;
-+                foreach (XElement item in layer.Elements())
-+                {
-+                    if (item.Name.LocalName.StartsWith("tutorial", System.StringComparison.OrdinalIgnoreCase)
-+                        || !string.IsNullOrWhiteSpace(item.Attribute("path")?.Value)) continue;
-+                    if (!float.TryParse(item.Attribute("x")?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
-+                        || !float.TryParse(item.Attribute("y")?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float y)) continue;
-+                    x = (x * scale) + mapOriginX;
-+                    y = (y * scale) + mapOriginY;
-+                    if (!float.IsFinite(x) || !float.IsFinite(y)) continue;
-+                    float tolerance = 32f * scale;
-+                    if (x < left - tolerance) left = x;
-+                    if (y < top - tolerance) top = y;
-+                    if (x > right + tolerance) right = x;
-+                    if (y > bottom + tolerance) bottom = y;
-+                }
-+            }
-+            cameraBounds = new Rectangle(left, top, right - left, bottom - top);
-+            previewwindow(ScreenPresentation.Instance.Snapshot);
-+        }
-+
-         /// <summary>
-         /// Positions the camera for the newly loaded map and sets the initial camera movement mode.
+@@ -169,7 +171,13 @@ namespace CutTheRopeDX.GameMain
          /// </summary>
          public void StartCamera()
          {
@@ -2402,12 +2385,12 @@ index a5bcdcd..01c90c4 100644
              if (CameraCanTravel(snapshot))
              {
                  ignoreTouches = true;
-@@ -186,14 +225,14 @@ namespace CutTheRopeDX.GameMain
+@@ -186,14 +194,14 @@ namespace CutTheRopeDX.GameMain
                  Rectangle range = CameraTrackingRange();
                  float cameraStartX;
                  float cameraStartY;
 -                if (mapWidth > SCREEN_WIDTH)
-+                if (cameraBounds.w > cameraWindow.w)
++                if (usepreviewwindow ? cameraBounds.w > cameraWindow.w : mapWidth > SCREEN_WIDTH)
                  {
 -                    cameraStartX = constrainedPoint.pos.X > range.x + (mapWidth / 2f)
 +                    cameraStartX = constrainedPoint.pos.X > range.x + (cameraBounds.w / 2f)
@@ -2420,19 +2403,35 @@ index a5bcdcd..01c90c4 100644
                  {
                      cameraStartX = range.x;
                      cameraStartY = range.y;
-@@ -204,8 +243,8 @@ namespace CutTheRopeDX.GameMain
+@@ -204,8 +212,24 @@ namespace CutTheRopeDX.GameMain
                      cameraStartY = range.y + range.h;
                  }
                  Vector boundedCamera = BoundedCameraPosition(
 -                    constrainedPoint.pos.X - (SCREEN_WIDTH / 2f),
 -                    constrainedPoint.pos.Y - (SCREEN_HEIGHT / 2f));
-+                    constrainedPoint.pos.X - ((CustomLevelSession.IsActive ? cameraWindow.w : SCREEN_WIDTH) / 2f),
-+                    constrainedPoint.pos.Y - ((CustomLevelSession.IsActive ? cameraWindow.h : SCREEN_HEIGHT) / 2f));
++                    constrainedPoint.pos.X - ((usepreviewwindow ? cameraWindow.w : SCREEN_WIDTH) / 2f),
++                    constrainedPoint.pos.Y - ((usepreviewwindow ? cameraWindow.h : SCREEN_HEIGHT) / 2f));
++
++                if (usepreviewwindow)
++                {
++                    float horizontaltravel = range.w / cameraWindow.w;
++                    float verticaltravel = range.h / cameraWindow.h;
++                    if (horizontaltravel >= verticaltravel)
++                    {
++                        cameraStartX = boundedCamera.X > range.x + (range.w / 2f) ? range.x : range.x + range.w;
++                        cameraStartY = boundedCamera.Y;
++                    }
++                    else
++                    {
++                        cameraStartX = boundedCamera.X;
++                        cameraStartY = boundedCamera.Y > range.y + (range.h / 2f) ? range.y : range.y + range.h;
++                    }
++                }
  
                  // Seat the tracked position at the authored start point and let the fit derive the
                  // rest from it, the way every later frame does.
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameScene.Update.cs b/src/CutTheRopeDX.Core/GameMain/GameScene.Update.cs
-index 0961f52..211dc6a 100644
+index 0961f52..868d62b 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameScene.Update.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameScene.Update.cs
 @@ -569,6 +569,7 @@ namespace CutTheRopeDX.GameMain
@@ -2449,13 +2448,13 @@ index 0961f52..211dc6a 100644
              ConstrainedPoint focusPoint = CameraFocusPoint();
 -            float targetCameraX = focusPoint.pos.X - (SCREEN_WIDTH / 2f);
 -            float targetCameraY = focusPoint.pos.Y - (SCREEN_HEIGHT / 2f);
-+            float targetCameraX = focusPoint.pos.X - ((CustomLevelSession.IsActive ? cameraWindow.w : SCREEN_WIDTH) / 2f);
-+            float targetCameraY = focusPoint.pos.Y - ((CustomLevelSession.IsActive ? cameraWindow.h : SCREEN_HEIGHT) / 2f);
++            float targetCameraX = focusPoint.pos.X - ((usepreviewwindow ? cameraWindow.w : SCREEN_WIDTH) / 2f);
++            float targetCameraY = focusPoint.pos.Y - ((usepreviewwindow ? cameraWindow.h : SCREEN_HEIGHT) / 2f);
              Vector boundedCamera = BoundedCameraPosition(targetCameraX, targetCameraY);
              float boundedCameraX = boundedCamera.X;
              float boundedCameraY = boundedCamera.Y;
 diff --git a/src/CutTheRopeDX.Core/GameMain/GameScene.cs b/src/CutTheRopeDX.Core/GameMain/GameScene.cs
-index 7c34873..b0f247b 100644
+index 7c34873..44642f2 100644
 --- a/src/CutTheRopeDX.Core/GameMain/GameScene.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/GameScene.cs
 @@ -290,15 +290,16 @@ namespace CutTheRopeDX.GameMain
@@ -2477,13 +2476,15 @@ index 7c34873..b0f247b 100644
              UpdateBackgroundScale();
          }
  
-@@ -418,13 +419,21 @@ namespace CutTheRopeDX.GameMain
+@@ -418,13 +419,23 @@ namespace CutTheRopeDX.GameMain
          /// position that shows the whole level on that axis.
          /// </remarks>
          /// <returns>The origin of the range and its extent on each axis.</returns>
++        private bool usepreviewwindow => CustomLevelSession.IsActive && mapHeight <= SCREEN_HEIGHT;
++
 +        private void previewwindow(ViewportLayoutSnapshot snapshot)
 +        {
-+            if (!CustomLevelSession.IsActive) return;
++            if (!usepreviewwindow) return;
 +            Rectangle viewport = snapshot.VisibleBounds;
 +            cameraWindow.w = SCREEN_HEIGHT * viewport.w / viewport.h;
 +            cameraWindow.h = SCREEN_HEIGHT;
@@ -2503,7 +2504,7 @@ index 7c34873..b0f247b 100644
          }
  
          /// <summary>Clamps a desired camera position into <see cref="CameraTrackingRange"/>.</summary>
-@@ -505,7 +514,9 @@ namespace CutTheRopeDX.GameMain
+@@ -505,7 +516,9 @@ namespace CutTheRopeDX.GameMain
                  return;
              }
  
@@ -2513,7 +2514,7 @@ index 7c34873..b0f247b 100644
              Vector slack = CameraSlack(snapshot);
              Vector scrollable = CameraScrollable();
  
-@@ -516,8 +527,8 @@ namespace CutTheRopeDX.GameMain
+@@ -516,8 +529,8 @@ namespace CutTheRopeDX.GameMain
              float anchorY = GameplayCamera.Anchor(camera.pos.Y, cameraBounds.y, scrollable.Y, slack.Y);
  
              Rectangle window = new(
@@ -2524,7 +2525,7 @@ index 7c34873..b0f247b 100644
                  cameraWindow.w,
                  cameraWindow.h);
  
-@@ -968,7 +979,7 @@ namespace CutTheRopeDX.GameMain
+@@ -968,7 +981,7 @@ namespace CutTheRopeDX.GameMain
          /// <summary>
          /// Primary background texture used for computing scale.
          /// </summary>
@@ -2533,7 +2534,7 @@ index 7c34873..b0f247b 100644
  
          /// <summary>
          /// Cached background scale derived from internal screen width.
-@@ -1300,7 +1311,7 @@ namespace CutTheRopeDX.GameMain
+@@ -1300,7 +1313,7 @@ namespace CutTheRopeDX.GameMain
          /// <summary>
          /// The HUD star animations that show collected stars.
          /// </summary>
@@ -2594,10 +2595,10 @@ index 3f5f05f..de0bfa3 100644
          }
  
 diff --git a/src/CutTheRopeDX.Core/GameMain/PackConfig.cs b/src/CutTheRopeDX.Core/GameMain/PackConfig.cs
-index 0fa574a..7312b29 100644
+index 0fa574a..90a8278 100644
 --- a/src/CutTheRopeDX.Core/GameMain/PackConfig.cs
 +++ b/src/CutTheRopeDX.Core/GameMain/PackConfig.cs
-@@ -234,6 +234,37 @@ namespace CutTheRopeDX.GameMain
+@@ -234,6 +234,60 @@ namespace CutTheRopeDX.GameMain
              return pack >= 0 && pack < packs.Count ? packs[pack].SaveSlot : 0;
          }
  
@@ -2619,12 +2620,35 @@ index 0fa574a..7312b29 100644
 +            _ => [],
 +        };
 +
++        internal static IEnumerable<int> previewbackgroundindices()
++        {
++            for (int pack = 0; pack < Math.Max(packs.Count, 21); pack++)
++            {
++                if (ispreviewbackground(pack)) yield return pack;
++            }
++        }
++
++        internal static string previewbackgroundimage(int pack)
++        {
++            string[] extra = previewbackgrounds(pack);
++            return extra.Length > 0 ? extra[0] : GetBoxCoverOrDefault(pack);
++        }
++
++        internal static string previewbackgroundtitle(int pack) => pack switch
++        {
++            17 => "Christmas",
++            18 => "Paddington Christmas",
++            19 => "Sticky Steps",
++            20 => "Customization",
++            _ => GetPackTitle(pack, withNumber: false),
++        };
++
 +        internal static bool ispreviewbackground(int pack) => isbackgroundpack(pack) || previewbackgrounds(pack).Length > 0;
 +
 +        internal static int? savedbackground()
 +        {
 +            int pack = Preferences.GetIntForKey(backgroundpreference) - 1;
-+            return isbackgroundpack(pack) ? pack : null;
++            return ispreviewbackground(pack) ? pack : null;
 +        }
 +
 +        public static void setbackgroundpackoverride(int? pack)
@@ -2635,7 +2659,7 @@ index 0fa574a..7312b29 100644
          /// <summary>
          /// Gets the background resource names for a pack.
          /// </summary>
-@@ -241,7 +272,9 @@ namespace CutTheRopeDX.GameMain
+@@ -241,7 +295,9 @@ namespace CutTheRopeDX.GameMain
          /// <returns>The pack background resource names, or the empty resource sentinel when <paramref name="pack"/> is out of range.</returns>
          public static string[] GetBoxBackgrounds(int pack)
          {
@@ -2646,7 +2670,7 @@ index 0fa574a..7312b29 100644
          }
  
          /// <summary>
-@@ -251,7 +284,9 @@ namespace CutTheRopeDX.GameMain
+@@ -251,7 +307,9 @@ namespace CutTheRopeDX.GameMain
          /// <returns>The secondary background Y position, or 0 when unused or when <paramref name="pack"/> is out of range.</returns>
          public static int GetBoxBackgroundP2Y(int pack)
          {

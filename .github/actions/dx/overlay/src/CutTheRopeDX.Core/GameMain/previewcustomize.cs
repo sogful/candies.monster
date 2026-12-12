@@ -16,6 +16,7 @@ namespace CutTheRopeDX.GameMain
         private Button customizebutton;
         private Task customizationload;
         private Action customizationready;
+        private readonly Dictionary<string, Task<bool>> customizationwarmups = new(StringComparer.Ordinal);
         private readonly List<(Button button, RGBAColor color, bool touchable)> dimmedbuttons = [];
         private ScrollableContainer customizationscroll;
         private int? previousbackground;
@@ -40,13 +41,45 @@ namespace CutTheRopeDX.GameMain
             previousomnom = OmNomSkinRegistry.GetSelectedSkinIndex();
             AddViewwithID(CandySelectionView.CreateCandySelection(new customizationbuttons(this), out customizationscroll, preview: true), customizationview);
             ShowView(customizationview);
+            preloadcustomization("omnom", previewavailability.allows("omnom", -1));
+            preloadcustomization("backgrounds", previewavailability.allows("background", -1));
+            preloadcustomization("trace", previewavailability.allows("trace", -1));
         }
 
         private void loadcustomization(string group, Action ready, int index = -1)
         {
             customizationready = ready;
             dimbuttons(activeViewID == customizationview ? GetView(customizationview) : pauseButtonsGroup);
-            customizationload = PlatformServices.Host.loadcustomization(group, index);
+            customizationload = finishcustomization(group, index);
+        }
+
+        private void preloadcustomization(string group, bool available)
+        {
+            if (available && !customizationwarmups.ContainsKey(group))
+                customizationwarmups[group] = warmcustomization(group);
+        }
+
+        private static async Task<bool> warmcustomization(string group)
+        {
+            try
+            {
+                await PlatformServices.Host.loadcustomization(group, -1);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private async Task finishcustomization(string group, int index)
+        {
+            if (customizationwarmups.TryGetValue(group, out Task<bool> warmup))
+            {
+                if (await warmup) return;
+                customizationwarmups.Remove(group);
+            }
+            await PlatformServices.Host.loadcustomization(group, index);
         }
 
         private void dimbuttons(BaseElement root)
