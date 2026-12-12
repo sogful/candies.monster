@@ -23,29 +23,38 @@ document.querySelectorAll(".clickable").forEach(function(element) {
     window.__visAnalyser.smoothingTimeConstant = 0.8;
 
     const container = document.querySelector(".visualizer")
+    if (!container) return;
     if (container && !container.dataset.ready) {
         for (let i = 0; i < 20; i++) {
             const bar = document.createElement("div");
             bar.className = "bar";
-            bar.id = `bar-${i}`;
             container.appendChild(bar);
         }
         container.dataset.ready = "1";
     }
 
     const dataArray = new Uint8Array(window.__visAnalyser.frequencyBinCount);
+    const bars = Array.from(container.querySelectorAll(".bar"));
+    let frame = 0;
     function animate() {
-        if (!window.__visAnalyser) {requestAnimationFrame(animate); return}
+        frame = 0;
+        const audio = document.querySelector(".audioplayer");
+        if (document.hidden || !audio || audio.paused) return;
         window.__visAnalyser.getByteFrequencyData(dataArray);
         const maxHeight = Math.max(40, (container && container.clientHeight) ? container.clientHeight : 100);
         for (let i = 0; i < 20; i++) {
             const value = dataArray[Math.floor(i * dataArray.length / 20)] || 0;
             const height = Math.max(4, (value / 255) * maxHeight);
-            const el = document.getElementById(`bar-${i}`);
+            const el = bars[i];
             if (el) {el.style.height = height + "px"}
         }
-        requestAnimationFrame(animate);
-    }; animate();
+        frame = requestAnimationFrame(animate);
+    }
+    function startvisualizer() {
+        if (!frame && !document.hidden) frame = requestAnimationFrame(animate);
+    }
+    document.addEventListener("play", startvisualizer, true);
+    document.addEventListener("visibilitychange", startvisualizer);
 
     document.addEventListener("click", function() {
         if (window.__visCtx && window.__visCtx.state === "suspended") {
