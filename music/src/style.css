@@ -255,10 +255,9 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
     .controlbar img {width: 24px !important; height: 24px !important}
     .playbackmodes {gap: 0}
     .timedisplay {
-        width: auto; flex: 0 0 auto;
+        width: 6.5em; flex: 0 0 6.5em;
         font-size: 14px;
     }
     .progresscontainer {min-width: 0}
-    .progressleft, .progressright {width: 10px}
     .progresscenter {min-width: 0}
 }
