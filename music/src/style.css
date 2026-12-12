@@ -35,8 +35,8 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
 /*//////////////////////////////////////////////////////////////////////*/
 
 .songlistcontainer {
-    padding: 2em; max-width: 1200px;
-    padding-left: max(2em,calc(var(--pagebackinset,10px) + var(--pagebacksize,42px) + 8px));
+    padding: max(2em,calc(var(--pagebackinset,10px) + var(--pagebacksize,42px) + 8px)) 2em 2em;
+    max-width: 1200px;
     margin-bottom: 5em;
 }
 
@@ -44,6 +44,7 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
     display: flex; flex-wrap: wrap;
     justify-content: flex-start; gap: 1em;
 }
+.songblock {max-width: 100%; min-width: 0}
 .songblockheader {
     display: flex; align-items: center;
     gap: 0.3em; padding-bottom: 0.5em;
@@ -69,6 +70,7 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
 }
 .songname {
     color: white; font-size: 0.75em;
+    overflow-wrap: anywhere;
     -webkit-text-stroke: 0.2em black;
     text-shadow: 0 0.05em 0 black;
     paint-order: stroke fill;
@@ -239,4 +241,24 @@ body:active, body:focus, body:focus-within, body:target, body:active * {
     width: 4%; margin: 0 0.5%;
     background: rgba(255, 255, 255, 0.15);
     transition: height 0.1s ease-out;
+}
+
+@media (max-width: 700px) {
+    .controlbar {
+        padding: 6px; gap: 0;
+        height: auto; min-height: 56px;
+    }
+    .controlbutton, .modebutton, .fullscreenbutton {
+        width: 28px; height: 40px;
+        flex: 0 0 28px;
+    }
+    .controlbar img {width: 24px !important; height: 24px !important}
+    .playbackmodes {gap: 0}
+    .timedisplay {
+        width: auto; flex: 0 0 auto;
+        font-size: 14px;
+    }
+    .progresscontainer {min-width: 0}
+    .progressleft, .progressright {width: 10px}
+    .progresscenter {min-width: 0}
 }
