@@ -1,7 +1,7 @@
 .morestuff {
     position: absolute; top: 0;
     left: 20px; right: -20px;
-    height: 0; z-index: 6;
+    height: 0; z-index: 6003;
     pointer-events: none; color: #fff;
     -webkit-text-stroke: 0.175em #000; paint-order: stroke fill;
     text-shadow: 0 0.15em 0 #000;
@@ -14,7 +14,7 @@
 .linkshade {
     position: fixed; inset: 0;
     background: #000; opacity: 0;
-    z-index: 5; pointer-events: none;
+    z-index: 6002; pointer-events: none;
 }
 
 .ropehandle {

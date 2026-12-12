@@ -114,6 +114,7 @@ function createlevel(entry) {
     card.setAttribute("aria-label", "open " + entry.title);
     const header = element("div", "header");
     header.append(element("p", "title", entry.title), creatorlink(entry, "creator"));
+    header.append(completionbadge(entry.id));
     const footer = element("div", "footer");
     const rating = element("div", "rating");
     rating.append(element("p", "", String(entry.rating ?? 0)), picture("/assets/images/level/star.webp", "staricon", "stars"));
@@ -140,7 +141,7 @@ function createlevel(entry) {
     const loading = element("div", "cardloading");
     spinner(loading, "Loading level preview");
     card.append(thumbnail(entry), loading);
-    card.append(footer, header, tagrow, completionbadge(entry.id));
+    card.append(footer, header, tagrow);
     return card;
 }
 
