@@ -20,7 +20,7 @@ export function composer({label, html = "", close, changed}) {
     root.contentEditable = "true";
     root.setAttribute("role", "textbox");
     root.setAttribute("aria-multiline", "true");
-    const placeholder = "Write anything here...";
+    const placeholder = "Write something here...";
     root.setAttribute("aria-placeholder", placeholder);
     root.dataset.placeholder = placeholder;
     root.title = label;

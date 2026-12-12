@@ -161,7 +161,8 @@
     .buttondrawer .middleclick {
         display: block; opacity: 0;
     }
-    .buttondrawer:hover .middleclick, .buttondrawer:focus-within .middleclick {opacity: 1}
+    .buttondrawer:hover .middleclick, 
+    .buttondrawer:focus-within .middleclick {opacity: 1}
 }
 
 .homepage .copied, .badgecopied {
@@ -203,7 +204,7 @@
 .feedbackdialog .membershipquestion {font-size: 1.15em}
 
 .feedbackdialog .membershipactions {
-    gap: 6px; font-size: 19px;
+    gap: 6px; font-size: 16px;
     line-height: 1.22; max-height: calc(100vh - 104px);
     overflow-y: auto;
 }
@@ -229,7 +230,9 @@
 .feedbackfields .editorcontent {text-align: left}
 .feedbacknote {
     text-align: center; -webkit-text-stroke: 0;
-    text-shadow: -1px -1px #000,0 -1px #000,1px -1px #000,-1px 0 #000,1px 0 #000,-1px 1px #000,0 1px #000,1px 1px #000,0 2px #000;
+    text-shadow: -1px -1px #000,0 -1px #000,1px -1px #000,
+                 -1px 0 #000,1px 0 #000,-1px 1px #000,
+                 0 1px #000,1px 1px #000,0 2px #000;
 }
 .feedbackdialog .membershipbutton {
     justify-self: center;

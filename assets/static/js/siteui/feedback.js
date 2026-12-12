@@ -16,16 +16,16 @@ export function feedback(logo) {
     const {dialog, actions, open} = popup(logo, "Submit Feedback", "Submit Feedback", {dismissible: false});
     dialog.classList.add("feedbackdialog");
     const intro = document.createElement("p");
-    intro.innerHTML = 'I\'m currently the only person developing this website, you can contact me on <a href="https://discord.com/users/763502120333869116">Discord</a> or <a href="https://x.com/cvsilly_">Twitter</a>!';
+    intro.innerHTML = 'You can contact me on <a href="https://discord.com/users/763502120333869116">Discord</a> or <a href="https://x.com/cvsilly_">Twitter</a>!';
     const fields = element("div", "feedbackfields");
-    const label = element("p", "", "If you don't use either but still want to suggest additions/changes, you can do so here:");
+    const label = element("p", "", "If you don't use those but still have suggestions/bug reports, you can write them down below. Include any link of your profile and I'll also credit you!");
     const editor = composer({label: "Feedback text", changed: refresh});
     const {status} = editor;
     const input = element("div", "feedbackeditor");
     input.append(editor.heading, editor.surface);
     const note = document.createElement("small");
     note.className = "feedbacknote sitetiny";
-    note.textContent = "Note that this website's Cut the Rope DX copy and raw2png converter already anonymously send error logs, so you don't have to paste them here.";
+    note.textContent = "This website's Cut the Rope DX and raw2png  anonymously send error logs, so you don't have to paste them here. Also, I can't really help if you send in gibberish or vague clues.. You can send in other fun stuff though if you want!";
     const submit = document.createElement("button");
     submit.className = "membershipbutton buttonart clickable";
     submit.type = "button";
@@ -34,7 +34,7 @@ export function feedback(logo) {
     actions.append(intro, fields);
     let pending = false;
     let timer;
-    const lengtherror = "Too long!! Please use 2000 characters or less.";
+    const lengtherror = "A bit too long! Please use 2000 characters or less.";
 
     function refresh() {
         clearTimeout(timer);

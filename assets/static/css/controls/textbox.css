@@ -10,4 +10,8 @@
 .textbox:focus {outline: none !important; box-shadow: none !important}
 .textbox::selection {background-color: #264f78; color: inherit}
 
-.previewpage .tiny, .sitetiny {font-size: 0.5em !important}
+.previewpage .tiny, .sitetiny {
+    font-size: 0.75em !important;
+    -webkit-text-stroke: 0.25em #000; paint-order: stroke fill;
+    text-shadow: 0 0.2em 0 #000;
+}
