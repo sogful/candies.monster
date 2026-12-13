@@ -1,4 +1,4 @@
-import {clicksound} from "../../assets/static/js/clicksound.js";
+import {clicksound} from "/assets/static/js/clicksound.js";
 import {spinner} from "/assets/static/js/images/spinner.js";
 
 function identity(name) {

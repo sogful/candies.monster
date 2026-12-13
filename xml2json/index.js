@@ -1,4 +1,4 @@
-import {clicksound} from "../../assets/static/js/clicksound.js";
+import {clicksound} from "/assets/static/js/clicksound.js";
 
 function savecursorpos(element) {
     const selection = window.getSelection();

@@ -1,5 +1,5 @@
-import {clicksound} from "../../assets/static/js/clicksound.js";
-import {reporterror} from "./diagnostics.js";
+import {clicksound} from "/assets/static/js/clicksound.js";
+import {reporterror} from "./src/diagnostics.js";
 
 const status = document.querySelector(".progressinfo");
 const errors = document.querySelector(".errors");
@@ -99,8 +99,8 @@ async function convert(files, folder = false) {
         stage = "zip setup";
         const archive = batch ? new (await zipclass())() : null;
         stage = reverse ? "encoding png" : "decoding raw";
-        const decoder = window.cdmoffline ? await import("./textures.js") : null;
-        if (!decoder) worker = new Worker(new URL("./worker.js", import.meta.url), {type: "module"});
+        const decoder = window.cdmoffline ? await import("./src/textures.js") : null;
+        if (!decoder) worker = new Worker(new URL("./src/worker.js", import.meta.url), {type: "module"});
         let id = 0;
         let succeeded = 0;
         let failed = 0;

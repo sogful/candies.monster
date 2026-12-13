@@ -1,6 +1,6 @@
-import {clicksound} from "../../assets/static/js/clicksound.js";
+import {clicksound} from "/assets/static/js/clicksound.js";
 import {drawframe, quadparse} from "/assets/static/js/images/atlas.js";
-import {findpreset} from "./presets.js";
+import {findpreset} from "./src/presets.js";
 
 // click sfx
 document.querySelectorAll(".clickable").forEach(function(element) {

@@ -1,24 +1,24 @@
-import {clicksound} from "../../../assets/static/js/clicksound.js";
-import {parsegamescsv, hasdownload, resolveiconpath} from "./catalogue/load.js";
-import {loadcataloguedata} from "./catalogue/data.js";
-import {isdownloadbuttonvisible, loadversions} from "./catalogue/versions.js";
-import {gameplatformicons, platformbadges} from "./catalogue/platforms.js";
-import {orbits, fangameorbits, packorbits} from "./packing.js";
-import {downloadflags} from "./catalogue.js";
-import {updatecounts} from "./counts.js";
-import {startsearch} from "./search.js";
-import {gamecluster, relatedgametabs, updateversiontabs} from "./versiontabs.js";
-import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./links.js";
-import {startlayers} from "./layers.js";
-import {startcamera} from "./camera.js";
-import {startsettings} from "./settings.js";
-import {startinfo} from "./info.js";
-import {startarrows} from "./arrows.js";
-import {startroom} from "./room.js";
-import {fittitle} from "./titlefit.js";
-import {startgamehover} from "./gamehover.js";
+import {clicksound} from "/assets/static/js/clicksound.js";
+import {parsegamescsv, hasdownload, resolveiconpath} from "./src/js/catalogue/load.js";
+import {loadcataloguedata} from "./src/js/catalogue/data.js";
+import {isdownloadbuttonvisible, loadversions} from "./src/js/catalogue/versions.js";
+import {gameplatformicons, platformbadges} from "./src/js/catalogue/platforms.js";
+import {orbits, fangameorbits, packorbits} from "./src/js/packing.js";
+import {downloadflags} from "./src/js/catalogue.js";
+import {updatecounts} from "./src/js/counts.js";
+import {startsearch} from "./src/js/search.js";
+import {gamecluster, relatedgametabs, updateversiontabs} from "./src/js/versiontabs.js";
+import {expandroute, preparekeys, packagekey, gameroute, readhash, revealroute, startlinks} from "./src/js/links.js";
+import {startlayers} from "./src/js/layers.js";
+import {startcamera} from "./src/js/camera.js";
+import {startsettings} from "./src/js/settings.js";
+import {startinfo} from "./src/js/info.js";
+import {startarrows} from "./src/js/arrows.js";
+import {startroom} from "./src/js/room.js";
+import {fittitle} from "./src/js/titlefit.js";
+import {startgamehover} from "./src/js/gamehover.js";
 import "/assets/static/js/images/favicon.js";
-import "./quality.js";
+import "./src/js/quality.js";
 
 /*//////////////////////////////////////////////////////////////////////*/
 

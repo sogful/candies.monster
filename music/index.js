@@ -1,4 +1,4 @@
-const tapsound = import("../../assets/static/js/clicksound.js");
+const tapsound = import("../assets/static/js/clicksound.js");
 // click sfx
 document.querySelectorAll(".clickable").forEach(function(element) {
     element.addEventListener("click", event => {

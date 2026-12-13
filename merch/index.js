@@ -1,4 +1,4 @@
-const tapsound = import("../../assets/static/js/clicksound.js");
+const tapsound = import("/assets/static/js/clicksound.js");
 document.querySelectorAll(".product img, .searchbutton").forEach(function(el) {el.classList.add("clickable")});
 
 document.addEventListener("click", function(e) {
