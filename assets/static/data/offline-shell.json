@@ -1,5 +1,5 @@
 {
-  "version": "37f0fa437969878b",
+  "version": "559cd655c88b1111",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -320,7 +320,7 @@
     "/assets/static/js/text/emoji.js": "37afbe8398722be1",
     "/assets/static/js/text/fonts.js": "e84f326de602b49d",
     "/assets/static/link.cur": "0298af52a8f92592",
-    "/index.html": "d93a7503893357ce",
+    "/index.html": "5573e2bfe9452961",
     "/preview/editor.html": "33aeb574b277fc85",
     "/preview/favicon.png": "270170a338f60474",
     "/preview/index.css": "186bfd9716ab4485",
@@ -381,7 +381,7 @@
     "/src/js/browser/filters/contests.js": "8dae9be518740f37",
     "/src/js/browser/filters/controls.js": "8d641c3135dc9b63",
     "/src/js/browser/filters/index.js": "9fea18371a745ff8",
-    "/src/js/browser/index.js": "a43086e0c9460226",
+    "/src/js/browser/index.js": "93a9b049dfea4af9",
     "/src/js/browser/pages.js": "a2d43102ec8b0b4e",
     "/src/js/browser/play/diagnostics.js": "0cefb389ed12e144",
     "/src/js/browser/play/errors.js": "64b18de2992f96b3",
@@ -410,7 +410,7 @@
     "/src/js/site/rope/index.js": "3392052b5be1c6fa",
     "/src/js/site/rope/motion.js": "ea0e66ae25cfc960",
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
-    "/src/js/site/sidebar.js": "ff22d0b8434d90d3"
+    "/src/js/site/sidebar.js": "42365989364ae878"
   },
-  "bytes": 11448128
+  "bytes": 11448546
 }

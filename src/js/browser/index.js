@@ -161,7 +161,7 @@ function fitcards(container = list) {
         const available = Math.max(18, Math.min(card.clientHeight * 0.55, card.clientHeight - creator - tags - 12));
         return {title, available, low: 7, high: Number.parseFloat(getComputedStyle(title).fontSize) || 18};
     }).filter(record => record.title.scrollHeight > record.available);
-    for (let step = 0; step < 7; step++) {
+    for (let step = 0; step < 5; step++) {
         for (const record of records) record.title.style.fontSize = (record.low + record.high) / 2 + "px";
         for (const record of records) {
             const size = (record.low + record.high) / 2;

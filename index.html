@@ -19,6 +19,13 @@
             try {old = localStorage.getItem("homeversion") === "old"} catch {}
             if (old) document.documentElement.classList.add("oldmode");
             if (old && !view) document.documentElement.classList.add("oldhome");
+            if (!old && !view) {
+                const background = document.createElement("link");
+                background.rel = "preload";
+                background.as = "image";
+                background.href = "/assets/images/level/box1.webp";
+                document.head.append(background);
+            }
             if (/^\d+$/.test(view) || /^level\/\d+$/.test(view)) {
                 document.documentElement.classList.add("levelopen");
                 document.documentElement.style.setProperty("--levelbackground", "url(/assets/images/level/box1.webp)");
@@ -292,10 +299,10 @@ UPDATE: THERE ARE MORE THAN TWO AAAHHHH">
                 <div class="main">
                     <div class="controls">
                         <button aria-label="previous page" class="previous clickable" type="button" disabled>
-                            <img class="arrow" draggable="false" src="/assets/images/buttons/up.png">
+                            <img class="arrow" width="130" height="110" alt="" draggable="false" src="/assets/images/buttons/up.png">
                         </button>
                         <button aria-label="next page" class="next clickable" type="button" disabled>
-                            <img class="arrow" draggable="false" src="/assets/images/buttons/down.png">
+                            <img class="arrow" width="130" height="110" alt="" draggable="false" src="/assets/images/buttons/down.png">
                         </button>
                     </div>
                     <div class="levels" role="region" aria-label="levels" aria-busy="true" tabindex="0">

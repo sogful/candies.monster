@@ -11,6 +11,8 @@ toggle.setAttribute("aria-expanded", "true");
 const arrow = document.createElement("img");
 arrow.src = "/assets/images/buttons/back.png";
 arrow.alt = "";
+arrow.width = 42;
+arrow.height = 42;
 arrow.draggable = false;
 toggle.append(arrow);
 
