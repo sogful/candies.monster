@@ -1,4 +1,6 @@
 game,package/version,icon,description/url,importance/details,gallery/architectures,gallery/size,gallery/kind,gallery/label,gallery/note,gallery11,gallery12,gallery13,gallery14,gallery15,gallery16,gallery17,gallery18,gallery19,gallery20,gallery21,gallery22,gallery23,gallery24,gallery25,gallery26,gallery27,gallery28,gallery29,gallery30,gallery31
+Cut the Rope (webOS TV),,ctr/classic,,4,route=cut-the-rope-webos-tv,system=webOS,,,,,,,,,,,,,,,,,,,,,,,,
+,webOS TV,,https://us.lgappstv.com/main/tvapp/detail?appId=1241944,,,,store,LG app store,,,,,,,,,,,,,,,,,,,,,,
 Cut the Rope (Windows),,ctr/windows,,10,route=cut-the-rope,,system=Windows,,,,,,,,,,,,,,,,,,,,,,,
 ,Windows (Microsoft Store),,https://apps.microsoft.com/detail/9n7xc5cxdx0g,,,,store,microsoft store,Famobi release,,,,,,,,,,,,,,,,,,,,,
 ,Windows 1.6.26.0 (Famobi),ctr/famobi,https://www.mediafire.com/file/cdpjrkg2srlrwx7/Cut_the_Rope_Famobi.zip/file,,x64,111.9mb,archive,,unpacked microsoft store bundle,,,,,,,,,,,,,,,,,,,,,
