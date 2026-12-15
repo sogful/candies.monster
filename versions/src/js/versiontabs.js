@@ -69,7 +69,7 @@ function familymatch(left, right, sharedart) {
     const art = [...left.art].filter(value => right.art.has(value));
     if ([...left.packages].some(value => right.packages.has(value))) return 4;
     if (title && art.length) return 3;
-    if (title && (!left.titles.has("cuttherope") || !left.art.size || !right.art.size)) return 2;
+    if (title && (!["cuttherope", "omnom"].some(value => left.titles.has(value) && right.titles.has(value)) || !left.art.size || !right.art.size)) return 2;
     return art.some(value => !sharedart.has(value)) ? 1 : 0;
 }
 
