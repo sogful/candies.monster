@@ -175,6 +175,14 @@
     transform: scale(var(--titlescale,1)); transform-origin: left center;
 }
 
+.gameinfo .gamename:has(.wrappedgametitle) {
+    font-size: clamp(1.1rem, 1.4vw, 1.65rem); line-height: 1.12;
+}
+
+.wrappedgametitle {
+    overflow-wrap: anywhere; text-wrap: balance;
+}
+
 .gamename > .sharelink {
     margin: 0; width: 1.333334rem;
     height: 1.333334rem;

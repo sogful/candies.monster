@@ -141,14 +141,21 @@ function updatelegacyicons(list) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-export function packageheader(game, index, pkg) {
+export function packageheader(game, index, pkg, wraptitle = false) {
     const value = key => Array.isArray(game[key]) ? game[key][index] : game[key];
     const header = document.createElement("div");
     header.className = "gameinfo";
     header.dataset.routepackage = packagekey(game, index);
     const name = document.createElement("div");
     name.className = "gamename";
-    name.append(fittitle(value("name")));
+    if (wraptitle) {
+        const title = document.createElement("span");
+        title.className = "wrappedgametitle";
+        title.textContent = value("name");
+        name.append(title);
+    } else {
+        name.append(fittitle(value("name")));
+    }
     name.classList.toggle("unknowntitle", name.textContent === "[unknown title]");
     shareheading(name, game, index);
     header.appendChild(name);
@@ -323,7 +330,7 @@ export async function loadversions(packages, game, loadid, cache, iscurrent, sho
                 const column = document.createElement("div");
                 column.className = "packagecolumn";
                 column.dataset.versioncount = section.versions.length;
-                column.appendChild(packageheader(game, section.index, section.pkg));
+                column.appendChild(packageheader(game, section.index, section.pkg, section.versions.length === 1));
                 section.target = document.createElement("div");
                 section.target.className = "packageversions";
                 column.appendChild(section.target);
