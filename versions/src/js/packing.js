@@ -116,8 +116,9 @@ const discordorbit = ["discord", "discord ports", 106];
 const toolsorbit = ["tools", "tools"];
 const protoplayorbit = ["protoplay", "protoplay", 84];
 const enhancementorbit = ["enhancement", "enhancement", 99];
+const wiporbit = ["wip", "wip"];
 export const fangameorbits = [
-    primaryorbit, enhancementorbit, protoplayorbit, portsorbit, discordorbit, toolsorbit, puddingorbit, otherorbit, regionalorbit
+    primaryorbit, wiporbit, enhancementorbit, protoplayorbit, portsorbit, discordorbit, toolsorbit, puddingorbit, otherorbit, regionalorbit
 ];
 const labelheight = 20;
 const labelwidth = 72;
