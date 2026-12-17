@@ -2476,16 +2476,25 @@ index 7c34873..44642f2 100644
              UpdateBackgroundScale();
          }
  
-@@ -418,13 +419,23 @@ namespace CutTheRopeDX.GameMain
+@@ -418,13 +419,32 @@ namespace CutTheRopeDX.GameMain
          /// position that shows the whole level on that axis.
          /// </remarks>
          /// <returns>The origin of the range and its extent on each axis.</returns>
-+        private bool usepreviewwindow => CustomLevelSession.IsActive && mapHeight <= SCREEN_HEIGHT;
++        private bool usepreviewwindow => CustomLevelSession.IsActive;
 +
 +        private void previewwindow(ViewportLayoutSnapshot snapshot)
 +        {
 +            if (!usepreviewwindow) return;
 +            Rectangle viewport = snapshot.VisibleBounds;
++            if (viewport.w <= 0f || viewport.h <= 0f) return;
++            const float authoredwidth = 960f;
++            if (mapWidth > authoredwidth || mapHeight > SCREEN_HEIGHT)
++            {
++                float scale = MathF.Min(viewport.w / authoredwidth, viewport.h / SCREEN_HEIGHT);
++                cameraWindow.w = viewport.w / scale;
++                cameraWindow.h = viewport.h / scale;
++                return;
++            }
 +            cameraWindow.w = SCREEN_HEIGHT * viewport.w / viewport.h;
 +            cameraWindow.h = SCREEN_HEIGHT;
 +        }
@@ -2504,7 +2513,7 @@ index 7c34873..44642f2 100644
          }
  
          /// <summary>Clamps a desired camera position into <see cref="CameraTrackingRange"/>.</summary>
-@@ -505,7 +516,9 @@ namespace CutTheRopeDX.GameMain
+@@ -505,7 +525,9 @@ namespace CutTheRopeDX.GameMain
                  return;
              }
  
@@ -2514,7 +2523,7 @@ index 7c34873..44642f2 100644
              Vector slack = CameraSlack(snapshot);
              Vector scrollable = CameraScrollable();
  
-@@ -516,8 +529,8 @@ namespace CutTheRopeDX.GameMain
+@@ -516,8 +538,8 @@ namespace CutTheRopeDX.GameMain
              float anchorY = GameplayCamera.Anchor(camera.pos.Y, cameraBounds.y, scrollable.Y, slack.Y);
  
              Rectangle window = new(
@@ -2525,7 +2534,7 @@ index 7c34873..44642f2 100644
                  cameraWindow.w,
                  cameraWindow.h);
  
-@@ -968,7 +981,7 @@ namespace CutTheRopeDX.GameMain
+@@ -968,7 +990,7 @@ namespace CutTheRopeDX.GameMain
          /// <summary>
          /// Primary background texture used for computing scale.
          /// </summary>
@@ -2534,7 +2543,7 @@ index 7c34873..44642f2 100644
  
          /// <summary>
          /// Cached background scale derived from internal screen width.
-@@ -1300,7 +1313,7 @@ namespace CutTheRopeDX.GameMain
+@@ -1300,7 +1322,7 @@ namespace CutTheRopeDX.GameMain
          /// <summary>
          /// The HUD star animations that show collected stars.
          /// </summary>

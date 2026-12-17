@@ -1,7 +1,7 @@
 {
     "repository": "https://github.com/yell0wsuit/cuttherope-dx.git",
     "revision": "3fb70e70a92dc13da263cee0db5f4ef19c686bc6",
-    "patch": "00914580d8e54adee565e04ec1d029770c8e25721995d118eee677c7c86443a9",
+    "patch": "40d428603d0087687b307fdd4aeb1cf3d2ca89b9880a609bd6fbff2202b6569b",
     "overlay": "9bbccfd45ffb9ec54c35643b34944396ffbb45777686dd6389b3266c3e60e544",
     "content": "eeffbf8a5a19d7ce7f48f79bf320fc1bc3d39d82b737c1c15f5862948ed4a7ed",
     "runtime": "single",
