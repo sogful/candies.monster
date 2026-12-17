@@ -133,7 +133,6 @@ function appendtogroup(basegame, entry, line) {
 
 function releasechannel(pkg, description) {
     if (/\b(?:android|fire) tv\b/i.test(description)) return "androidtv";
-    if (/(?:^|\.)tiertwo(?:\.|$)/i.test(pkg) || /^tiertwo\b/i.test(description)) return "tiertwo";
     if (/(?:^|\.)amazon(?:\.|$)/i.test(pkg) || /^amazon\b/i.test(description)) return "amazon";
     return "";
 }

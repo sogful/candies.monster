@@ -106,7 +106,7 @@ export function packcircle(games, width, height = Infinity, factor = 1) {
 const regionalorbit = ["regional", "regional"];
 export const orbits = [
     ["zeptoapp", "zeptoapp"], ["androidtv", "android tv"], ["primary", ""],
-    ["other", "other"], ["amazon", "amazon"], ["tiertwo", "tiertwo"], regionalorbit, ["teraleak", "testflight"]
+    ["other", "other"], ["amazon", "amazon"], regionalorbit, ["teraleak", "testflight"]
 ];
 const primaryorbit = ["primary", ""];
 const puddingorbit = ["pudding", "pudding monsters", 120];
