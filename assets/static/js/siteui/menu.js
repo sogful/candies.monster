@@ -77,10 +77,10 @@ async function initialize() {
     const github = link("github", "https://github.com/sogful/candies.monster");
     const buttons = element("button", "sitemapbuttons clickable", "buttons");
     buttons.setAttribute("aria-expanded", String(Boolean(drawer && !drawer.hidden)));
-    const feedbackbutton = offline ? link("feedback", live + "/?feedback=1") : element("button", "clickable", "feedback");
-    feedbackbutton.classList.add("sitemapsection");
+    // const feedbackbutton = offline ? link("feedback", live + "/?feedback=1") : element("button", "clickable", "feedback");
+    // feedbackbutton.classList.add("sitemapsection");
     const download = offline ? link("download", live + "/") : element("button", "clickable", "download");
-    menu.prepend(docs, credits, github, feedbackbutton, buttons);
+    menu.prepend(docs, credits, github, /* feedbackbutton, */ buttons);
     // buttons.before(download);
     const status = element("small", "sitemapstatus");
     status.setAttribute("role", "status");
@@ -216,6 +216,7 @@ async function initialize() {
     }
     if (offline) return;
 
+    /*
     let opening = false;
     async function openfeedback() {
         if (opening || document.querySelector(".feedbackdialog[open]")) return;
@@ -231,6 +232,7 @@ async function initialize() {
     }
     feedbackbutton.addEventListener("click", openfeedback);
     if (new URLSearchParams(location.search).has("feedback")) openfeedback();
+    */
 
     download.addEventListener("click", async () => {
         download.disabled = true;

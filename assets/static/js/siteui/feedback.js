@@ -1,3 +1,4 @@
+/*
 import {popup} from "/src/js/browser/popup.js";
 import {composer, element} from "/src/js/browser/detail/editor/composer.js";
 
@@ -100,3 +101,4 @@ export function feedback(logo) {
     logo.setAttribute("aria-expanded", "false");
     editor.update();
 }
+*/
