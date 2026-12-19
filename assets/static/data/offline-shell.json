@@ -1,5 +1,5 @@
 {
-  "version": "9fb9581e500fa4fa",
+  "version": "9623027fb441aa85",
   "files": {
     "/assets/audio/ambience.mp3": "12351f61c26d8d0e",
     "/assets/audio/oops.mp3": "f41edae4603c6e52",
@@ -273,7 +273,7 @@
     "/assets/static/css/overlays/downloadpopover.css": "da57cb3a094cdb20",
     "/assets/static/css/overlays/overlays.css": "822799e368c16c66",
     "/assets/static/css/overlays/sharing.css": "e4b6603c0bd96550",
-    "/assets/static/css/sitemenu.css": "951b89ed8adb2c72",
+    "/assets/static/css/sitemenu.css": "832e0935e99536e2",
     "/assets/static/css/text.css": "da02e03e0c9a2462",
     "/assets/static/css/text/emoji.css": "dd318f3586feae8c",
     "/assets/static/css/text/selection.css": "fc09b79d46a9a4f4",
@@ -300,7 +300,7 @@
     "/assets/static/js/back.js": "d86ff350a1685ebd",
     "/assets/static/js/buttons/index.js": "53440a5c38166541",
     "/assets/static/js/buttons/render.js": "aaf3bfee27ab0081",
-    "/assets/static/js/clicksound.js": "76b336cea812ec4b",
+    "/assets/static/js/clicksound.js": "f5d60d93e0a9cad4",
     "/assets/static/js/controls/dropdown.js": "cbf13235170d375d",
     "/assets/static/js/controls/feather.js": "16a64039a02b586a",
     "/assets/static/js/github.js": "336bf11abe54d60a",
@@ -315,7 +315,7 @@
     "/assets/static/js/siteui/badges.js": "165a0486d6804590",
     "/assets/static/js/siteui/documentoverlay.js": "2544b929d64b93af",
     "/assets/static/js/siteui/feedback.js": "7ab0c969b7d6a1ef",
-    "/assets/static/js/siteui/menu.js": "bff5de3d73e5871e",
+    "/assets/static/js/siteui/menu.js": "aad9dcef8e883067",
     "/assets/static/js/siteui/offline.js": "b5c73c28f10fad50",
     "/assets/static/js/text/emoji.js": "37afbe8398722be1",
     "/assets/static/js/text/fonts.js": "e84f326de602b49d",
@@ -412,5 +412,5 @@
     "/src/js/site/rope/physics.js": "a78057fac48ac1e2",
     "/src/js/site/sidebar.js": "42365989364ae878"
   },
-  "bytes": 11448584
+  "bytes": 11450415
 }

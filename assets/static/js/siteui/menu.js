@@ -1,4 +1,4 @@
-import {clicksound} from "../clicksound.js";
+import {clicksound, clicksoundsenabled, setclicksounds} from "../clicksound.js";
 import {createbadges, bindbadges} from "./badges.js";
 
 function element(tag, classname, text) {
@@ -77,10 +77,22 @@ async function initialize() {
     const github = link("github", "https://github.com/sogful/candies.monster");
     const buttons = element("button", "sitemapbuttons clickable", "buttons");
     buttons.setAttribute("aria-expanded", String(Boolean(drawer && !drawer.hidden)));
+    const soundoption = element("label", "sitemapchoice sitemapsection");
+    const soundcheck = element("input");
+    soundcheck.type = "checkbox";
+    soundcheck.autocomplete = "off";
+    const showsoundsetting = () => {soundcheck.checked = clicksoundsenabled()};
+    showsoundsetting();
+    soundoption.append(soundcheck, element("span", "", "click sounds"));
+    soundcheck.addEventListener("change", () => {
+        setclicksounds(soundcheck.checked);
+        if (soundcheck.checked) clicksound(null, true);
+    });
+    window.addEventListener("storage", showsoundsetting);
     // const feedbackbutton = offline ? link("feedback", live + "/?feedback=1") : element("button", "clickable", "feedback");
     // feedbackbutton.classList.add("sitemapsection");
     const download = offline ? link("download", live + "/") : element("button", "clickable", "download");
-    menu.prepend(docs, credits, github, /* feedbackbutton, */ buttons);
+    menu.prepend(docs, credits, github, /* feedbackbutton, */ buttons, soundoption);
     // buttons.before(download);
     const status = element("small", "sitemapstatus");
     status.setAttribute("role", "status");
@@ -167,6 +179,7 @@ async function initialize() {
         showbuttons(false);
     }
     function open() {
+        showsoundsetting();
         menu.hidden = false;
         trigger.setAttribute("aria-expanded", "true");
     }

@@ -104,6 +104,23 @@
 .sitemap > button:disabled {opacity: 0.55}
 .sitemapstatus {font-size: 0.76em}
 
+.sitemapchoice {
+    display: flex; align-items: center;
+    gap: 6px; padding: 1px 3px;
+    border-radius: 10px; cursor: url("/assets/static/link.cur"),pointer;
+}
+
+.sitemapchoice:hover {background: rgba(255,255,255,0.2)}
+
+.sitemapchoice input {
+    appearance: none; flex: 0 0 20px;
+    width: 20px; height: 20px;
+    margin: 0; cursor: inherit;
+    background: url("/assets/images/buttons/unchecked.png") center / contain no-repeat;
+}
+
+.sitemapchoice input:checked {background-image: url("/assets/images/buttons/checked.png")}
+
 /*//////////////////////////////////////////////////////////////////////*/
 
 .buttondrawer {
