@@ -1,5 +1,4 @@
 const tapsound = import("/assets/static/js/clicksound.js");
-document.querySelectorAll(".product img, .searchbutton").forEach(function(el) {el.classList.add("clickable")});
 
 document.addEventListener("click", function(e) {
     if (e.target.closest(".clickable")) void tapsound.then(({clicksound}) => clicksound(e));
@@ -7,14 +6,10 @@ document.addEventListener("click", function(e) {
 
 /*//////////////////////////////////////////////////////////////////////*/
 
-let descframe = 0;
-let descrevision = 0;
 function listingsize(value) {
     const size = [75, 100, 150, 200, 250].includes(Number(value)) ? Number(value) : 150;
     document.querySelector(".products").parentElement.style.setProperty("--productsize", size + "px");
-    for (const image of document.querySelectorAll(".product > img[srcset]")) image.sizes = size + "px";
-    cancelAnimationFrame(descframe);
-    descframe = requestAnimationFrame(initdesc);
+    for (const image of document.querySelectorAll(".productphoto > img[srcset]")) image.sizes = size + "px";
 }
 document.addEventListener("DOMContentLoaded", () => {
     for (const link of document.querySelectorAll(".scalelink")) {
@@ -25,7 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
     listingsize(localStorage.getItem("productsize"));
-    document.fonts.ready.then(() => listingsize(localStorage.getItem("productsize")));
 });
 
 /*//////////////////////////////////////////////////////////////////////*/
@@ -45,125 +39,62 @@ overlay.addEventListener("click", function(e) {
         overlay.classList.remove("active");
     }
 });
-document.querySelectorAll(".products img").forEach(function(img) {
-    if (img.closest(".searchbutton") || img.closest(".search") || img.closest("div[search]")) {return}
-    img.addEventListener("click", function() {
-        overlayimage.src = img.dataset.raw || img.src;
-        overlayLink.href = img.dataset.raw || img.src;
+for (const product of document.querySelectorAll(".product")) {
+    const photo = product.querySelector(":scope > img");
+    if (!photo) continue;
+
+    const frame = document.createElement("div");
+    frame.className = "productphoto";
+    photo.before(frame);
+    frame.append(photo);
+    photo.classList.add("clickable");
+    photo.addEventListener("click", () => {
+        overlayimage.src = photo.dataset.raw || photo.src;
+        overlayLink.href = photo.dataset.raw || photo.src;
         overlay.classList.add("active");
     });
-});
 
-// search button generator
-document.querySelectorAll("div[search]").forEach(function(searchdiv) {
-    const query = searchdiv.getAttribute("search");
-    if (!query) return;
-
-    const encodedquery = encodeURIComponent(query);
-    const googlequery = encodeURIComponent(query + " -site:youtube.* -site:fandom.*");
-    const picclickquery = encodedquery;
-
-    if (!searchdiv.hasAttribute("nogoogle")) {
-        const googlebutton = document.createElement("a");
-        googlebutton.className = "searchbutton clickable";
-        googlebutton.href = `https://www.google.com/search?q=${googlequery}&nfpr=1`;
-        googlebutton.target = "_blank";
-        const googleimg = document.createElement("img");
-        googleimg.src = "/assets/images/icons/platforms/google.svg";
-        googlebutton.appendChild(googleimg);
-
-        searchdiv.appendChild(googlebutton);
+    const buttons = document.createElement("div");
+    buttons.className = "searchcontainer";
+    for (const group of product.querySelectorAll(":scope > .search, :scope > div[search]")) {
+        const query = group.getAttribute("search");
+        if (query && !group.hasAttribute("nogoogle")) {
+            const terms = encodeURIComponent(query + " -site:youtube.* -site:fandom.*");
+            buttons.append(searchbutton("google", `https://www.google.com/search?q=${terms}&nfpr=1`, "search google"));
+        }
+        if (query && !group.hasAttribute("noebay")) {
+            buttons.append(searchbutton("picclick", `https://picclick.com/?q=${encodeURIComponent(query)}`, "search picclick"));
+        }
+        for (const link of group.querySelectorAll(".searchbutton")) {
+            link.classList.add("clickable");
+            const icon = link.querySelector("img");
+            if (icon && !icon.alt) icon.alt = link.title || icon.src.split("/").pop().split(".")[0];
+            buttons.append(link);
+        }
+        group.remove();
+    }
+    if (buttons.childElementCount) {
+        frame.classList.add("withsearch");
+        frame.append(buttons);
     }
 
-    if (!searchdiv.hasAttribute("noebay")) {
-        const picclickbutton = document.createElement("a");
-        picclickbutton.className = "searchbutton clickable";
-        picclickbutton.href = `https://picclick.com/?q=${picclickquery}`;
-        picclickbutton.target = "_blank";
-        const picclickimg = document.createElement("img");
-        picclickimg.src = "/assets/images/icons/platforms/picclick.svg";
-        picclickbutton.appendChild(picclickimg);
+}
 
-        searchdiv.appendChild(picclickbutton);
-    }
-});
+/*//////////////////////////////////////////////////////////////////////*/
 
-document.querySelectorAll(".product").forEach(function(product) {
-    const searchdivs = Array.from(product.querySelectorAll(".search, div[search]"));
-    if (searchdivs.length === 0) return;
-    if (searchdivs[0].parentElement.classList.contains("searchcontainer")) return;
+function searchbutton(platform, url, label) {
+    const link = document.createElement("a");
+    link.className = "searchbutton clickable";
+    link.href = url;
+    link.title = label;
+    const icon = document.createElement("img");
+    icon.src = `/assets/images/icons/platforms/${platform}.svg`;
+    icon.alt = label;
+    link.append(icon);
+    return link;
+}
 
-    const firstsearch = searchdivs[0];
-    const parent = firstsearch.parentElement;
-    const addbefore = firstsearch.nextSibling;
-
-    const container = document.createElement("div");
-    container.className = "searchcontainer";
-
-    if (addbefore) {parent.insertBefore(container, addbefore)} 
-    else {parent.appendChild(container)}
-    searchdivs.forEach(function(div) {
-        container.appendChild(div);
-    });
-});
 document.querySelectorAll("a:not([target])").forEach(function(link) {
     const href = link.getAttribute("href");
     if (href && href !== "#" && !href.startsWith("#")) {link.target = "_blank"}
 });
-
-function initdesc() {
-    const revision = ++descrevision;
-    const entries = [];
-    for (const product of document.querySelectorAll(".product")) {
-        const image = product.querySelector(":scope > img");
-        const name = image ? image.nextElementSibling : product.firstElementChild;
-        if (!name) continue;
-        let outer = product.querySelector(".productdescwrapper");
-        let desc = outer?.querySelector(".productdesc");
-        if (!desc) {
-            const extras = [];
-            for (let next = name.nextElementSibling; next && next.tagName !== "DIV"; next = next.nextElementSibling) {
-                if (next.matches("a,span")) extras.push(next);
-            }
-            if (!extras.length) continue;
-            outer = document.createElement("div");
-            outer.className = "productdescwrapper";
-            desc = document.createElement("div");
-            desc.className = "productdesc";
-            desc.append(...extras);
-            outer.append(desc);
-            name.after(outer);
-        }
-        for (const control of outer.querySelectorAll(".productmore,.productless")) control.remove();
-        desc.classList.add("collapsed");
-        entries.push({outer, desc});
-    }
-    requestAnimationFrame(() => {
-        if (revision !== descrevision) return;
-        const measured = entries.map(entry => ({...entry, collapsed: entry.desc.clientHeight, full: entry.desc.scrollHeight}));
-        for (const {outer, desc, collapsed, full} of measured) {
-            if (!(collapsed > 0 && full > collapsed + 10 && full > 20)) {
-                desc.classList.remove("collapsed");
-                continue;
-            }
-            const more = document.createElement("span");
-            more.className = "productmore clickable";
-            more.textContent = " (more)";
-            const less = document.createElement("span");
-            less.className = "productless clickable";
-            less.textContent = " (less)";
-            less.style.display = "none";
-            outer.append(more, less);
-            more.onclick = () => {
-                desc.classList.remove("collapsed");
-                more.style.display = "none";
-                less.style.display = "inline";
-            };
-            less.onclick = () => {
-                desc.classList.add("collapsed");
-                less.style.display = "none";
-                more.style.display = "inline";
-            };
-        }
-    });
-}

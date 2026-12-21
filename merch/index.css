@@ -8,7 +8,7 @@ body {
     font-family: var(--sitefont, "Good Dog");
     position: relative; z-index: 1;
     display: flex; justify-content: center;
-    min-height: 100vh; min-width: 100vw;
+    min-height: 100vh;
     overflow-y: visible !important; overflow-x: hidden !important;
     user-select: none; padding: 0; margin: 0;
     -webkit-user-drag: none;
@@ -41,16 +41,17 @@ p {margin: 0}
 
 .page {
     display: flex; flex-direction: column;
-    width: min(90vw, 1000px); min-height: 90vh;
+    width: 100%; min-height: 90vh;
+    box-sizing: border-box; padding-inline: 9px;
     color: white; font-size: 1.25rem;
     -webkit-text-stroke: 0.175em black;
     text-shadow: 0 0.15em 0 black;
     paint-order: stroke fill;
-    margin-top: 1em; margin-bottom: 20em;
+    margin-top: 0.5em; margin-bottom: 2em;
 }
 
 .title {
-    font-size: 2em;
+    font-size: 1.7em; line-height: 1.15;
     -webkit-text-stroke: 0.15em black;
     text-shadow: 0 0.15em 0 black;
     paint-order: stroke fill;
@@ -122,42 +123,36 @@ li::before {
 .banner > img {height: auto}
 
 .products {
-    display: flex; flex-wrap: wrap;
-    text-align: center; flex-direction: row;
-    gap: 10px;
+    display: grid; align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--productsize,150px)), 1fr));
+    gap: 9px 8px; margin-block: 4px 8px;
+    text-align: center;
 }
+
 .product {
     display: flex; align-items: center;
-    flex-direction: column;
-    width: var(--productsize,150px); min-width: 0;
-    padding-top: 10px; padding-bottom: 10px;
+    flex-direction: column; min-width: 0;
+    line-height: 1.05; overflow-wrap: anywhere;
     container-type: inline-size;
 }
 
-.productdesc {
-    width: 100%; overflow-wrap: anywhere;
-    line-height: 1.12;
+.product > .tiny {
+    font-size: 0.8em; line-height: 1.1;
 }
-.productdesc.collapsed {
-    display: -webkit-box;
-    -webkit-line-clamp: 6; line-clamp: 6;
-    -webkit-box-orient: vertical;
-    overflow: hidden; text-overflow: ellipsis;
-}
-.productdesc:not(.collapsed) {display: block}
-.productmore, .productless {
-    display: inline-block; white-space: nowrap;
-    margin-left: 0.2em; text-decoration-color: white;
-    text-decoration-line: underline; text-decoration-style: dotted;
-}
-.productdescwrapper {width: 100%}
-.productdescwrapper .productmore, .productdescwrapper .productless {display: inline}
 
-.product img {
-    width: 100%; max-width: 100%;
-    height: auto; display: block;
-    object-fit: contain;
-    margin-bottom: 10px; border-radius: 1em;
+.product > a.tiny[href] {display: block}
+
+.productphoto {
+    position: relative; width: 100%;
+    margin-bottom: 2px;
+}
+
+.productphoto.withsearch {margin-bottom: 7px}
+
+.productphoto > img,
+.product > img {
+    width: 100%; height: auto;
+    display: block; border-radius: 0.65em;
     cursor: url("/assets/static/link.cur"), default !important;
 }
 
@@ -179,33 +174,27 @@ li::before {
     border-radius: 1em; pointer-events: none;
 }
 
-.search, div[search] {display: flex; flex-direction: row}
-.product > .search, .product > div[search] {padding-top: 5px}
-.product > .search ~ .search, .product > .search ~ div[search],
-.product > div[search] ~ .search, .product > div[search] ~ div[search] {padding-top: 0}
-
 .searchcontainer {
-    display: flex; flex-direction: row; flex-wrap: wrap;
-    justify-content: center; padding-top: 5px;
+    position: absolute; right: -5px; bottom: -5px;
+    display: flex; flex-wrap: wrap-reverse;
+    justify-content: flex-end; gap: 1px;
+    max-width: calc(100% + 10px); pointer-events: none;
 }
-.searchcontainer > .search, .searchcontainer > div[search] {
-    display: contents;
-}
+
 .searchbutton {
-    display: flex; align-items: center; justify-content: center;
-    width: 50px; height: 50px; margin: 2px;
-    background-image: url("/assets/images/buttons/tinybutton.webp");
-    background-size: contain;
+    display: grid; place-items: center;
+    width: 46px; height: 46px;
+    flex: none; border-radius: 50%;
+    background: url("/assets/images/buttons/tinybutton.webp") center / contain no-repeat;
+    overflow: hidden; pointer-events: auto;
 }
-.search img, div[search] img {
-    width: 30px;
-    padding: 0 !important; margin: 0;
-    height: auto; object-fit: contain;
+
+.searchbutton > img {
+    display: block; object-fit: contain;
+    width: 37.5px; height: 37.5px;
 }
 
 @container (max-width: 90px) {
-    .product .searchbutton {width: 37.5px; height: 37.5px}
-    .product .search img, .product div[search] img {width: 18.75px}
     .product a:not(.tiny), .product span:not(.tiny), .product p:not(.tiny) {
         font-size: 0.85rem;
         -webkit-text-stroke: 0.15em black;
