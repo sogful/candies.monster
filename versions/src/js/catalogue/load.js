@@ -39,6 +39,18 @@ function cleanvalue(v) {
     return (v || "").trim();
 }
 
+const blockedhosts = ["apkfiles.com", "apkcombo.com"];
+
+function blockedurl(value) {
+    if (!value || !/^(?:https?:|\/\/)/i.test(value)) return false;
+    try {
+        const host = new URL(value, "https://candies.monster").hostname.replace(/\.$/, "");
+        return blockedhosts.some(domain => host === domain || host.endsWith(`.${domain}`));
+    } catch {
+        return false;
+    }
+}
+
 function hasdownload(downloads) {
     return (downloads || []).some(download => cleanvalue(download?.url) && !["symbols", "evidence"].includes(download.kind));
 }
@@ -199,7 +211,7 @@ function parsegamescsv(text, separateandroid = false) {
             const legacy = line.find((value, index) => index >= 5 && value.startsWith("legacyroute="));
             const system = line.find((value, index) => index >= 5 && value.startsWith("system="));
             const internal = line.find((value, index) => index >= 5 && value.startsWith("internal="));
-            const evidence = line.find((value, index) => index >= 5 && value.startsWith("evidence="));
+            const evidence = line.find((value, index) => index >= 5 && value.startsWith("evidence=") && !blockedurl(value.slice(9).trim()));
             const entry = {
                 routekey: route,
                 packageroutes: regional && route ? [route] : undefined,
@@ -265,7 +277,7 @@ function parsegamescsv(text, separateandroid = false) {
                 if (id && date && size) currentversion.zeptoapp = {id, date, size};
             }
         }
-        if (c3) currentversion.downloads.push({url: c3, arch: c5, size: c6, kind, label, note, flags, topic});
+        if (c3 && !blockedurl(c3)) currentversion.downloads.push({url: c3, arch: c5, size: c6, kind, label, note, flags, topic});
     }
     return {games: parsedgames, versionscache: bypackage};
 }
