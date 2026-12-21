@@ -78,9 +78,30 @@ for (const product of document.querySelectorAll(".product")) {
         frame.append(buttons);
     }
 
+    for (const link of product.querySelectorAll(":scope > a[href], :scope > .tiny > a[href]")) {
+        const text = link.textContent.trim();
+        if (!text) continue;
+        const description = link.parentElement;
+        if (description !== product) {
+            const before = linksibling(link, "previousSibling");
+            const after = linksibling(link, "nextSibling");
+            if ((before && before.nodeName !== "BR") || (after && after.nodeName !== "BR")) continue;
+            (after || before)?.remove();
+        }
+        link.classList.add("tiny");
+        if (!text.startsWith("🔗")) link.prepend("🔗\u00a0");
+        product.append(link);
+        if (description !== product && !description.textContent.trim() && !description.children.length) description.remove();
+    }
 }
 
 /*//////////////////////////////////////////////////////////////////////*/
+
+function linksibling(link, direction) {
+    let node = link[direction];
+    while (node?.nodeType === Node.TEXT_NODE && !node.textContent.trim()) node = node[direction];
+    return node;
+}
 
 function searchbutton(platform, url, label) {
     const link = document.createElement("a");

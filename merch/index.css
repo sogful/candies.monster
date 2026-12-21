@@ -137,7 +137,7 @@ li::before {
 }
 
 .product > .tiny {
-    font-size: 0.8em; line-height: 1.1;
+    font-size: 0.8em; line-height: 1;
 }
 
 .product > a.tiny[href] {display: block}
@@ -183,7 +183,7 @@ li::before {
 
 .searchbutton {
     display: grid; place-items: center;
-    width: 46px; height: 46px;
+    width: 42px; height: 42px;
     flex: none; border-radius: 50%;
     background: url("/assets/images/buttons/tinybutton.webp") center / contain no-repeat;
     overflow: hidden; pointer-events: auto;
@@ -193,6 +193,8 @@ li::before {
     display: block; object-fit: contain;
     width: 37.5px; height: 37.5px;
 }
+
+.searchbutton > img[src$="/picclick.svg"] {border-radius: 50%}
 
 @container (max-width: 90px) {
     .product a:not(.tiny), .product span:not(.tiny), .product p:not(.tiny) {
