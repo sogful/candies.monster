@@ -77,7 +77,7 @@ async function initialize() {
     const github = link("github", "https://github.com/sogful/candies.monster");
     const buttons = element("button", "sitemapbuttons clickable", "buttons");
     buttons.setAttribute("aria-expanded", String(Boolean(drawer && !drawer.hidden)));
-    const soundoption = element("label", "sitemapchoice sitemapsection");
+    const soundoption = element("label", "sitemapchoice sitemapsection sitemapsound");
     const soundcheck = element("input");
     soundcheck.type = "checkbox";
     soundcheck.autocomplete = "off";
