@@ -35,10 +35,14 @@ namespace CutTheRopeDX.Browser
 
             add(selected, [Resources.Img.ObjCandyFx, Resources.Img.ObjSpider, Resources.Img.ObjBee,
                 Resources.Img.ObjGhost, Resources.Img.FxSleep, Resources.Img.FxHalloween,
+                Resources.Img.CharAnimationsSleeping,
                 Resources.Img.HatXmas, Resources.Img.HatHalloween, Resources.Img.ObjHook,
                 Resources.Img.ConfettiParticles, Resources.Img.ConfettiParticlesExp, Resources.Img.ProfessorHand]);
             if (SpecialEvents.IsXmas)
+            {
                 add(selected, [Resources.Img.CharGreetingXmas, Resources.Img.CharIdleXmas]);
+                selected.Add(ResourceMgr.ImageContentPath(Resources.Img.CharSupports) + "_xmas" + BrowserAssetPlatform.ImageExtension);
+            }
             foreach (PackDefinition pack in PackConfig.Packs)
             {
                 add(optional, pack.BoxBackgrounds);

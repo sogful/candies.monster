@@ -329,41 +329,88 @@ index c41e3f1..cae1534 100644
 +        public static partial void pause(bool visible);
      }
  }
+diff --git a/src/CutTheRopeDX.Browser/Native/ctrdxhost.cpp b/src/CutTheRopeDX.Browser/Native/ctrdxhost.cpp
+--- a/src/CutTheRopeDX.Browser/Native/ctrdxhost.cpp
++++ b/src/CutTheRopeDX.Browser/Native/ctrdxhost.cpp
+@@ -185,10 +185,16 @@
+         if (!handle) {
+             return 0;
+         }
+-        GL.makeContextCurrent(handle);
++        if (!GL.makeContextCurrent(handle) || context.isContextLost()) {
++            GL.deleteContext(handle);
++            return 0;
++        }
+         globalThis.ctrdxContextLost = 0;
+         surface.addEventListener('webglcontextlost', function (event) {
+             event.preventDefault();
++            if (globalThis.ctrdxContextLost) {
++                return;
++            }
+             globalThis.ctrdxContextLost = 1;
+             // Installed per build, because the notice has to appear on the page
+             // and only one of the two builds is already on it. A preprocessor
+@@ -217,6 +223,11 @@
+ int ctrdx_context_lost(void)
+ {
+     return EM_ASM_INT({
++        var context = GL.currentContext && GL.currentContext.GLctx;
++        if (!globalThis.ctrdxContextLost && (!context || context.isContextLost())) {
++            globalThis.ctrdxContextLost = 1;
++            globalThis.ctrdxReportContextLost();
++        }
+         return globalThis.ctrdxContextLost | 0;
+     });
+ }
 diff --git a/src/CutTheRopeDX.Browser/Program.cs b/src/CutTheRopeDX.Browser/Program.cs
-index 2e5cd1e..da4c6fc 100644
 --- a/src/CutTheRopeDX.Browser/Program.cs
 +++ b/src/CutTheRopeDX.Browser/Program.cs
-@@ -4,6 +4,7 @@ using System.Threading.Tasks;
- 
+@@ -4,6 +4,7 @@
+
  using CutTheRopeDX.Browser;
  using CutTheRopeDX.Framework;
 +using CutTheRopeDX.Framework.Core;
  using CutTheRopeDX.Framework.Diagnostics;
  using CutTheRopeDX.Framework.Platform;
  using CutTheRopeDX.Rendering.Skia;
-@@ -87,13 +88,16 @@ SkiaSurface surface = new(0, size[0], size[1]);
- BrowserContentStore content = new("./content/");
- WebAudioBackend audio = new("./content/");
- await content.LoadTier0Async("./content/tier0.json");
--await content.LoadAllAssetsAsync("./content/assets.json", audio);
- PlatformServices.Content = content;
+@@ -33,6 +34,16 @@
+ // Announced before the content bundle starts downloading, so the level transfer overlaps a ~56 MB
+ // load rather than following it. A normal launch returns immediately.
+ _ = await PlaytestSession.BeginAsync();
++
++BrowserContentStore content = new("./content/");
++WebAudioBackend audio = new("./content/");
++await content.LoadTier0Async("./content/tier0.json");
++PlatformServices.Content = content;
 +await content.loadoffline();
 +PlatformServices.Preferences = new LocalStoragePreferenceStore();
 +Preferences.LoadPreferences();
 +LaunchOptions.applypreview();
 +await content.LoadAllAssetsAsync("./content/assets.json", audio);
- 
+
+ // Whichever thread this is, it has to be the one that owns the GL context before Skia
+ // exists: the released SkiaSharp archive calls GL on whichever thread it is running on
+@@ -84,16 +95,9 @@
+
+ SkiaSurface surface = new(0, size[0], size[1]);
+
+-BrowserContentStore content = new("./content/");
+-WebAudioBackend audio = new("./content/");
+-await content.LoadTier0Async("./content/tier0.json");
+-await content.LoadAllAssetsAsync("./content/assets.json", audio);
+-PlatformServices.Content = content;
+-
  BrowserHostApp host = new();
  PlatformServices.Host = host;
  PlatformServices.Render = new SkiaRenderBackend(surface);
 -PlatformServices.Preferences = new LocalStoragePreferenceStore();
  PlatformServices.Cursor = new BrowserCursorService();
  PlatformServices.VideoPlayerFactory = () => new BrowserVideoPlayer();
- 
-@@ -109,6 +113,8 @@ CutTheRopeDX.GameBootstrap.Initialize(
+
+@@ -109,6 +113,8 @@
      LanguageHelper.Current,
      devicePixelRatio);
- 
+
 +LaunchOptions.applypreview();
 +
  GameLoop.Surface = surface;
